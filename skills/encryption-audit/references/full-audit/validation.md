@@ -4,7 +4,7 @@
 
 Give each candidate to a fresh verifier that did not hunt it. The verifier tries to **disprove** it from the code:
 
-1. Open every path and line in the trace. Do they say what the hunter claims?
+1. Run `python3 scripts/check-trace <out>/candidates.json --repo <target>` and read every line it prints. Do they say what the hunter claims? (On a real trial run it caught three trace lines that pointed at a function header instead of the statement.)
 2. Find the strongest preventing control (an outer layer, an allowlist, a different key path, a config default). Is it real?
 3. Check the asset, the attacker and the result. Is the result concrete, and does it cross a trust boundary?
 4. If a local check is needed and the sandbox is enforced, reproduce the result yourself with dummy keys. Otherwise stay with the source.
@@ -19,6 +19,7 @@ It returns exactly one JSON object: `{"decision":"confirmed|needs_validation|rej
 The parent writes all records, sorted by fingerprint, then runs:
 
 ```
+python3 scripts/check-trace <out>/audit-findings.json --repo <target>
 python3 scripts/validate-audit-findings <out>/audit-findings.json
 python3 scripts/validate-coverage-ledger <out>/coverage-ledger.json --findings <out>/audit-findings.json
 ```

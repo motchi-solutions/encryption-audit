@@ -60,7 +60,13 @@ Each candidate is an audit record ([validation.md](validation.md)) with `propose
 
 ## Parent updates the ledger
 
-For each unit the parent copies the result into exactly that ledger unit, then runs `validate-coverage-ledger`. A malformed, duplicate or unsupported result leaves the unit `planned` for another try. A local artifact counts only after the parent promoted it: a regular file, no symlink, inside `agents/<agent-id>/artifacts/`, within a size limit. Never copy a whole scratch folder.
+Save each hunter's JSON as `<out>/hunter-result-<n>.json`, then:
+
+```
+python3 scripts/apply-hunter-result <out>/coverage-ledger.json <out>/hunter-result-<n>.json --agent <agent-id> --out <out>
+```
+
+For each unit it checks the state rules and writes the evidence into exactly that ledger unit. A unit that fails stays `planned` and is printed with the reason, so you can send it back. It also: merges the candidates into `<out>/candidates.json` by fingerprint, turns each valid `uncovered` entry into a new `planned` unit (give it to a later hunter), keeps the `hardening` notes on the units, refuses a unit that is already closed (reassign through the critic, which archives it first), and requires every local artifact to exist as a regular file under `<out>/agents/<agent-id>/artifacts/` (not a link). Then run `validate-coverage-ledger`. Never copy a whole scratch folder.
 
 Merge candidates by fingerprint, then by root cause. One root cause that appears in several places is one candidate with the best trace. Independent missing controls get separate fingerprints.
 

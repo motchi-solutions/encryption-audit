@@ -56,6 +56,7 @@ If the user sets a maximum number of agent calls (`--budget N`), record it in `r
 | `run-metadata.json` | parent | `run_id`, repo, commit, profile, `scope_paths`, budget or null, `run_status`, prior-run paths |
 | `architecture.md` | parent | Output of reconnaissance |
 | `coverage-ledger.json` | parent | One unit per (subsystem × attack class) |
+| `hunter-result-<n>.json`, `candidates.json` | parent | Each hunter's raw result, and the merged candidates (see [hunting.md](hunting.md)) |
 | `audit-findings.json` | parent | `confirmed`, `needs_validation`, `rejected` records |
 | `AUDIT-REPORT.md` | parent | Human summary |
 | `agents/<agent-id>/scratch/`, `agents/<agent-id>/artifacts/` | each agent | Scratch is untrusted. Only the parent promotes a file into `artifacts/` |

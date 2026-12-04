@@ -768,6 +768,60 @@ def test_full_audit():
         o4 = os.path.join(tmp, "prior.json")
         script("seed-ledger", fj, "--repo", fx, "--prior", o2, "--out", o4)
         check(all(u["prior_status"] == "unchanged" for u in json.loads(read(o4))), "a prior ledger of the same code gives prior_status unchanged", "prior_status wrong")
+        # apply-hunter-result: the parent's only way to write evidence into the ledger
+        led = os.path.join(tmp, "apply-ledger.json")
+        script("seed-ledger", fj, "--repo", fx, "--profile", "quick", "--out", led)
+        units = json.loads(read(led))
+        target = [u for u in units if u["canonical_refs"]["attack_class"] == "C-04"][0]
+        tid, tpath = target["coverage_id"], target["starting_paths"][0]
+        out_dir = os.path.join(tmp, "audit-out")
+        os.makedirs(os.path.join(out_dir, "agents", "hunter-1", "artifacts"))
+        def result(**over):
+            ru = {"coverage_id": tid, "disposition": "covered", "reviewed_paths": [tpath],
+                  "checks": [{"agent_id": "hunter-1", "reviewed_paths": [tpath], "invariant": "tokens are verified", "method": "source",
+                              "result": "the verify call pins the algorithm", "artifact": None}], "candidate_fingerprints": [], "unresolved": []}
+            ru.update(over)
+            return {"units": [ru], "candidates": [], "hardening": ["a note"], "uncovered": []}
+        def apply(res, name):
+            rp = os.path.join(tmp, name)
+            with open(rp, "w") as fh:
+                json.dump(res, fh)
+            return script("apply-hunter-result", led, rp, "--agent", "hunter-1", "--out", out_dir)
+        r = apply(result(), "r1.json")
+        after = {u["coverage_id"]: u for u in json.loads(read(led))}
+        check(r.returncode == 0 and after[tid]["status"] == "covered" and after[tid]["agent_id"] == "hunter-1" and after[tid]["hardening"] == ["a note"],
+              "apply-hunter-result closes a unit with owned evidence", "apply failed: %s" % r.stdout.decode())
+        check(script("validate-coverage-ledger", led).returncode == 0, "the ledger is still valid after applying a result", "ledger invalid after apply")
+        check(apply(result(), "r2.json").returncode == 1, "a unit that is already closed is refused", "closed unit was changed")
+        other = [u for u in units if u["canonical_refs"]["attack_class"] == "C-05"][0]
+        bad = result(coverage_id=other["coverage_id"], disposition="candidate", candidate_fingerprints=["no-such-candidate"])
+        r = apply(bad, "r3.json")
+        check(r.returncode == 1 and json.loads(read(led)) and {u["coverage_id"]: u for u in json.loads(read(led))}[other["coverage_id"]]["status"] == "planned",
+              "a candidate with no entry in candidates is rejected and the unit stays planned", "bad candidate accepted: %s" % r.stdout.decode())
+        nolocal = result(coverage_id=other["coverage_id"], checks=[{"agent_id": "hunter-1", "reviewed_paths": [other["starting_paths"][0]], "invariant": "x", "method": "local",
+                                                               "result": "y", "artifact": "agents/hunter-1/artifacts/missing.txt"}], reviewed_paths=[other["starting_paths"][0]])
+        check(apply(nolocal, "r4.json").returncode == 1, "a local check whose artifact was never promoted is rejected", "missing artifact accepted")
+        unc = result(coverage_id=other["coverage_id"], disposition="covered", reviewed_paths=[other["starting_paths"][0]],
+                     checks=[{"agent_id": "hunter-1", "reviewed_paths": [other["starting_paths"][0]], "invariant": "x", "method": "source", "result": "y", "artifact": None}])
+        unc["uncovered"] = [{"subsystem": "profile/quick/all-in-scope-subsystems", "attack_class": "C-15", "starting_paths": [tpath], "reason": "storage needs its own unit"}]
+        apply(unc, "r5.json")
+        ids = [u["coverage_id"] for u in json.loads(read(led))]
+        check(any(i.endswith("::C-15") for i in ids) and ids == sorted(ids) and script("validate-coverage-ledger", led).returncode == 0,
+              "an uncovered entry becomes a new planned unit and the ledger stays sorted and valid", "uncovered entry not turned into a unit")
+        # check-trace: a wrong line number is caught before it reaches a report
+        src = os.path.join(tmp, "tr")
+        os.makedirs(src)
+        with open(os.path.join(src, "a.py"), "w") as fh:
+            fh.write("x = 1\nverify = False\n")
+        rec = [{"fingerprint": "t1", "trace": [{"role": "sink", "path": "a.py", "line": 2, "note": "n"}]}]
+        bad_rec = [{"fingerprint": "t2", "trace": [{"role": "sink", "path": "a.py", "line": 9, "note": "n"}, {"role": "entrypoint", "path": "../x.py", "line": 1, "note": "n"}]}]
+        for name, data in (("good.json", rec), ("bad.json", bad_rec)):
+            with open(os.path.join(tmp, name), "w") as fh:
+                json.dump(data, fh)
+        g = script("check-trace", os.path.join(tmp, "good.json"), "--repo", src)
+        b = script("check-trace", os.path.join(tmp, "bad.json"), "--repo", src)
+        check(g.returncode == 0 and b"verify = False" in g.stdout and b.returncode == 1 and b.stdout.count(b"MISSING") == 2,
+              "check-trace prints the real line and flags a missing line or an escaping path", "check-trace output: %s / %s" % (g.stdout, b.stdout))
         # check-out-dir
         repo = os.path.join(tmp, "repo")
         os.makedirs(repo)
@@ -780,7 +834,7 @@ def test_full_audit():
         check((r1.returncode, r2.returncode, r3.returncode) == (1, 0, 0), "check-out-dir: unignored in-repo folder refused; ignored or outside accepted", "check-out-dir results: %s" % ((r1.returncode, r2.returncode, r3.returncode),))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    for fn in ("validate-coverage-ledger", "validate-audit-findings", "seed-ledger", "check-out-dir"):
+    for fn in ("validate-coverage-ledger", "validate-audit-findings", "seed-ledger", "check-out-dir", "apply-hunter-result", "check-trace"):
         check(os.access(os.path.join(SCRIPTS, fn), os.X_OK), fn + " is executable", fn + " is not executable")
 
 
