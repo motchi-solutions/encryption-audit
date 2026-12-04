@@ -641,6 +641,119 @@ def test_hardening():
           "rule %s took %.2fs on a hostile line (possible ReDoS)" % (worst[1], worst[0]))
 
 
+# ------------------------------------------------------------------ full audit
+def test_full_audit():
+    print("full audit")
+    import copy
+    ex = os.path.join(ROOT, "examples", "full-audit")
+    led_p, fnd_p = os.path.join(ex, "coverage-ledger.json"), os.path.join(ex, "audit-findings.json")
+    ledger, finds = json.loads(read(led_p)), json.loads(read(fnd_p))
+    r = script("validate-audit-findings", fnd_p)
+    check(r.returncode == 0, "example audit-findings.json is valid", "example findings invalid: " + r.stdout.decode())
+    r = script("validate-coverage-ledger", led_p, "--findings", fnd_p)
+    check(r.returncode == 0, "example ledger is valid and linked to the findings", "example ledger invalid: " + r.stdout.decode())
+    r = script("validate-coverage-ledger", led_p, "--findings", fnd_p, "--require-complete")
+    check(r.returncode == 1 and b"NOT COMPLETE" in r.stdout, "a ledger with blocked and deferred units cannot claim completeness", "completeness not refused")
+    # the JSON schemas agree with the examples
+    sch = json.loads(read(os.path.join(SKILL, "schemas", "audit-findings.schema.json")))
+    errs = validate({k: v for k, v in finds.items()}, {"type": "object", "required": sch["required"], "properties": {"schema_version": sch["properties"]["schema_version"], "run": sch["properties"]["run"]}}, sch)
+    for rec in finds["records"]:
+        errs += validate(rec, {"$ref": "#/$defs/" + rec["verdict"]}, sch, "$." + rec["fingerprint"])
+    check(not errs, "example records match audit-findings.schema.json", "schema errors: %s" % errs[:3])
+    lsch = json.loads(read(os.path.join(SKILL, "schemas", "coverage-ledger.schema.json")))
+    errs = validate(ledger, lsch, lsch)
+    check(not errs, "example ledger matches coverage-ledger.schema.json", "ledger schema errors: %s" % errs[:3])
+    tmp = mktmp()
+    try:
+        def ledger_with(fn):
+            l = copy.deepcopy(ledger)
+            fn(l)
+            p = os.path.join(tmp, "l.json")
+            with open(p, "w") as fh:
+                json.dump(l, fh)
+            return script("validate-coverage-ledger", p).returncode
+        def finds_with(fn):
+            f = copy.deepcopy(finds)
+            fn(f)
+            p = os.path.join(tmp, "f.json")
+            with open(p, "w") as fh:
+                json.dump(f, fh)
+            return script("validate-audit-findings", p).returncode
+        by = lambda l, st: [u for u in l if u["status"] == st][0]
+        def dup(l): l.append(copy.deepcopy(l[0]))
+        def badid(l): l[0]["coverage_id"] = "x::C-01"
+        def plannedowner(l): by(l, "deferred").update(status="planned", agent_id="hunter-1", unresolved=[])
+        def coveredunres(l): by(l, "covered")["unresolved"] = ["still unsure"]
+        def noart(l): by(l, "candidate")["checks"][0].update(method="local", artifact=None)
+        def foreign(l): [u for u in l if u["checks"] and u["checks"][0]["method"] == "local"][0]["checks"][0]["artifact"] = "agents/other/artifacts/x.txt"
+        def trav(l): l[0]["starting_paths"] = ["../etc/x"]
+        def unionbad(l): by(l, "covered")["reviewed_paths"] = ["a.py", "b.py"]
+        def unsorted(l): l.reverse()
+        def candnofp(l): by(l, "candidate")["result_fingerprints"] = []
+        def badagent(l): by(l, "covered")["agent_id"] = "NUL"
+        for name, fn in (("a duplicate coverage_id", dup), ("a coverage_id that does not match its refs", badid), ("a planned unit with an owner", plannedowner),
+                         ("a covered unit with unresolved facts", coveredunres), ("a local check with no artifact", noart),
+                         ("an artifact under another agent", foreign), ("a path traversal", trav), ("paths that are not the union of checks", unionbad),
+                         ("an unsorted ledger", unsorted), ("a candidate with no fingerprint", candnofp), ("a Windows device agent id", badagent)):
+            check(ledger_with(fn) == 1, "ledger validator rejects " + name, "ledger validator accepted " + name)
+        rec = lambda f, v: [r for r in f["records"] if r["verdict"] == v][0]
+        def sevnv(f): rec(f, "needs_validation")["severity"] = {"likelihood": "low", "impact": "low", "overall": "low"}
+        def sevhigh(f): rec(f, "confirmed")["severity"] = {"likelihood": "high", "impact": "low", "overall": "high"}
+        def noblock(f): rec(f, "needs_validation")["blockers"] = []
+        def liveplan(f): rec(f, "needs_validation")["validation_plan"] = {}
+        def tracebad(f): rec(f, "confirmed")["trace"] = rec(f, "confirmed")["trace"][::-1]
+        def secret(f): rec(f, "confirmed")["evidence"] = "-----BEGIN " + "RSA PRIV" + "ATE KEY-----"
+        def rejseverity(f): rec(f, "rejected")["severity"] = {"overall": "low"}
+        def badclass(f): rec(f, "confirmed")["attack_class"] = "C-99"
+        def unsortedf(f): f["records"].reverse()
+        for name, fn in (("severity on a needs_validation record", sevnv), ("overall severity above impact", sevhigh), ("a needs_validation record with no blocker", noblock),
+                         ("a needs_validation record with no plan", liveplan), ("a trace that does not start at the entrypoint", tracebad),
+                         ("a private key header in a record", secret), ("severity on a rejected record", rejseverity), ("an unknown attack class", badclass),
+                         ("unsorted records", unsortedf)):
+            check(finds_with(fn) == 1, "findings validator rejects " + name, "findings validator accepted " + name)
+        # seed-ledger: fixed rules, all profiles valid, same input gives the same output, scope marks out_of_scope
+        fx = os.path.join(ROOT, "tests", "fixtures")
+        d = run_scan(fx, os.path.join(tmp, "scan"))
+        fj = os.path.join(tmp, "scan", "findings.json")
+        outs = {}
+        for prof in ("quick", "standard", "deep"):
+            o = os.path.join(tmp, "led-%s.json" % prof)
+            r = script("seed-ledger", fj, "--repo", fx, "--profile", prof, "--out", o)
+            ok_ = r.returncode == 0 and script("validate-coverage-ledger", o).returncode == 0
+            check(ok_, "seed-ledger --profile %s makes a valid ledger" % prof, "seed-ledger %s failed: %s" % (prof, r.stdout.decode()))
+            outs[prof] = json.loads(read(o))
+        check(len(outs["quick"]) < len(outs["standard"]) < len(outs["deep"]), "profiles change the ledger size (quick < standard < deep)", "profile sizes: %s" % {k: len(v) for k, v in outs.items()})
+        check(all(u["canonical_refs"]["subsystem"] == "profile/quick/all-in-scope-subsystems" for u in outs["quick"]), "quick uses one all-in-scope subsystem", "quick subsystem not coarsened")
+        o2 = os.path.join(tmp, "again.json")
+        script("seed-ledger", fj, "--repo", fx, "--profile", "standard", "--out", o2)
+        check(read(o2) == read(os.path.join(tmp, "led-standard.json")), "seed-ledger is deterministic", "seed-ledger output changed between runs")
+        classes = {u["canonical_refs"]["attack_class"] for u in outs["standard"]}
+        check({"C-00", "C-04", "C-06", "C-07", "C-10"} <= classes, "standard ledger covers the core attack classes", "classes seen: %s" % sorted(classes))
+        o3 = os.path.join(tmp, "scoped.json")
+        script("seed-ledger", fj, "--repo", fx, "--profile", "standard", "--scope", "python", "--out", o3)
+        sc = json.loads(read(o3))
+        check(any(u["status"] == "out_of_scope" for u in sc) and any(u["status"] == "planned" for u in sc) and script("validate-coverage-ledger", o3).returncode == 0,
+              "a scoped ledger marks other code out_of_scope, never covered", "scope handling wrong")
+        # prior ledger: unchanged vs changed
+        o4 = os.path.join(tmp, "prior.json")
+        script("seed-ledger", fj, "--repo", fx, "--prior", o2, "--out", o4)
+        check(all(u["prior_status"] == "unchanged" for u in json.loads(read(o4))), "a prior ledger of the same code gives prior_status unchanged", "prior_status wrong")
+        # check-out-dir
+        repo = os.path.join(tmp, "repo")
+        os.makedirs(repo)
+        subprocess.run(["git", "init", "-q", repo], check=True)
+        r1 = script("check-out-dir", repo, os.path.join(repo, ".encryption-audit"))
+        with open(os.path.join(repo, ".gitignore"), "w") as fh:
+            fh.write(".encryption-audit/\n")
+        r2 = script("check-out-dir", repo, os.path.join(repo, ".encryption-audit"))
+        r3 = script("check-out-dir", repo, os.path.join(tmp, "elsewhere"))
+        check((r1.returncode, r2.returncode, r3.returncode) == (1, 0, 0), "check-out-dir: unignored in-repo folder refused; ignored or outside accepted", "check-out-dir results: %s" % ((r1.returncode, r2.returncode, r3.returncode),))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    for fn in ("validate-coverage-ledger", "validate-audit-findings", "seed-ledger", "check-out-dir"):
+        check(os.access(os.path.join(SCRIPTS, fn), os.X_OK), fn + " is executable", fn + " is not executable")
+
+
 # ------------------------------------------------------------------ skill, evals, docs, github files
 TRIGGER_WORDS = re.compile(r"(?i)(encrypt|cryptograph|crypto|\bRSA\b|\bECC\b|ECDSA|ML-KEM|ML-DSA|\bMD5\b|SHA-1|\bTLS\b|quantum|CBOM)")
 
@@ -944,6 +1057,7 @@ def main():
     test_features()
     test_safety(outputs)
     test_hardening()
+    test_full_audit()
     test_skill()
     test_repo_files()
     test_git_rules()

@@ -1,0 +1,212 @@
+[
+  {
+    "coverage_id": "docs::C-17",
+    "canonical_refs": {
+      "subsystem": "docs",
+      "attack_class": "C-17"
+    },
+    "starting_paths": [
+      "docs/security.md"
+    ],
+    "status": "out_of_scope",
+    "agent_id": null,
+    "reviewed_paths": [],
+    "checks": [],
+    "result_fingerprints": [],
+    "unresolved": [
+      "outside --scope services infra"
+    ],
+    "wave": 1,
+    "attempts": [],
+    "prior_status": "none"
+  },
+  {
+    "coverage_id": "infra::C-07",
+    "canonical_refs": {
+      "subsystem": "infra",
+      "attack_class": "C-07"
+    },
+    "starting_paths": [
+      "infra/kms.tf"
+    ],
+    "status": "blocked",
+    "agent_id": "hunter-2",
+    "reviewed_paths": [
+      "infra/kms.tf"
+    ],
+    "checks": [
+      {
+        "agent_id": "hunter-2",
+        "reviewed_paths": [
+          "infra/kms.tf"
+        ],
+        "invariant": "keys have a rotation setting",
+        "method": "source",
+        "result": "rotation flag is not set in this file; the module it calls was not available",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [
+      "module infra/modules/kms is not in the repo"
+    ],
+    "wave": 1,
+    "attempts": [],
+    "prior_status": "none"
+  },
+  {
+    "coverage_id": "infra::C-15",
+    "canonical_refs": {
+      "subsystem": "infra",
+      "attack_class": "C-15"
+    },
+    "starting_paths": [
+      "infra/kms.tf"
+    ],
+    "status": "candidate",
+    "agent_id": "hunter-2",
+    "reviewed_paths": [
+      "infra/kms.tf"
+    ],
+    "checks": [
+      {
+        "agent_id": "hunter-2",
+        "reviewed_paths": [
+          "infra/kms.tf"
+        ],
+        "invariant": "the key policy limits who can decrypt",
+        "method": "source",
+        "result": "key policy grants decrypt to a wildcard principal at line 14, but an SCP outside the repo may restrict it",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "kms-wildcard-decrypt"
+    ],
+    "unresolved": [],
+    "wave": 1,
+    "attempts": [],
+    "prior_status": "none"
+  },
+  {
+    "coverage_id": "services%2Fauth::C-04",
+    "canonical_refs": {
+      "subsystem": "services/auth",
+      "attack_class": "C-04"
+    },
+    "starting_paths": [
+      "auth/jwt.py"
+    ],
+    "status": "candidate",
+    "agent_id": "hunter-1",
+    "reviewed_paths": [
+      "auth/jwt.py"
+    ],
+    "checks": [
+      {
+        "agent_id": "hunter-1",
+        "reviewed_paths": [
+          "auth/jwt.py"
+        ],
+        "invariant": "the token algorithm comes from server config, never from the token header",
+        "method": "local",
+        "result": "decode() reads the algorithm from the unverified header at line 22 and accepts alg=none",
+        "artifact": "agents/hunter-1/artifacts/forge-none.txt"
+      }
+    ],
+    "result_fingerprints": [
+      "jwt-alg-from-header"
+    ],
+    "unresolved": [],
+    "wave": 1,
+    "attempts": [],
+    "prior_status": "none"
+  },
+  {
+    "coverage_id": "services%2Fauth::C-06",
+    "canonical_refs": {
+      "subsystem": "services/auth",
+      "attack_class": "C-06"
+    },
+    "starting_paths": [
+      "auth/jwt.py"
+    ],
+    "status": "covered",
+    "agent_id": "hunter-1",
+    "reviewed_paths": [
+      "auth/jwt.py"
+    ],
+    "checks": [
+      {
+        "agent_id": "hunter-1",
+        "reviewed_paths": [
+          "auth/jwt.py"
+        ],
+        "invariant": "reset codes come from a CSPRNG",
+        "method": "source",
+        "result": "secrets.token_urlsafe(32) at line 31",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "wave": 1,
+    "attempts": [],
+    "prior_status": "none"
+  },
+  {
+    "coverage_id": "services%2Fauth::C-08",
+    "canonical_refs": {
+      "subsystem": "services/auth",
+      "attack_class": "C-08"
+    },
+    "starting_paths": [
+      "auth/store.py"
+    ],
+    "status": "candidate",
+    "agent_id": "hunter-1",
+    "reviewed_paths": [
+      "auth/store.py"
+    ],
+    "checks": [
+      {
+        "agent_id": "hunter-1",
+        "reviewed_paths": [
+          "auth/store.py"
+        ],
+        "invariant": "stored passwords use a slow salted hash",
+        "method": "source",
+        "result": "a bare SHA-256 of the password is stored at line 9; no salt",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "pw-fast-hash"
+    ],
+    "unresolved": [],
+    "wave": 1,
+    "attempts": [],
+    "prior_status": "none"
+  },
+  {
+    "coverage_id": "services%2Fauth::C-14",
+    "canonical_refs": {
+      "subsystem": "services/auth",
+      "attack_class": "C-14"
+    },
+    "starting_paths": [
+      "auth/jwt.py"
+    ],
+    "status": "deferred",
+    "agent_id": null,
+    "reviewed_paths": [],
+    "checks": [],
+    "result_fingerprints": [],
+    "unresolved": [
+      "profile quick: gap found by the critic"
+    ],
+    "wave": 1,
+    "attempts": [],
+    "prior_status": "none"
+  }
+]
