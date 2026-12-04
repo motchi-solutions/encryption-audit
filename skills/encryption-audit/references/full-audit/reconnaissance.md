@@ -5,7 +5,7 @@ Goal: know what the system protects, where its keys live, and which parts of the
 ## Steps
 
 1. **Setup.** Resolve: the target folder, the commit (and whether the tree is dirty), `--out` (run `check-out-dir`), the profile, `--scope` paths and the budget. Write `run-metadata.json` with `run_status: "in_progress"`.
-2. **Inventory.** Run `python3 scripts/scan <target> --out <out>` and read `findings.json`. The scan is the starting map, not the answer.
+2. **Inventory.** Run `python3 scripts/scan <target> --out <out> --skip-secret-files` and read `findings.json`. The scan is the starting map, not the answer.
 3. **Map the crypto.** Read the code around the scan results and the entry points. Write `architecture.md` with these headings. Write "unknown" and what would settle it, never a guess:
    - **Assets**: what must stay secret or unforged (user data, credentials, tokens, backups, source, firmware, messages), and **for how long** (this drives the quantum risk).
    - **Attackers**: who can see or change data on each path (network observer, other tenant, stolen backup, leaked log, malicious client, insider with read access).

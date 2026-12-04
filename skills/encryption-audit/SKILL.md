@@ -74,7 +74,7 @@ For `--migrate --guided`, `--auto`, `--live`, run `sh scripts/preflight <mode> <
 ## Step 2. Scan (`--scan`)
 
 ```
-python3 scripts/scan <repo-or-path> --out <out>
+python3 scripts/scan <repo-or-path> --out <out> --skip-secret-files
 ```
 
 It writes `findings.json` ([schema](schemas/findings.schema.json)), `cbom.json` (CycloneDX 1.7) and `results.sarif` (SARIF 2.1.0). Classes and priorities: [references/classification.md](references/classification.md). Large repos, `--since` and `--resume`: [references/large-repos.md](references/large-repos.md). The ignore file `.encryption-audit-ignore` is read automatically: [references/ignore-file.md](references/ignore-file.md). Ignored items are never dropped silently: list them in the report.
