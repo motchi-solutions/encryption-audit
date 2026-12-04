@@ -2,7 +2,7 @@
 
 Goal: shorten the life of CA and signing keys now, and move to ML-DSA (FIPS 204) or hybrid certificates once the toolchain and the clients support them.
 
-Hard rule: no pure post-quantum signature chain unless the user insists. Public web clients do not trust PQ-only certificates today (VERIFY: check the CA/Browser Forum and browser status). Use a hybrid or composite approach where your toolchain allows it, and keep a classical chain.
+Hard rule: no pure post-quantum signature chain unless the user insists. Public web clients do not trust PQ-only certificates today (check the CA/Browser Forum and browser status). Use a hybrid or composite approach where your toolchain allows it, and keep a classical chain.
 
 ## Why signatures are less urgent than key exchange
 
@@ -12,16 +12,16 @@ An attacker cannot go back in time and forge a signature that was already checke
 
 1. **Inventory** every CA, intermediate, code-signing key, SSH host key and CI signing identity from the scan (P3).
 2. **Shorten lifetimes** (works today, no PQ needed):
-   - Leaf certificates: 90 days or less where automation allows (ACME). Public CAs are moving to shorter limits (VERIFY the current CA/Browser Forum schedule).
+   - Leaf certificates: 90 days or less where automation allows (ACME). Public CAs are moving to shorter limits (check the current CA/Browser Forum schedule).
    - Intermediate CAs: a few years, not decades.
    - Internal roots: plan a rotation, with overlap.
    - Prefer keyless or short-lived signing in CI (Sigstore, OIDC-issued certificates).
 3. **Automate renewal** (ACME, cert-manager, cloud CA) so a short life does not cause outages.
 4. **Make trust agile.** Be able to trust two roots at once (see [02-crypto-agility.md](02-crypto-agility.md)).
 5. **Pilot PQ in a private PKI first**, where you control every client:
-   - OpenSSL 3.5+ can create ML-DSA keys and certificates (VERIFY the commands in its docs).
-   - AWS Private CA reports ML-DSA support. AWS KMS has ML-DSA signing keys. Google Cloud KMS lists ML-DSA and SLH-DSA. Microsoft AD CS reported ML-DSA issuance. All VERIFY (see standards file).
-6. **Code and firmware signing:** CNSA 2.0 names LMS/XMSS and ML-DSA-87 for signing (VERIFY current NSA text). Use the vendor's tools. Do not write your own.
+   - OpenSSL 3.5+ can create ML-DSA keys and certificates (see the commands in the OpenSSL 3.5 documentation).
+   - AWS Private CA reports ML-DSA support. AWS KMS has ML-DSA signing keys. Google Cloud KMS lists ML-DSA and SLH-DSA. Microsoft AD CS was reported to issue ML-DSA certificates (a third-party report, not checked). See the standards file for sources.
+6. **Code and firmware signing:** CNSA 2.0 names LMS/XMSS and ML-DSA-87 for signing (from secondary sources, see the standards file). Use the vendor's tools. Do not write your own.
 7. **Cut over per trust domain**, not all at once.
 
 ## Code and config patterns
@@ -48,7 +48,7 @@ resource "tls_locally_signed_cert" "leaf" {
 ```
 
 ```
-# OpenSSL 3.5+ (VERIFY): make an ML-DSA key pair for a test CA
+# OpenSSL 3.5+: make an ML-DSA key pair for a test CA (check the docs for your version)
 openssl genpkey -algorithm ML-DSA-65 -out testca.key
 ```
 (Write the key to a temporary folder. Never commit it.)

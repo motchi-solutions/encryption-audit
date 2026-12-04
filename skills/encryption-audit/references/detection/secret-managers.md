@@ -7,7 +7,7 @@ Covers HashiCorp Vault Transit key types, PKI `key_bits`, `seal` stanzas, cloud 
 | Rule ID | Class | What it finds | Fix |
 |---|---|---|---|
 | `SM-VAULT-TRANSIT-SYM` | SAFE | Vault Transit symmetric key. Authenticated symmetric key | Keep |
-| `SM-VAULT-TRANSIT-ASYM` | QUANTUM-VULNERABLE | Vault Transit asymmetric key. Classical Transit key | Plan PQ key types when Vault offers them (VERIFY) |
+| `SM-VAULT-TRANSIT-ASYM` | QUANTUM-VULNERABLE | Vault Transit asymmetric key. Classical Transit key | Plan PQ key types when Vault offers them |
 | `SM-VAULT-PKI-KEYBITS` | QUANTUM-VULNERABLE | Vault PKI key_bits. Key size for issued certificates | Use RSA 3072+ or EC P-256 for now |
 | `SM-VAULT-SEAL` | UNKNOWN | Vault seal. Vault auto-unseal with an external key | Record the key type of the seal key (see the KMS rules) |
 | `SM-CLOUD-SECRET-STORE` | UNKNOWN | Cloud secret store. A secret store is defined. Contents are not read | Check the KMS key that encrypts it and the rotation settings |

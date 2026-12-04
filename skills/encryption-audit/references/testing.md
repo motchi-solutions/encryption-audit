@@ -14,7 +14,7 @@ These read files and run local programs. They never touch the network.
 |---|---|---|
 | Parse public certificates | `openssl x509 -in <file> -noout -text` (the scanner does this for PEM and DER) | Report key type, size, signature algorithm, signer (issuer), expiry, CA flag. If `openssl` is missing, say so, and mark the result unknown. |
 | Parse public keys | `openssl pkey -pubin -in <file> -noout -text` | Same. |
-| Library versions | Read lockfiles. For a local binary, `openssl version`. | Hybrid ML-KEM in TLS by default needs OpenSSL 3.5 or newer (see [standards-and-vendors.md](standards-and-vendors.md); VERIFY the exact release before relying on it). Also check that the language runtime links to that OpenSSL. |
+| Library versions | Read lockfiles. For a local binary, `openssl version`. | Hybrid ML-KEM in TLS by default needs OpenSSL 3.5 or newer (see [standards-and-vendors.md](standards-and-vendors.md): OpenSSL 3.5, released 2025-04-08, LTS until 2030-04-08). Also check that the language runtime links to that OpenSSL. |
 | Run the project's own tests | Use the project's documented command. | Ask before running anything that installs packages or runs code from third parties. Record the exit code and the number of failures. Never print test output that holds secrets. |
 | Cross-check docs and code | Compare doc claims with findings (`DOC-MISMATCH`). | Already done by the scan. |
 

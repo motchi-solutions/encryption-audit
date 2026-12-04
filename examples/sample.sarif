@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "encryption-audit",
-          "version": "0.1.0",
+          "version": "0.1.1",
           "informationUri": "https://github.com/motchi-solutions/encryption-audit",
           "rules": [
             {
@@ -170,10 +170,10 @@
                 "text": "Password or key derivation with a low iteration count"
               },
               "fullDescription": {
-                "text": "Password or key derivation with a low iteration count. Fix: Use Argon2id, or PBKDF2-HMAC-SHA256 with 600000+ iterations (VERIFY current OWASP value)"
+                "text": "Password or key derivation with a low iteration count. Fix: Use Argon2id, or PBKDF2-HMAC-SHA256 with 600000+ iterations (OWASP, checked 2026-12-03)"
               },
               "help": {
-                "text": "Use Argon2id, or PBKDF2-HMAC-SHA256 with 600000+ iterations (VERIFY current OWASP value)"
+                "text": "Use Argon2id, or PBKDF2-HMAC-SHA256 with 600000+ iterations (OWASP, checked 2026-12-03)"
               },
               "defaultConfiguration": {
                 "level": "error"
@@ -698,10 +698,10 @@
                 "text": "Policy allows TLS 1.0 or 1.1"
               },
               "fullDescription": {
-                "text": "Policy allows TLS 1.0 or 1.1. Fix: Use a TLS 1.2+ policy, or a PQ policy (VERIFY name)"
+                "text": "Policy allows TLS 1.0 or 1.1. Fix: Use a TLS 1.2+ policy, or a policy with PQ in its name (for example ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09)"
               },
               "help": {
-                "text": "Use a TLS 1.2+ policy, or a PQ policy (VERIFY name)"
+                "text": "Use a TLS 1.2+ policy, or a policy with PQ in its name (for example ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09)"
               },
               "defaultConfiguration": {
                 "level": "error"
@@ -720,10 +720,10 @@
                 "text": "TLS 1.2 or 1.3 policy without post-quantum groups"
               },
               "fullDescription": {
-                "text": "TLS 1.2 or 1.3 policy without post-quantum groups. Fix: Switch to a hybrid PQ policy where the vendor offers one (VERIFY)"
+                "text": "TLS 1.2 or 1.3 policy without post-quantum groups. Fix: Switch to a policy with PQ in its name where your vendor offers one"
               },
               "help": {
-                "text": "Switch to a hybrid PQ policy where the vendor offers one (VERIFY)"
+                "text": "Switch to a policy with PQ in its name where your vendor offers one"
               },
               "defaultConfiguration": {
                 "level": "warning"
@@ -1292,10 +1292,10 @@
                 "text": "Algorithms the SSH client or server accepts"
               },
               "fullDescription": {
-                "text": "Algorithms the SSH client or server accepts. Fix: Remove CBC, 3DES, SHA-1 and DSA. Add mlkem768x25519-sha256 on OpenSSH 10+ (VERIFY)"
+                "text": "Algorithms the SSH client or server accepts. Fix: Remove CBC, 3DES, SHA-1 and DSA. Add mlkem768x25519-sha256 (the default since OpenSSH 10.0)"
               },
               "help": {
-                "text": "Remove CBC, 3DES, SHA-1 and DSA. Add mlkem768x25519-sha256 on OpenSSH 10+ (VERIFY)"
+                "text": "Remove CBC, 3DES, SHA-1 and DSA. Add mlkem768x25519-sha256 (the default since OpenSSH 10.0)"
               },
               "defaultConfiguration": {
                 "level": "error"
@@ -1729,10 +1729,10 @@
               "id": "SC-CI-SIGSTORE",
               "name": "ScCiSigstore",
               "shortDescription": {
-                "text": "Artifact signing with Sigstore (classical keys by default: VERIFY)"
+                "text": "Artifact signing with Sigstore (check which key type your setup uses)"
               },
               "fullDescription": {
-                "text": "Artifact signing with Sigstore (classical keys by default: VERIFY). Fix: Track Sigstore PQ plans. Keep verification policies strict"
+                "text": "Artifact signing with Sigstore (check which key type your setup uses). Fix: Track Sigstore PQ plans. Keep verification policies strict"
               },
               "help": {
                 "text": "Track Sigstore PQ plans. Keep verification policies strict"
@@ -1795,10 +1795,10 @@
               "id": "SC-LIB-WEAK",
               "name": "ScLibWeak",
               "shortDescription": {
-                "text": "A crypto library version with known problems (VERIFY each advisory)"
+                "text": "A crypto library version with published security advisories (see references/detection/supply-chain.md)"
               },
               "fullDescription": {
-                "text": "A crypto library version with known problems (VERIFY each advisory). Fix: Upgrade with the package manager (ask before running it)"
+                "text": "A crypto library version with published security advisories (see references/detection/supply-chain.md). Fix: Upgrade with the package manager (ask before running it)"
               },
               "help": {
                 "text": "Upgrade with the package manager (ask before running it)"
@@ -1842,10 +1842,10 @@
                 "text": "The OpenSSL version this build declares"
               },
               "fullDescription": {
-                "text": "The OpenSSL version this build declares. Fix: Move to OpenSSL 3.5+ for default hybrid ML-KEM (VERIFY LTS)"
+                "text": "The OpenSSL version this build declares. Fix: Move to OpenSSL 3.5 or later (LTS, supported until 2030-04-08) for default hybrid ML-KEM"
               },
               "help": {
-                "text": "Move to OpenSSL 3.5+ for default hybrid ML-KEM (VERIFY LTS)"
+                "text": "Move to OpenSSL 3.5 or later (LTS, supported until 2030-04-08) for default hybrid ML-KEM"
               },
               "defaultConfiguration": {
                 "level": "error"
@@ -2115,7 +2115,7 @@
           "ruleId": "DB-SSLMODE",
           "level": "warning",
           "message": {
-            "text": "DB TLS with server verification (How the client uses TLS to the database, class QUANTUM-VULNERABLE, priority P2). Keep verification on. Plan hybrid key exchange when the database and driver support it (VERIFY)"
+            "text": "DB TLS with server verification (How the client uses TLS to the database, class QUANTUM-VULNERABLE, priority P2). Keep verification on. Plan hybrid key exchange when the database and driver support it"
           },
           "locations": [
             {
@@ -2318,7 +2318,7 @@
           "ruleId": "DOC-TLS",
           "level": "warning",
           "message": {
-            "text": "TLS 1.3 (The docs name a TLS version, class QUANTUM-VULNERABLE, priority P2). Add a hybrid post-quantum group (X25519MLKEM768) with a classical fallback when your library supports it"
+            "text": "TLS 1.3 (The docs name a TLS version, class QUANTUM-VULNERABLE, priority review). Add a hybrid post-quantum group (X25519MLKEM768) with a classical fallback when your library supports it"
           },
           "locations": [
             {
@@ -2337,7 +2337,7 @@
           },
           "properties": {
             "class": "QUANTUM-VULNERABLE",
-            "priority": "P2",
+            "priority": "review",
             "confidence": "Medium",
             "findingId": "F-0011",
             "compliance": [
@@ -2500,7 +2500,7 @@
           "ruleId": "DOC-EC",
           "level": "warning",
           "message": {
-            "text": "Doc claims elliptic curves (The docs say elliptic curves are used, class QUANTUM-VULNERABLE, priority P2). Check that the code matches"
+            "text": "Doc claims elliptic curves (The docs say elliptic curves are used, class QUANTUM-VULNERABLE, priority review). Check that the code matches"
           },
           "locations": [
             {
@@ -2519,7 +2519,7 @@
           },
           "properties": {
             "class": "QUANTUM-VULNERABLE",
-            "priority": "P2",
+            "priority": "review",
             "confidence": "Medium",
             "findingId": "F-0017",
             "compliance": [
@@ -2534,7 +2534,7 @@
           "ruleId": "DOC-RSA",
           "level": "warning",
           "message": {
-            "text": "Doc claims RSA (The docs say RSA is used, class QUANTUM-VULNERABLE, priority P2). Check that the code matches"
+            "text": "Doc claims RSA (The docs say RSA is used, class QUANTUM-VULNERABLE, priority review). Check that the code matches"
           },
           "locations": [
             {
@@ -2553,7 +2553,7 @@
           },
           "properties": {
             "class": "QUANTUM-VULNERABLE",
-            "priority": "P2",
+            "priority": "review",
             "confidence": "Medium",
             "findingId": "F-0018",
             "compliance": [
@@ -2568,7 +2568,7 @@
           "ruleId": "DOC-WEAKHASH",
           "level": "error",
           "message": {
-            "text": "Doc mentions MD5/SHA-1 (The docs mention a broken hash, class WEAK, priority P1). Check where it is used"
+            "text": "Doc mentions MD5/SHA-1 (The docs mention a broken hash, class WEAK, priority review). Check where it is used"
           },
           "locations": [
             {
@@ -2587,7 +2587,7 @@
           },
           "properties": {
             "class": "WEAK",
-            "priority": "P1",
+            "priority": "review",
             "confidence": "Medium",
             "findingId": "F-0019",
             "compliance": [
@@ -2747,7 +2747,7 @@
           "ruleId": "IAC-TLS-POLICY-LEGACY",
           "level": "error",
           "message": {
-            "text": "Legacy load balancer TLS policy (Policy allows TLS 1.0 or 1.1, class WEAK, priority P1). Use a TLS 1.2+ policy, or a PQ policy (VERIFY name)"
+            "text": "Legacy load balancer TLS policy (Policy allows TLS 1.0 or 1.1, class WEAK, priority P1). Use a TLS 1.2+ policy, or a policy with PQ in its name (for example ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09)"
           },
           "locations": [
             {
@@ -2784,7 +2784,7 @@
           "ruleId": "IAC-TLS-POLICY-MODERN",
           "level": "warning",
           "message": {
-            "text": "Load balancer TLS policy (classical) (TLS 1.2 or 1.3 policy without post-quantum groups, class QUANTUM-VULNERABLE, priority P2). Switch to a hybrid PQ policy where the vendor offers one (VERIFY)"
+            "text": "Load balancer TLS policy (classical) (TLS 1.2 or 1.3 policy without post-quantum groups, class QUANTUM-VULNERABLE, priority P2). Switch to a policy with PQ in its name where your vendor offers one"
           },
           "locations": [
             {
@@ -2929,7 +2929,7 @@
           "ruleId": "IAC-TLS-POLICY-LEGACY",
           "level": "error",
           "message": {
-            "text": "Legacy load balancer TLS policy (Policy allows TLS 1.0 or 1.1, class WEAK, priority P1). Use a TLS 1.2+ policy, or a PQ policy (VERIFY name)"
+            "text": "Legacy load balancer TLS policy (Policy allows TLS 1.0 or 1.1, class WEAK, priority P1). Use a TLS 1.2+ policy, or a policy with PQ in its name (for example ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09)"
           },
           "locations": [
             {
@@ -4095,7 +4095,7 @@
           "ruleId": "KEY-SSH-CONFIG",
           "level": "error",
           "message": {
-            "text": "SSH ciphers list allows weak algorithms (Algorithms the SSH client or server accepts, class WEAK, priority P1). Remove CBC, 3DES, SHA-1 and DSA. Add mlkem768x25519-sha256 on OpenSSH 10+ (VERIFY)"
+            "text": "SSH ciphers list allows weak algorithms (Algorithms the SSH client or server accepts, class WEAK, priority P1). Remove CBC, 3DES, SHA-1 and DSA. Add mlkem768x25519-sha256 (the default since OpenSSH 10.0)"
           },
           "locations": [
             {
@@ -4132,7 +4132,7 @@
           "ruleId": "KEY-SSH-CONFIG",
           "level": "warning",
           "message": {
-            "text": "SSH classical key exchange (Algorithms the SSH client or server accepts, class QUANTUM-VULNERABLE, priority P2). Add mlkem768x25519-sha256 first on OpenSSH 10+ (VERIFY), keep a classical fallback"
+            "text": "SSH classical key exchange (Algorithms the SSH client or server accepts, class QUANTUM-VULNERABLE, priority P2). Add mlkem768x25519-sha256 first (the default since OpenSSH 10.0), keep a classical fallback"
           },
           "locations": [
             {
@@ -4803,7 +4803,7 @@
           "ruleId": "COM-PBKDF2-LOWITER",
           "level": "error",
           "message": {
-            "text": "Low KDF iteration count (Password or key derivation with a low iteration count, class WEAK, priority P1). Use Argon2id, or PBKDF2-HMAC-SHA256 with 600000+ iterations (VERIFY current OWASP value)"
+            "text": "Low KDF iteration count (Password or key derivation with a low iteration count, class WEAK, priority P1). Use Argon2id, or PBKDF2-HMAC-SHA256 with 600000+ iterations (OWASP, checked 2026-12-03)"
           },
           "locations": [
             {
@@ -4997,7 +4997,7 @@
           "ruleId": "SC-CI-SIGSTORE",
           "level": "warning",
           "message": {
-            "text": "Sigstore / attestations (Artifact signing with Sigstore (classical keys by default: VERIFY), class QUANTUM-VULNERABLE, priority P3). Track Sigstore PQ plans. Keep verification policies strict"
+            "text": "Sigstore / attestations (Artifact signing with Sigstore (check which key type your setup uses), class QUANTUM-VULNERABLE, priority P3). Track Sigstore PQ plans. Keep verification policies strict"
           },
           "locations": [
             {
@@ -5094,7 +5094,7 @@
           "ruleId": "SC-OPENSSL-VERSION",
           "level": "error",
           "message": {
-            "text": "OpenSSL 1.1.1w (end of life) (The OpenSSL version this build declares, class WEAK, priority P1). Move to OpenSSL 3.5+ for default hybrid ML-KEM (VERIFY LTS)"
+            "text": "OpenSSL 1.1.1w (end of life) (The OpenSSL version this build declares, class WEAK, priority P1). Move to OpenSSL 3.5 or later (LTS, supported until 2030-04-08) for default hybrid ML-KEM"
           },
           "locations": [
             {
@@ -5131,7 +5131,7 @@
           "ruleId": "SC-LIB-WEAK",
           "level": "error",
           "message": {
-            "text": "node-forge 1.0.0 (A crypto library version with known problems (VERIFY each advisory), class WEAK, priority P1). Upgrade with the package manager (ask before running it)"
+            "text": "node-forge 1.0.0 (A crypto library version with published security advisories (see references/detection/supply-chain.md), class WEAK, priority P1). Upgrade with the package manager (ask before running it)"
           },
           "locations": [
             {
@@ -5197,7 +5197,7 @@
           "ruleId": "SC-LIB-WEAK",
           "level": "error",
           "message": {
-            "text": "pycrypto 2.6.1 (A crypto library version with known problems (VERIFY each advisory), class WEAK, priority P1). Upgrade with the package manager (ask before running it)"
+            "text": "pycrypto 2.6.1 (A crypto library version with published security advisories (see references/detection/supply-chain.md), class WEAK, priority P1). Upgrade with the package manager (ask before running it)"
           },
           "locations": [
             {
@@ -5289,6 +5289,43 @@
           }
         },
         {
+          "ruleId": "SC-LIB-WEAK",
+          "level": "error",
+          "message": {
+            "text": "node-forge 1.3.3 (A crypto library version with published security advisories (see references/detection/supply-chain.md), class WEAK, priority P1). Upgrade with the package manager (ask before running it)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "supply-chain/sub/package-lock.json"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "4e75cfcc763e"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0113",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
           "ruleId": "WS-CADDY-PROTOCOLS",
           "level": "error",
           "message": {
@@ -5313,7 +5350,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0113",
+            "findingId": "F-0114",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -5350,7 +5387,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0114",
+            "findingId": "F-0115",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -5387,7 +5424,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0115",
+            "findingId": "F-0116",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -5424,7 +5461,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0116",
+            "findingId": "F-0117",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -5458,7 +5495,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0117",
+            "findingId": "F-0118",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -5495,7 +5532,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0119",
+            "findingId": "F-0120",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -5532,7 +5569,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0120",
+            "findingId": "F-0121",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -5569,7 +5606,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "Medium",
-            "findingId": "F-0121",
+            "findingId": "F-0122",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -5603,7 +5640,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0122",
+            "findingId": "F-0123",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -5637,7 +5674,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0123",
+            "findingId": "F-0124",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",

@@ -2,7 +2,7 @@
 
 Goal: **confirm** that stored data uses AES-256 in an authenticated mode, and that KMS key specs are right. **Do not replace what is already safe.**
 
-AES-256 and SHA-2 are not threatened by quantum computers in a way that needs replacing. NIST does not expect to move away from them (reported; VERIFY in [standards-and-vendors.md](../standards-and-vendors.md)). The quantum risk is in the *public-key* parts around the data: the keys that wrap data keys (RSA, ECC) and the channels that carry the data.
+AES-256 and SHA-2 are not threatened by quantum computers in a way that needs replacing. NIST does not expect to need to transition away from symmetric standards such as AES as part of the PQC migration (NIST IR 8547, read on 2026-12-03; see [standards-and-vendors.md](../standards-and-vendors.md)). The quantum risk is in the *public-key* parts around the data: the keys that wrap data keys (RSA, ECC) and the channels that carry the data.
 
 ## What to check
 
@@ -23,7 +23,7 @@ AES-256 and SHA-2 are not threatened by quantum computers in a way that needs re
 2. For each `SAFE` one: **leave it alone**. Record "confirmed" in the report.
 3. For each non-safe one: use the playbook for weak crypto, with a versioned envelope (see [02-crypto-agility.md](02-crypto-agility.md)), and re-encrypt in the background.
 4. For KMS keys: check the key spec. Key specs cannot be changed on an existing key. To change, create a new key, point new writes at it, re-encrypt old data (envelope encryption makes this cheap: re-wrap the data keys, not the data), and keep the old key until you have verified everything. **Never delete or schedule deletion of the old key in this skill.** That is a human step (see [../live-actions.md](../live-actions.md)).
-5. Treat the *long-lived data protected by wrapping keys that are RSA or ECC* as P2 if the data must stay secret past about 2030. If your KMS vendor offers a PQ or hybrid wrapping option, plan it (VERIFY the vendor status in the standards file).
+5. Treat the *long-lived data protected by wrapping keys that are RSA or ECC* as P2 if the data must stay secret past about 2030. If your KMS vendor offers a PQ or hybrid wrapping option, plan it (vendor status: see the standards file).
 
 ## Code patterns
 

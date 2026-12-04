@@ -31,7 +31,7 @@ python3 skills/encryption-audit/scripts/scan . --out .encryption-audit --ci [--f
 | `new-qv` | at least one WEAK finding, or a QUANTUM-VULNERABLE finding that is new |
 | `qv` | at least one WEAK or QUANTUM-VULNERABLE finding |
 
-Only active findings count. Ignored findings do not (see [ignore-file.md](ignore-file.md)). An **expired** ignore entry stops hiding its findings, so they count again.
+Only active findings count. Ignored findings do not (see [ignore-file.md](ignore-file.md)). **Claims found in docs** (`doc-claim`) and **findings in test code** (`test-code`: paths such as `tests/`, `testdata/`, `*_test.go`, `test_*.py`, `*.spec.js`) are reported but do not fail the build. Add `--include-tests` to count test code too. A private key in test data still counts, because it may be real. An **expired** ignore entry stops hiding its findings, so they count again.
 
 With `--baseline <earlier findings.json>`, **only new findings count**. A finding is new when its `fingerprint` is not in the baseline. Without a baseline, `new-qv` behaves like `qv`.
 

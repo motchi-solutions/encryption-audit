@@ -15,6 +15,8 @@ Reads `*.md`, `*.rst`, `*.txt`, `*.adoc`, `*.puml`, `*.mmd`, `*.dot` and `*.d2` 
 | `DOC-PQ` | PQ-READY | Doc claims post-quantum crypto. The docs claim post-quantum protection | Check that the code and config really do it |
 | `DOC-MISMATCH` | UNKNOWN | Docs and code disagree. A doc claim does not match what the code or config does | Fix the doc or the code, whichever is wrong |
 
+**Skipped files:** change logs and release notes (`CHANGELOG*`, `CHANGES*`, `HISTORY*`, `NEWS*`, `RELEASES*`, `release-notes*`), because they describe the past, not today. Doc claims are reported at priority `review` and never fail `--ci`.
+
 **Limits:** Diagrams stored as images or compressed draw.io files cannot be read. Mismatch checks cover password hashing, TLS version, AES mode and post-quantum claims.
 
 Rule IDs here are checked against the scanner by `tests/run-tests`. To add a rule, see [CONTRIBUTING.md](../../../../CONTRIBUTING.md).

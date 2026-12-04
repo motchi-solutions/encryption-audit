@@ -1,5 +1,7 @@
 # Live actions (`--migrate --live`)
 
+> **Experimental.** These rules have not been tested against real systems. Tell the user this before you start. Prefer `--migrate --plan` or `--auto`, and run each action yourself if you doubt a step.
+
 A **live action** is anything outside the repo: a cloud change, `terraform apply`, key rotation, certificate issue or revoke, a deploy, a vendor setting, a DNS change.
 
 `--migrate --live` does everything `--auto` does, then handles live actions **one at a time**.

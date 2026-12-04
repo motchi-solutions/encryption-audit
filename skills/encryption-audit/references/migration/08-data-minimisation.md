@@ -52,4 +52,4 @@ Fields can be added back. Deleted data cannot be restored, so take the retention
 
 ## Vendor dependencies
 
-All of them. Record: vendor, what they offer for PQ (date-stamped, with a source, or VERIFY), what you changed, who owns the follow-up, and the next review date.
+All of them. Record: vendor, what they offer for PQ (date-stamped, with a source, or marked VERIFY), what you changed, who owns the follow-up, and the next review date.

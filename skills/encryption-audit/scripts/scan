@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """encryption-audit scanner. Read-only. Python 3.7+ standard library only. No network.
 
 Usage:
@@ -28,7 +29,7 @@ import compliance_map as CM  # noqa: E402
 import rules as RL  # noqa: E402
 import sarif_lib  # noqa: E402
 
-SKILL_VERSION = "0.1.0"
+SKILL_VERSION = "0.1.1"
 SKIP_DIRS = {".git", "__pycache__", ".encryption-audit", ".tox", ".mypy_cache"}
 # Skipped by default, and listed in the report: vendored or generated folders.
 VENDORED_DIRS = {"node_modules", "vendor", "third_party", "third-party", "bower_components", "dist", "build", "target",
@@ -60,8 +61,8 @@ CRYPTO_LIBS = {
     "rubygems": {"bcrypt", "jwt", "openssl"},
     "composer": {"firebase/php-jwt", "paragonie/sodium_compat", "phpseclib/phpseclib"},
 }
-# (ecosystem, name, "<" version) or "*" for any version. Each one is VERIFY: see references/detection/supply-chain.md.
-WEAK_LIBS = [("npm", "node-forge", "1.3.0"), ("npm", "jsonwebtoken", "9.0.0"), ("npm", "crypto-js", "4.2.0"), ("pypi", "pycrypto", "*")]
+# (ecosystem, name, "<" version) or "*" for any version. Source and date: references/detection/supply-chain.md.
+WEAK_LIBS = [("npm", "node-forge", "1.4.1"), ("npm", "jsonwebtoken", "9.0.0"), ("npm", "crypto-js", "4.2.0"), ("pypi", "pycrypto", "*")]
 
 DATA_BY_KIND = {
     "key-exchange": "Data sent over this channel or wrapped by this key",
@@ -80,6 +81,7 @@ DATA_BY_KIND = {
     "config": "Sessions or traffic",
     "other": "unknown",
 }
+TEST_PATH = re.compile(r"(?i)((^|/)(tests?|__tests__|testdata|spec|specs)/|_test\.(go|py|rb|js|ts|java|rs)$|(^|/)test_[^/]*\.py$|\.(test|spec)\.(js|jsx|ts|tsx)$|[A-Za-z]Tests?\.(java|cs|kt)$)")
 GENERIC_ECOS = ("common", "tls-config")
 LIFE_PRIORITY_KINDS = ("key-exchange", "public-key", "tls-config", "protocol")
 
@@ -112,9 +114,14 @@ def guess_exposure(path):
     return "unknown"
 
 
+def looks_like_name(tok):
+    """True for long words and paths that hold no digit (for example an action name). Secrets almost always hold digits."""
+    return not re.search(r"\d", tok) and len(tok) < 80
+
+
 def scrub(line):
     line = line.strip()
-    line = re.sub(r"[A-Za-z0-9+/=_\-]{24,}", "[redacted]", line)
+    line = re.sub(r"[A-Za-z0-9+/=_\-]{24,}", lambda m: m.group(0) if looks_like_name(m.group(0)) else "[redacted]", line)
     return line[:160]
 
 
@@ -137,6 +144,8 @@ def priority_for(cls, kind, life, incident, override=None):
 
 
 def glob_match(rule, base):
+    if any(fnmatch.fnmatch(base, g) for g in rule.excl):
+        return False
     for g in rule.globs:
         if g == "*" or fnmatch.fnmatch(base, g):
             return True
@@ -211,6 +220,8 @@ class Scanner(object):
         life = over.get("life", rule.life)
         fl = list(rule.flags) + list(flags) + list(over.get("flags", []))
         incident = "possible-incident" in fl
+        if TEST_PATH.search(rel) and not incident:
+            fl.append("test-code")  # test code: still reported, but it does not fail --ci unless --include-tests is given
         fam = over.get("fam", rule.fam)
         d = dict(details or {})
         if rule.sens:
@@ -221,7 +232,8 @@ class Scanner(object):
             rule_id=rule.id, file=rel, line=line, ecosystem=rule.eco,
             purpose=rule.purpose, kind=kind, algorithm=algo, key_size=bits, cls=cls,
             data_protected=DATA_BY_KIND.get(kind, "unknown"), data_lifetime="unknown", controlled_by="user",
-            exposure=guess_exposure(rel), priority=priority_for(cls, kind, life, incident, rule.prio),
+            exposure=guess_exposure(rel),
+            priority=("review" if "doc-claim" in fl and cls != RL.UNK else priority_for(cls, kind, life, incident, rule.prio)),
             confidence=over.get("conf", rule.conf), fix=over.get("fix", rule.fix), evidence=ev, flags=sorted(set(fl)),
             details=d, _cat=rule.cat, _fam=fam))
 
@@ -751,9 +763,12 @@ def load_ignore(path):
     return j["entries"]
 
 
-def evaluate(doc, fail_on):
-    """Pass or fail for --ci. Decided only by this function, never by an agent."""
-    counted = [f for f in doc["findings"] if "status" not in f or f["status"] == "new"]
+def evaluate(doc, fail_on, include_tests=False):
+    """Pass or fail for --ci. Decided only by this function, never by an agent.
+    Claims found in docs and findings in test code are reported but do not fail the build
+    (test code only with --include-tests)."""
+    counted = [f for f in doc["findings"] if ("status" not in f or f["status"] == "new")
+               and "doc-claim" not in f["flags"] and (include_tests or "test-code" not in f["flags"])]
     weak = [f for f in counted if f["class"] == RL.WEAK]
     qv = [f for f in counted if f["class"] == RL.QV]
     hit = weak if fail_on == "weak" else weak + qv  # new-qv and qv are the same: only new findings count with a baseline
@@ -770,6 +785,7 @@ def main(argv=None):
     ap.add_argument("--fail-on", choices=("weak", "new-qv", "qv"), default="weak")
     ap.add_argument("--baseline", default=None, help="an earlier findings.json; only new findings count")
     ap.add_argument("--since", default=None, help="scan only files changed since this git ref")
+    ap.add_argument("--include-tests", action="store_true", help="with --ci, also count findings in test code")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--stop-after", type=int, default=None, help=argparse.SUPPRESS)
     ap.add_argument("--ignore-file", default=None)
@@ -820,7 +836,7 @@ def main(argv=None):
     if s["ignore_expired"]:
         print("note: %d ignore entr%s expired and the findings are reported again" % (s["ignore_expired"], "y has" if s["ignore_expired"] == 1 else "ies have"))
     if a.ci:
-        code, nweak, nqv = evaluate(doc, a.fail_on)
+        code, nweak, nqv = evaluate(doc, a.fail_on, a.include_tests)
         print("ci: %s (fail-on %s; counted: %d WEAK, %d QUANTUM-VULNERABLE%s)" % (
             "FAIL" if code else "pass", a.fail_on, nweak, nqv, ", new only" if sc.baseline is not None else ""))
         return code

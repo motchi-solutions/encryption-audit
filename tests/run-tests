@@ -51,7 +51,7 @@ SSC = load_script("staged-secret-check")
 
 LICENSE_SHA256 = "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"  # official AGPL-3.0, gnu.org, fetched 2026-12-03, LF line ends
 COC_SHA256 = "977d781349351fd7c1f076e4c7dc7de2a05b40e12c773542c3815dd4ce7f37ba"  # official Contributor Covenant 2.1 (contributor-covenant.org), fetched 2026-12-03, contact placeholder unfilled
-COC_CONTACT = "the maintainer team by opening an issue in this repository that mentions @motchi-solutions/pqc-skill-admin (please do not put details in the issue; the team will move the conversation to a private channel)"
+COC_CONTACT = "the maintainer team by email at contact@motchi.ca, using the report format in [.github/CONDUCT_REPORT_FORMAT.md](.github/CONDUCT_REPORT_FORMAT.md)"
 FAILS = []
 OPENSSL = shutil.which("openssl")
 PEM_PRIV = re.compile(r"-----BEGIN (?:[A-Z]+ )*PRIV" + r"ATE KEY(?: BLOCK)?-----")
@@ -486,6 +486,27 @@ def test_features():
         git(sub, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "i")
         d = run_scan(os.path.join(sub, "services", "api"), os.path.join(tmp, "o6"))
         check(d["commit"] == git(sub, "rev-parse", "HEAD").stdout.decode().strip(), "commit is found when scanning a sub-folder (--path)", "sub-folder commit is wrong")
+        # noise: changelogs, doc claims, test code and evidence text (found in a trial on public repos)
+        nz = os.path.join(tmp, "noise")
+        shutil.copytree(os.path.join(HERE, "fixtures", "noise"), nz)
+        d = run_scan(nz, os.path.join(tmp, "o7"))
+        by_file = {f["file"]: f for f in d["findings"]}
+        check("CHANGES.md" not in by_file, "changelog files are not read by the doc rules", "CHANGES.md was read")
+        check(by_file["README.md"]["priority"] == "review" and "doc-claim" in by_file["README.md"]["flags"],
+              "a doc claim is reported at priority 'review'", "doc claim priority: %s" % by_file["README.md"]["priority"])
+        check("test-code" in by_file["server_test.go"]["flags"] and by_file["server_test.go"]["class"] == "WEAK",
+              "findings in test code stay WEAK and get the test-code flag", "test-code flag missing")
+        check(script("scan", nz, "--out", os.path.join(tmp, "o7"), "--ci").returncode == 0,
+              "--ci ignores doc claims and test code (exit 0)", "ci failed on doc claims or test code")
+        check(script("scan", nz, "--out", os.path.join(tmp, "o7"), "--ci", "--include-tests").returncode == 1,
+              "--ci --include-tests counts test code (exit 1)", "include-tests did not count test code")
+        ev = {f["line"]: f["evidence"] for f in d["findings"] if f["file"].endswith("ci.yml")}
+        check("github/codeql-action/init" in ev[6] and "actions/checkout" in ev[5], "action names stay readable in evidence", "evidence: %s" % ev)
+        with open(os.path.join(nz, "x.py"), "w") as fh:
+            fh.write("token = hashlib.md5(b'x') # 0123456789abcdef0123456789abcdef01234567\n")
+        d = run_scan(nz, os.path.join(tmp, "o7"))
+        xe = [f["evidence"] for f in d["findings"] if f["file"] == "x.py"][0]
+        check("[redacted]" in xe and "0123456789abcdef" not in xe, "long tokens with digits are still redacted", "evidence: %s" % xe)
         # staleness
         r = script("check-staleness", "--today", TODAY)
         check(r.returncode == 0, "check-staleness: all stored facts are fresh today", "stale facts: " + r.stdout.decode())
@@ -628,9 +649,44 @@ def test_repo_files():
     check(hashlib.sha256(lic).hexdigest() == LICENSE_SHA256, "LICENSE matches the official AGPL-3.0 text", "LICENSE differs from the official text")
     coc = read(os.path.join(ROOT, "CODE_OF_CONDUCT.md")).replace("\r\n", "\n")
     official = coc.replace(COC_CONTACT, "[INSERT CONTACT METHOD]").encode("utf-8")
-    check(hashlib.sha256(official).hexdigest() == COC_SHA256 and "pqc-skill-admin" in coc,
+    check(hashlib.sha256(official).hexdigest() == COC_SHA256 and "contact@motchi.ca" in coc and "CONDUCT_REPORT_FORMAT" in coc,
           "CODE_OF_CONDUCT.md is the official Contributor Covenant 2.1, contact filled in",
           "CODE_OF_CONDUCT.md differs from the official text")
+    # one version everywhere: plugin.json, the scanner, the SARIF and CBOM writers, and the top CHANGELOG entry
+    pv = json.load(open(os.path.join(ROOT, ".claude-plugin", "plugin.json"), encoding="utf-8"))["version"]
+    vs = {}
+    for fn in ("scan", "sarif_lib.py", "cbom_lib.py"):
+        mm = re.search(r'SKILL_VERSION = "([^"]+)"', read(os.path.join(SCRIPTS, fn)))
+        vs[fn] = mm.group(1) if mm else None
+    top = re.search(r"^## \[(\d+\.\d+\.\d+)\]", read(os.path.join(ROOT, "CHANGELOG.md")), re.M).group(1)
+    check(set(vs.values()) == {pv} and top == pv, "plugin.json, scripts and CHANGELOG all say version %s" % pv, "version mismatch: plugin %s, scripts %s, changelog %s" % (pv, vs, top))
+    readme = read(os.path.join(ROOT, "README.md"))
+    check("VERIFY in" not in readme and "(VERIFY" not in readme, "README install section has no VERIFY comments", "README still has VERIFY comments in the install section")
+    check("DO_NOT_TRACK=1" in readme and "anonymous usage data" in readme, "README has the skills CLI telemetry note", "README telemetry note missing")
+    mk = json.load(open(os.path.join(ROOT, ".claude-plugin", "marketplace.json"), encoding="utf-8"))
+    check(bool(mk.get("description")), "marketplace.json has a description", "marketplace description missing")
+    # --live is labelled experimental until it is tested against real systems
+    for fn in ("skills/encryption-audit/SKILL.md", "skills/encryption-audit/references/options.md", "skills/encryption-audit/references/live-actions.md", "README.md"):
+        check("xperimental" in read(os.path.join(ROOT, fn)), "%s labels --live as experimental" % fn, "%s does not say --live is experimental" % fn)
+    # scripts with a shebang are executable in git; files without one are not
+    bad_modes = []
+    for line in git(ROOT, "ls-files", "-s", "skills/encryption-audit/scripts", "tests/run-tests").stdout.decode().splitlines():
+        mode, _sha, _stage, path = line.split(None, 3)
+        with open(os.path.join(ROOT, path), "rb") as fh:
+            has_shebang = fh.read(2) == b"#!"
+        if has_shebang != (mode == "100755"):
+            bad_modes.append("%s mode %s" % (path, mode))
+    check(not bad_modes, "scripts with a shebang are executable in git (100755), others are not", "wrong modes: %s" % bad_modes)
+    # the release workflow cuts the release notes out of CHANGELOG.md without the link lines at the bottom
+    rel = read(os.path.join(ROOT, ".github", "workflows", "release.yml"))
+    m = re.search(r"awk -v .* > notes.md", rel)
+    if m and shutil.which("sh"):
+        cmd = m.group(0)
+        got = subprocess.run(["sh", "-c", "version=0.1.0; " + cmd + "; cat notes.md; rm -f notes.md"], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.decode()
+        check("### Added" in got and "[Unreleased]:" not in got and "releases/tag" not in got,
+              "release notes are cut from CHANGELOG.md without link lines", "release notes extraction is wrong: %r" % got[-120:])
+    else:
+        bad("could not find the awk command in release.yml")
     # every workflow action is pinned to a full commit SHA
     unpinned = []
     for base in (os.path.join(ROOT, ".github", "workflows"), os.path.join(ROOT, "examples")):
