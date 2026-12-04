@@ -1,0 +1,47 @@
+{
+ "findings": [
+  [
+   "main.rs",
+   1,
+   "RS-HASH-WEAK",
+   "WEAK"
+  ],
+  [
+   "main.rs",
+   2,
+   "RS-AEAD",
+   "SAFE"
+  ],
+  [
+   "main.rs",
+   3,
+   "RS-EC",
+   "QUANTUM-VULNERABLE"
+  ],
+  [
+   "main.rs",
+   5,
+   "RS-TLS-VERIFY-OFF",
+   "WEAK"
+  ],
+  [
+   "more.rs",
+   1,
+   "RS-RSA",
+   "QUANTUM-VULNERABLE"
+  ],
+  [
+   "more.rs",
+   2,
+   "RS-RUSTLS",
+   "QUANTUM-VULNERABLE"
+  ],
+  [
+   "more.rs",
+   3,
+   "RNG-RS-FASTRAND",
+   "WEAK"
+  ]
+ ],
+ "third_parties": []
+}

@@ -1,0 +1,5 @@
+.claude/settings.local.json
+.encryption-audit/
+tests/.tmp/
+__pycache__/
+*.pyc

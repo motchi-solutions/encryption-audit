@@ -1,0 +1,47 @@
+{
+ "findings": [
+  [
+   "app.rb",
+   1,
+   "RB-HASH-WEAK",
+   "WEAK"
+  ],
+  [
+   "app.rb",
+   2,
+   "RB-PKEY",
+   "QUANTUM-VULNERABLE"
+  ],
+  [
+   "app.rb",
+   3,
+   "RB-TLS-VERIFY-OFF",
+   "WEAK"
+  ],
+  [
+   "app.rb",
+   4,
+   "RB-PW-BCRYPT",
+   "SAFE"
+  ],
+  [
+   "more.rb",
+   1,
+   "RB-DSA",
+   "WEAK"
+  ],
+  [
+   "more.rb",
+   2,
+   "RB-TLS-LEGACY",
+   "WEAK"
+  ],
+  [
+   "more.rb",
+   3,
+   "RNG-RB-RAND",
+   "WEAK"
+  ]
+ ],
+ "third_parties": []
+}

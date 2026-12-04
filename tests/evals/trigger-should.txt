@@ -1,0 +1,24 @@
+Audit the encryption in this repo
+Find all RSA and ECC usage in our services
+Are we using any weak hashes like MD5 or SHA-1?
+Check our TLS settings for problems
+How ready are we for post-quantum cryptography?
+Make a crypto inventory of this codebase
+Generate a CBOM for our application
+Help me migrate to ML-KEM
+Plan a move from ECDSA signatures to ML-DSA
+Is our system quantum-safe?
+Improve crypto agility so we can swap algorithms without a rewrite
+Scan the repo for hardcoded keys and weak ciphers in the cryptography code
+Audit the cryptography in our Go and Java services
+Find quantum-vulnerable algorithms in our Terraform and nginx config
+Do we use hybrid TLS with X25519MLKEM768 anywhere?
+What encryption does our database connection use?
+Review how we hash passwords and sign JWTs for crypto problems
+Run an encryption audit with --scan --report
+Check which of our dependencies ship weak cryptography
+Create a quantum-safe readiness report for our CTO
+Set up a CI check that fails the build on weak crypto
+Which certificates and TLS policies in our infrastructure are not post-quantum ready?
+List every place we use RSA so we can plan the move to ML-DSA
+Is our data at rest encrypted with a strong cipher?

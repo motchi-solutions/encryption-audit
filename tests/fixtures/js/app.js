@@ -1,0 +1,9 @@
+const crypto = require('crypto');
+const bcrypt = require('bcrypt');
+const md5 = crypto.createHash('md5').update(data).digest('hex');
+const sha = crypto.createHash('sha256').update(data).digest('hex');
+const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 1024 });
+const ecdh = crypto.createECDH('prime256v1');
+const agent = new https.Agent({ rejectUnauthorized: false });
+const API_SECRET = "FAKE_KEY_FOR_TESTS_0000_0000";
+const iv = Buffer.alloc(16);

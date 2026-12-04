@@ -1,0 +1,35 @@
+{
+ "findings": [
+  [
+   "main.dart",
+   1,
+   "DART-HASH-WEAK",
+   "WEAK"
+  ],
+  [
+   "main.dart",
+   2,
+   "DART-TLS-VERIFY-OFF",
+   "WEAK"
+  ],
+  [
+   "main.dart",
+   3,
+   "RNG-DART-RANDOM",
+   "WEAK"
+  ],
+  [
+   "more.dart",
+   1,
+   "DART-PK",
+   "QUANTUM-VULNERABLE"
+  ],
+  [
+   "more.dart",
+   2,
+   "DART-SECURE-STORAGE",
+   "UNKNOWN"
+  ]
+ ],
+ "third_parties": []
+}

@@ -1,0 +1,7 @@
+{
+ "findings": [],
+ "third_parties": [
+  "api.vendor-a.test",
+  "login.vendor-b.test"
+ ]
+}

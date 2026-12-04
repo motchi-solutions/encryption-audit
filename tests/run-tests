@@ -1,0 +1,827 @@
+#!/usr/bin/env python3
+"""Test runner for encryption-audit. Python 3.7+ standard library only. No network.
+
+Run:   python3 tests/run-tests
+Bless: python3 tests/run-tests --bless <fixture>   (writes tests/expected/<fixture>.json from the
+       current scanner output. A human must read the result before committing it.)
+
+Checks:
+  1. every fixture gives exactly the findings in tests/expected/
+  2. outputs match the schemas; SARIF and CBOM are well formed
+  3. rule IDs and compliance IDs in the scripts match the docs
+  4. features: ignore file, baseline, --ci exit codes, --since, --resume, skipped files, staleness check
+  5. scripts do not use network modules, and no output or repo file holds a secret
+  6. SKILL.md, trigger evals, links, LICENSE, CODE_OF_CONDUCT, GitHub files
+  7. git rules for the helper scripts and every mode, in temporary repositories (inside tests/.tmp)
+"""
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SKILL = os.path.join(ROOT, "skills", "encryption-audit")
+SCRIPTS = os.path.join(SKILL, "scripts")
+TMP = os.path.join(HERE, ".tmp")
+os.makedirs(TMP, exist_ok=True)
+SYSTEM_TMP = tempfile.gettempdir()
+tempfile.tempdir = TMP
+sys.path.insert(0, SCRIPTS)
+import rules as RL  # noqa: E402
+import compliance_map as CM  # noqa: E402
+
+
+def load_script(name):
+    path = os.path.join(SCRIPTS, name)
+    loader = importlib.machinery.SourceFileLoader(name.replace("-", "_"), path)
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    mod = importlib.util.module_from_spec(spec)
+    loader.exec_module(mod)
+    return mod
+
+
+SSC = load_script("staged-secret-check")
+
+LICENSE_SHA256 = "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"  # official AGPL-3.0, gnu.org, fetched 2026-12-03, LF line ends
+COC_SHA256 = "977d781349351fd7c1f076e4c7dc7de2a05b40e12c773542c3815dd4ce7f37ba"  # official Contributor Covenant 2.1 (contributor-covenant.org), fetched 2026-12-03, contact placeholder unfilled
+COC_CONTACT = "a private message to the maintainer team @motchi-solutions/pqc-skill-admin through GitHub (contact method: **VERIFY** with the maintainers)"
+FAILS = []
+OPENSSL = shutil.which("openssl")
+PEM_PRIV = re.compile(r"-----BEGIN (?:[A-Z]+ )*PRIV" + r"ATE KEY(?: BLOCK)?-----")
+TODAY = "2026-12-03"
+
+
+def ok(msg):
+    print("  ok   " + msg)
+
+
+def bad(msg):
+    FAILS.append(msg)
+    print("  FAIL " + msg)
+
+
+def check(cond, good, problem):
+    (ok(good) if cond else bad(problem))
+
+
+def read(p):
+    with open(p, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def py(*a, **k):
+    return subprocess.run([sys.executable] + [str(x) for x in a], stdout=subprocess.PIPE, stderr=subprocess.PIPE, **k)
+
+
+def script(name, *a, **k):
+    return py(os.path.join(SCRIPTS, name), *a, **k)
+
+
+def mktmp(prefix="t-"):
+    return tempfile.mkdtemp(prefix=prefix)
+
+
+# ------------------------------------------------------------------ fixtures
+def make_generated(name, dest):
+    """Files made at test time so no key, even a fake one, is committed."""
+    if name == "keys-certs":
+        os.makedirs(os.path.join(dest, "keys"), exist_ok=True)
+        nl = chr(10)
+        header = "-----BEGIN " + "RSA PRIV" + "ATE KEY-----"
+        footer = "-----END " + "RSA PRIV" + "ATE KEY-----"
+        files = {
+            os.path.join("keys", "server.key"): header + nl + "THIS-IS-NOT-A-REAL-KEY-AND-CANNOT-BE-PARSED" + nl + footer + nl,
+            ".env": "FAKE_VALUE=1" + nl,
+            "prod.env": "FAKE_VALUE=2" + nl,
+            "terraform.tfstate": "{}" + nl,
+            os.path.join("keys", "pgp.asc"): "-----BEGIN PGP PRIV" + "ATE KEY BLOCK-----" + nl + "NOT-A-REAL-KEY" + nl
+                                              + "-----END PGP PRIV" + "ATE KEY BLOCK-----" + nl,
+        }
+        for rel, text in files.items():
+            with open(os.path.join(dest, rel), "w", newline="\n") as fh:
+                fh.write(text)
+        der = os.path.join(dest, "cert.der")
+        done = False
+        if OPENSSL:
+            r = subprocess.run([OPENSSL, "x509", "-in", os.path.join(dest, "cert.pem"), "-outform", "der", "-out", der],
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            done = r.returncode == 0
+        if not done:
+            with open(der, "wb") as fh:
+                fh.write(b"\x30\x00\x00not a certificate")
+        with open(os.path.join(dest, "store.p12"), "wb") as fh:
+            fh.write(b"\x00\x01not a keystore")
+
+
+def run_scan(src, out, *extra):
+    p = script("scan", src, "--out", out, *extra)
+    if p.returncode not in (0, 1):
+        raise RuntimeError(p.stderr.decode())
+    with open(os.path.join(out, "findings.json"), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def summarize(doc):
+    f = [[x["file"], x["line"], x["rule_id"], x["class"]] for x in doc["findings"]]
+    return {"findings": f, "third_parties": [t["host"] for t in doc["third_parties"]]}
+
+
+def fixtures():
+    d = os.path.join(HERE, "fixtures")
+    return sorted(n for n in os.listdir(d) if os.path.isdir(os.path.join(d, n)))
+
+
+def test_fixtures(bless=None):
+    print("fixtures")
+    outputs = []
+    for name in fixtures():
+        if bless and name != bless:
+            continue
+        tmp = mktmp("fx-")
+        try:
+            work = os.path.join(tmp, name)
+            shutil.copytree(os.path.join(HERE, "fixtures", name), work)
+            make_generated(name, work)
+            out = os.path.join(tmp, "out")
+            doc = run_scan(work, out)
+            got = summarize(doc)
+            outputs.append((name, doc, read(os.path.join(out, "cbom.json")), read(os.path.join(out, "results.sarif"))))
+            exp_path = os.path.join(HERE, "expected", name + ".json")
+            if bless == name:
+                with open(exp_path, "w", newline="\n") as fh:
+                    json.dump(got, fh, indent=1)
+                    fh.write("\n")
+                print("  blessed " + name)
+                continue
+            if not os.path.exists(exp_path):
+                bad(name + ": no expected file")
+                continue
+            exp = json.load(open(exp_path, encoding="utf-8"))
+            g, e = got["findings"], exp["findings"]
+            if not OPENSSL:  # certificate details need openssl; compare file and rule only for those
+                wild = ("KEY-CERT", "KEY-PUBLIC", "KEY-DER-FILE")
+                g = [[a, b, c, "*" if c in wild else d] for a, b, c, d in g]
+                e = [[a, b, c, "*" if c in wild else d] for a, b, c, d in e]
+            gs, es = set(map(tuple, g)), set(map(tuple, e))
+            if gs == es and len(g) == len(e) and got["third_parties"] == exp["third_parties"]:
+                ok("%s: %d findings match" % (name, len(g)))
+            else:
+                bad("%s: extra=%s missing=%s third_parties got=%s expected=%s" % (
+                    name, sorted(gs - es), sorted(es - gs), got["third_parties"], exp["third_parties"]))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return outputs
+
+
+# ------------------------------------------------------------------ schema
+def validate(inst, sch, root, path="$"):
+    errs = []
+    if "$ref" in sch:
+        node = root
+        for part in sch["$ref"].lstrip("#/").split("/"):
+            node = node[part]
+        return validate(inst, node, root, path)
+    for sub in sch.get("allOf", []):
+        errs += validate(inst, sub, root, path)
+    if "const" in sch and inst != sch["const"]:
+        errs.append("%s: expected %r" % (path, sch["const"]))
+    if "enum" in sch and inst not in sch["enum"]:
+        errs.append("%s: %r not in enum" % (path, inst))
+    t = sch.get("type")
+    if t is not None:
+        types = t if isinstance(t, list) else [t]
+        m = {"string": str, "integer": int, "object": dict, "array": list, "boolean": bool, "null": type(None)}
+        if not any(isinstance(inst, m[x]) and not (x == "integer" and isinstance(inst, bool)) for x in types):
+            errs.append("%s: wrong type %s" % (path, type(inst).__name__))
+            return errs
+    if isinstance(inst, str) and "pattern" in sch and not re.search(sch["pattern"], inst):
+        errs.append("%s: pattern" % path)
+    if isinstance(inst, int) and not isinstance(inst, bool) and "minimum" in sch and inst < sch["minimum"]:
+        errs.append("%s: below minimum" % path)
+    if isinstance(inst, dict):
+        for r in sch.get("required", []):
+            if r not in inst:
+                errs.append("%s: missing %s" % (path, r))
+        props = sch.get("properties", {})
+        if sch.get("additionalProperties") is False:
+            allowed = set(props)
+            for sub in sch.get("allOf", []):
+                node = sub
+                if "$ref" in node:
+                    node = root
+                    for part in sub["$ref"].lstrip("#/").split("/"):
+                        node = node[part]
+                allowed |= set(node.get("properties", {}))
+            for k in inst:
+                if k not in allowed:
+                    errs.append("%s: extra property %s" % (path, k))
+        for k, v in inst.items():
+            if k in props:
+                errs += validate(v, props[k], root, path + "." + k)
+            elif isinstance(sch.get("additionalProperties"), dict):
+                errs += validate(v, sch["additionalProperties"], root, path + "." + k)
+    if isinstance(inst, list) and "items" in sch:
+        for i, v in enumerate(inst):
+            errs += validate(v, sch["items"], root, "%s[%d]" % (path, i))
+    return errs
+
+
+CDX_PRIMITIVES = {"drbg", "mac", "block-cipher", "stream-cipher", "signature", "hash", "pke", "xof", "kdf", "key-agree",
+                  "kem", "ae", "combiner", "key-wrap", "other", "unknown"}
+CDX_ASSETS = {"algorithm", "certificate", "protocol", "related-crypto-material"}
+CDX_FUNCS = {"generate", "keygen", "encrypt", "decrypt", "digest", "tag", "keyderive", "sign", "verify", "encapsulate",
+             "decapsulate", "other", "unknown"}
+
+
+def check_cbom(text):
+    j = json.loads(text)
+    errs = []
+    if j.get("bomFormat") != "CycloneDX" or j.get("specVersion") != "1.7":
+        errs.append("header")
+    for c in j.get("components", []):
+        if c.get("type") != "cryptographic-asset" or not c.get("name") or not c.get("bom-ref"):
+            errs.append("component fields")
+        cp = c.get("cryptoProperties", {})
+        if cp.get("assetType") not in CDX_ASSETS:
+            errs.append("assetType")
+        ap = cp.get("algorithmProperties")
+        if ap:
+            if ap.get("primitive") not in CDX_PRIMITIVES:
+                errs.append("primitive " + str(ap.get("primitive")))
+            if not set(ap.get("cryptoFunctions", [])) <= CDX_FUNCS:
+                errs.append("cryptoFunctions")
+    return errs
+
+
+def check_sarif(text, doc):
+    j = json.loads(text)
+    errs = []
+    if j.get("version") != "2.1.0" or "$schema" not in j or len(j.get("runs", [])) != 1:
+        errs.append("header")
+        return errs
+    run = j["runs"][0]
+    drv = run.get("tool", {}).get("driver", {})
+    if not drv.get("name"):
+        errs.append("driver name")
+    ids = {r["id"] for r in drv.get("rules", [])}
+    for res in run.get("results", []):
+        if res.get("ruleId") not in ids:
+            errs.append("result rule missing in driver.rules")
+        if res.get("level") not in ("error", "warning", "note"):
+            errs.append("level")
+        loc = res["locations"][0]["physicalLocation"]
+        if not loc["artifactLocation"]["uri"] or loc["region"]["startLine"] < 1:
+            errs.append("location")
+        if not res["message"]["text"]:
+            errs.append("message")
+    want = sum(1 for f in doc["findings"] + doc["ignored"] if f["class"] in ("WEAK", "QUANTUM-VULNERABLE", "UNKNOWN"))
+    if len(run["results"]) != want:
+        errs.append("result count %d != %d" % (len(run["results"]), want))
+    return errs
+
+
+def test_schema(outputs):
+    print("schema, SARIF and CBOM")
+    sch = json.load(open(os.path.join(SKILL, "schemas", "findings.schema.json"), encoding="utf-8"))
+    igs = json.load(open(os.path.join(SKILL, "schemas", "ignore.schema.json"), encoding="utf-8"))
+    problems = []
+    for name, doc, cbom, sarif in outputs:
+        e = validate(doc, sch, sch) + check_cbom(cbom) + check_sarif(sarif, doc)
+        if e:
+            problems.append("%s: %s" % (name, e[:3]))
+    check(not problems, "all fixture outputs match the schema, CycloneDX 1.7 enums and SARIF structure", str(problems))
+    for fn in ("sample-findings.json",):
+        p = os.path.join(ROOT, "examples", fn)
+        if os.path.exists(p):
+            e = validate(json.load(open(p, encoding="utf-8")), sch, sch)
+            check(not e, "examples/%s is valid" % fn, "examples/%s: %s" % (fn, e[:3]))
+    p = os.path.join(ROOT, "examples", "sample-cbom.json")
+    if os.path.exists(p):
+        e = check_cbom(read(p))
+        check(not e, "examples/sample-cbom.json is valid", str(e))
+    p = os.path.join(ROOT, "examples", "sample.sarif")
+    if os.path.exists(p):
+        fj = json.load(open(os.path.join(ROOT, "examples", "sample-findings.json"), encoding="utf-8"))
+        e = check_sarif(read(p), fj)
+        check(not e, "examples/sample.sarif is valid", str(e))
+    # ignore schema: a good file and some bad ones
+    good = {"version": 1, "entries": [{"id": "0123456789ab", "reason": "r", "owner": "o", "expires": "2027-01-01"}]}
+    check(not validate(good, igs, igs), "ignore schema accepts a good file", "ignore schema rejects a good file")
+    bad_files = [{"version": 1, "entries": [{"id": "0123456789ab", "reason": "r", "owner": "o"}]},
+                 {"version": 2, "entries": []}, {"entries": []},
+                 {"version": 1, "entries": [{"id": "xyz", "reason": "r", "owner": "o", "expires": "2027-01-01"}]}]
+    check(all(validate(b, igs, igs) for b in bad_files), "ignore schema rejects bad files", "ignore schema accepted a bad file")
+
+
+# ------------------------------------------------------------------ rules, docs, compliance
+def test_rule_docs():
+    print("rule IDs and compliance IDs vs docs")
+    ids = {r.id for r in RL.RULES}
+    dd = os.path.join(SKILL, "references", "detection")
+    documented = set()
+    for fn in os.listdir(dd):
+        if fn.endswith(".md"):
+            documented |= set(re.findall(r"^\| `([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)` \|", read(os.path.join(dd, fn)), re.M))
+    miss = sorted(ids - documented)
+    extra = sorted(documented - ids)
+    check(not miss, "every rule is documented", "rules not documented: %s" % miss)
+    check(not extra, "no documented ID is missing from the rules", "documented IDs with no rule: %s" % extra)
+    cm = read(os.path.join(SKILL, "references", "compliance-mapping.md"))
+    doc_refs = set(re.findall(r"^\| `([A-Z0-9][A-Za-z0-9.\-]+)` \|", cm, re.M))
+    check(set(CM.REFS) == doc_refs, "compliance IDs match references/compliance-mapping.md",
+          "compliance IDs differ: %s" % sorted(set(CM.REFS) ^ doc_refs))
+    used = set()
+    for cls in (RL.WEAK, RL.QV, RL.UNK, RL.SAFE, RL.PQ):
+        for kind in ("key-exchange", "symmetric", "key-material", "tls-config", "token", "hash"):
+            used |= set(CM.refs_for(cls, kind))
+    check(used <= set(CM.REFS), "every mapped compliance ID is defined", "undefined compliance IDs: %s" % sorted(used - set(CM.REFS)))
+    check("Guidance only. Not a compliance assessment or legal advice." in cm, "compliance doc has the disclaimer", "disclaimer missing")
+
+
+def test_coverage(outputs):
+    print("rule coverage")
+    hit = set()
+    for name, doc, cbom, sarif in outputs:
+        hit |= {f["rule_id"] for f in doc["findings"]}
+    missing = sorted(r.id for r in RL.RULES if r.id not in hit)
+    check(not missing, "every rule fires in at least one fixture", "rules with no fixture line: %s" % ", ".join(missing))
+
+
+# ------------------------------------------------------------------ features
+def test_features():
+    print("features: ignore, baseline, ci, since, resume, skipped, staleness, converters")
+    tmp = mktmp("ft-")
+    try:
+        js = os.path.join(tmp, "app")
+        shutil.copytree(os.path.join(HERE, "fixtures", "js"), js)
+        out = os.path.join(tmp, "out")
+        full = run_scan(js, out, "--today", TODAY)
+        md5 = [f for f in full["findings"] if f["rule_id"] == "JS-HASH-MD5"][0]
+        fps = [f["fingerprint"] for f in full["findings"]]
+        check(len(set(fps)) == len(fps), "fingerprints are unique", "duplicate fingerprints")
+        # fingerprints stay stable when line numbers move
+        shifted = os.path.join(tmp, "app2")
+        shutil.copytree(js, shifted)
+        p = os.path.join(shifted, "app.js")
+        with open(p, "w", newline="\n") as fh:
+            fh.write("// a new first line\n" + read(os.path.join(js, "app.js")))
+        sh_doc = run_scan(shifted, os.path.join(tmp, "out2"), "--today", TODAY)
+        check(sorted(f["fingerprint"] for f in sh_doc["findings"]) == sorted(fps), "fingerprints do not change when lines move", "fingerprints changed")
+        # ignore file: one active entry, one expired entry
+        ign = {"version": 1, "entries": [
+            {"id": md5["fingerprint"], "reason": "cache key only", "owner": "web team", "expires": "2027-01-01"},
+            {"pattern": {"rule_id": "COM-HARDCODED-KEY"}, "reason": "old exception", "owner": "sec team", "expires": "2026-01-01"}]}
+        with open(os.path.join(js, ".encryption-audit-ignore"), "w") as fh:
+            json.dump(ign, fh)
+        d = run_scan(js, out, "--today", TODAY)
+        check(any(f["rule_id"] == "JS-HASH-MD5" for f in d["ignored"]) and not any(f["rule_id"] == "JS-HASH-MD5" for f in d["findings"]),
+              "an active ignore entry moves the finding to 'ignored'", "ignore entry not applied")
+        check(d["ignored"][0]["ignore"]["owner"] == "web team", "ignored items keep reason, owner and expiry", "ignore info missing")
+        check(any(f["rule_id"] == "COM-HARDCODED-KEY" for f in d["findings"]) and len(d["ignore_expired"]) == 1,
+              "an expired ignore entry is not applied and is reported", "expired entry handling wrong")
+        sar = json.load(open(os.path.join(out, "results.sarif")))
+        check(any(r.get("suppressions") for r in sar["runs"][0]["results"]), "SARIF marks ignored findings as suppressed", "no SARIF suppression")
+        rep = os.path.join(tmp, "report.md")
+        script("render-report", os.path.join(out, "findings.json"), "--out", rep, "--date", TODAY)
+        rt = read(rep)
+        heads = re.findall(r"^## (\d+)\. ", rt, re.M)
+        check(heads == [str(i) for i in range(1, 14)], "report has the 13 sections in order", "report sections: %s" % heads)
+        check("cache key only" in rt and "Guidance only. Not a compliance assessment or legal advice." in rt,
+              "report lists ignored items and the compliance disclaimer", "report is missing ignored items or the disclaimer")
+        # invalid ignore file -> exit 2
+        with open(os.path.join(js, ".encryption-audit-ignore"), "w") as fh:
+            json.dump({"version": 1, "entries": [{"id": "0123456789ab", "reason": "x", "owner": "", "expires": "2027-01-01"}]}, fh)
+        check(script("scan", js, "--out", out, "--ci").returncode == 2, "an ignore entry without an owner is an error (exit 2)", "bad ignore file not rejected")
+        os.remove(os.path.join(js, ".encryption-audit-ignore"))
+        # CI exit codes
+        r = script("scan", js, "--out", out, "--ci")
+        check(r.returncode == 1 and b"ci: FAIL" in r.stdout, "--ci exits 1 when WEAK findings exist", "ci did not fail on WEAK")
+        clean = os.path.join(tmp, "clean")
+        os.makedirs(clean)
+        with open(os.path.join(clean, "a.js"), "w") as fh:
+            fh.write("const h = require('crypto').createHash('sha256');\nconst p = crypto.createECDH('prime256v1');\n")
+        check(script("scan", clean, "--out", out, "--ci").returncode == 0, "--ci exits 0 when nothing is WEAK", "ci failed on a clean folder")
+        check(script("scan", clean, "--out", out, "--ci", "--fail-on", "qv").returncode == 1, "--fail-on qv fails on a QUANTUM-VULNERABLE finding", "fail-on qv did not fail")
+        check(script("scan", os.path.join(tmp, "nope"), "--out", out, "--ci").returncode == 2, "--ci exits 2 for a missing folder", "missing folder not an error")
+        check(script("scan", clean, "--out", out, "--ci", "--fail-on", "bogus").returncode == 2, "--ci exits 2 for a bad option value", "bad option not an error")
+        check(script("scan", clean, "--out", out, "--baseline", os.path.join(tmp, "missing.json")).returncode == 2, "an unreadable baseline is an error (exit 2)", "bad baseline not an error")
+        # baseline: only new findings count
+        base = os.path.join(tmp, "baseline.json")
+        shutil.copy(os.path.join(out, "findings.json"), base)
+        run_scan(js, out)
+        shutil.copy(os.path.join(out, "findings.json"), base)
+        r = script("scan", js, "--out", out, "--ci", "--baseline", base)
+        check(r.returncode == 0, "with --baseline, existing WEAK findings do not fail the build", "baseline did not suppress existing findings: " + r.stdout.decode())
+        with open(os.path.join(js, "new.js"), "w") as fh:
+            fh.write("const x = crypto.createHash('sha1');\n")
+        r = script("scan", js, "--out", out, "--ci", "--baseline", base)
+        d = json.load(open(os.path.join(out, "findings.json")))
+        newf = [f for f in d["findings"] if f.get("status") == "new"]
+        check(r.returncode == 1 and len(newf) == 1 and newf[0]["file"] == "new.js", "a new WEAK finding fails the build and is marked new", "new finding not detected: " + r.stdout.decode())
+        check(d["baseline"]["new"] == 1 and d["baseline"]["fixed"] == 0, "baseline counts are right", "baseline counts: %s" % d["baseline"])
+        os.remove(os.path.join(js, "new.js"))
+        # converters match the embedded outputs
+        script("scan", js, "--out", out)
+        a = script("to-sarif", os.path.join(out, "findings.json")).stdout.decode()
+        check(json.loads(a) == json.load(open(os.path.join(out, "results.sarif"))), "to-sarif matches results.sarif", "to-sarif differs")
+        c = script("to-cbom", os.path.join(out, "findings.json")).stdout.decode()
+        check(json.loads(c) == json.load(open(os.path.join(out, "cbom.json"))), "to-cbom matches cbom.json", "to-cbom differs")
+        check(script("to-sarif", os.path.join(tmp, "missing.json")).returncode == 2, "converters exit 2 on a bad input file", "converter did not fail")
+        # skipped files
+        lr = os.path.join(tmp, "lr")
+        shutil.copytree(os.path.join(HERE, "fixtures", "large-repo"), lr)
+        d = run_scan(lr, os.path.join(tmp, "o3"))
+        paths = {s["path"] for s in d["skipped"]}
+        check({"vendor/", "dist/", "gen/api_pb2.py", "src/auto.py"} <= paths and d["skipped_total"] == len(d["skipped"]),
+              "vendored, generated and 'do not edit' files are skipped and listed", "skipped list: %s" % sorted(paths))
+        check([f["file"] for f in d["findings"]] == ["src/ok.py"], "skipped files produce no findings", "findings from skipped files")
+        with open(os.path.join(lr, "src", "big.txt"), "wb") as fh:
+            fh.write(b"a" * (2 * 1024 * 1024 + 10))
+        with open(os.path.join(lr, "src", "blob.bin"), "wb") as fh:
+            fh.write(b"\x00\x01\x02")
+        d = run_scan(lr, os.path.join(tmp, "o3"))
+        why = {s["path"]: s["reason"] for s in d["skipped"]}
+        check("binary" in why.get("src/blob.bin", "") and "2 MB" in why.get("src/big.txt", ""), "binary and large files are skipped with a reason", "skip reasons: %s" % why)
+        # resume
+        two = os.path.join(tmp, "two")
+        os.makedirs(two)
+        shutil.copytree(os.path.join(HERE, "fixtures", "js"), os.path.join(two, "a"))
+        shutil.copytree(os.path.join(HERE, "fixtures", "python"), os.path.join(two, "b"))
+        o4 = os.path.join(tmp, "o4")
+        whole = run_scan(two, os.path.join(tmp, "o4full"))
+        r = script("scan", two, "--out", o4, "--stop-after", "1")
+        check(r.returncode == 0 and not os.path.exists(os.path.join(o4, "findings.json")) and os.path.exists(os.path.join(o4, "state.json")),
+              "a stopped run saves state.json and no findings.json", "stopped run left wrong files")
+        resumed = run_scan(two, o4, "--resume")
+        check(summarize(resumed) == summarize(whole), "--resume gives the same findings as a full run", "resume differs from a full run")
+        st = json.load(open(os.path.join(o4, "state.json")))
+        check(st["complete"] is True, "state.json is marked complete after the run", "state not complete")
+        # since
+        repo = os.path.join(tmp, "repo")
+        shutil.copytree(os.path.join(HERE, "fixtures", "go"), repo)
+        git(repo, "init", "-q", "-b", "main")
+        git(repo, "add", "-A")
+        git(repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "i")
+        with open(os.path.join(repo, "extra.py"), "w") as fh:
+            fh.write("import hashlib\nh = hashlib.md5(b'x')\n")
+        git(repo, "add", "extra.py")
+        d = run_scan(repo, os.path.join(tmp, "o5"), "--since", "HEAD")
+        check([f["file"] for f in d["findings"]] == ["extra.py"], "--since scans only changed files", "since scanned: %s" % [f["file"] for f in d["findings"]])
+        check(script("scan", repo, "--out", os.path.join(tmp, "o5"), "--since", "no-such-ref").returncode == 2, "--since with a bad ref is an error (exit 2)", "bad ref not an error")
+        full = run_scan(repo, os.path.join(tmp, "o5"))
+        check(full["commit"] is not None, "commit is found for a scanned folder inside a git repo", "commit is null")
+        sub = os.path.join(tmp, "subrepo")
+        os.makedirs(os.path.join(sub, "services", "api"))
+        with open(os.path.join(sub, "services", "api", "a.py"), "w") as fh:
+            fh.write("x = 1\n")
+        git(sub, "init", "-q", "-b", "main")
+        git(sub, "add", "-A")
+        git(sub, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "i")
+        d = run_scan(os.path.join(sub, "services", "api"), os.path.join(tmp, "o6"))
+        check(d["commit"] == git(sub, "rev-parse", "HEAD").stdout.decode().strip(), "commit is found when scanning a sub-folder (--path)", "sub-folder commit is wrong")
+        # staleness
+        r = script("check-staleness", "--today", TODAY)
+        check(r.returncode == 0, "check-staleness: all stored facts are fresh today", "stale facts: " + r.stdout.decode())
+        r = script("check-staleness", "--today", "2027-08-01")
+        check(r.returncode == 1 and b"need a re-check" in r.stdout, "check-staleness flags facts older than 180 days", "staleness not detected")
+        sample = os.path.join(tmp, "facts.md")
+        with open(sample, "w") as fh:
+            fh.write("| Item | Fact | Source |\n|---|---|---|\n| A | no date here | https://example.invalid/a |\n| B | **VERIFY** this | https://example.invalid/b |\n| C | Last verified: 2026-12-01 | https://example.invalid/c |\n")
+        r = script("check-staleness", "--today", TODAY, "--json", sample)
+        j = json.loads(r.stdout.decode())
+        check(r.returncode == 1 and [p["fact"] for p in j["problems"]] == ["A"], "check-staleness flags an undated fact but accepts VERIFY and fresh dates", "staleness: %s" % j)
+        check(script("check-staleness", os.path.join(tmp, "missing.md")).returncode == 2, "check-staleness exits 2 on a missing file", "missing file not an error")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+# ------------------------------------------------------------------ safety
+NET = re.compile(r"^\s*(?:import|from)\s+(socket|urllib|http|requests|ftplib|smtplib|telnetlib|xmlrpc|ssl|asyncio|websocket)\b", re.M)
+
+
+def test_safety(outputs):
+    print("safety")
+    for fn in sorted(os.listdir(SCRIPTS)):
+        p = os.path.join(SCRIPTS, fn)
+        if not os.path.isfile(p):
+            continue
+        text = read(p)
+        if fn.endswith(".py") or "python" in text.split("\n", 1)[0]:
+            m = NET.search(text)
+            check(not m, fn + " has no network imports", "%s imports a network module: %s" % (fn, m and m.group(1)))
+        if re.search(r"\b(curl|wget|nc|ssh|scp)\b\s", text) and not text.startswith("#!/usr/bin/env python"):
+            bad(fn + " calls a network tool")
+        for banned in ("--no-verify", "push --force", "reset --hard", "git push ", "pip install", "npm install"):
+            if banned in text and fn != "staged-secret-check":
+                bad("%s contains %r" % (fn, banned))
+    leaked = []
+    for name, doc, cbom, sarif in outputs:
+        blob = json.dumps(doc) + cbom + sarif
+        if PEM_PRIV.search(blob) or "FAKE_KEY_FOR_TESTS" in blob or "THIS-IS-NOT-A-REAL-KEY" in blob:
+            leaked.append(name)
+    check(not leaked, "no secret text in any scan output", "secret text in scan output: %s" % leaked)
+    hits = []
+    for d, dirs, names in os.walk(ROOT):
+        dirs[:] = [x for x in dirs if x not in (".git", "__pycache__", ".tmp", ".claude")]
+        for n in names:
+            p = os.path.join(d, n)
+            try:
+                text = read(p)
+            except (UnicodeDecodeError, OSError):
+                continue
+            for i, k in SSC.check_text(text, allow_fake=True):
+                if k != "hardcoded secret value":
+                    hits.append("%s:%d %s" % (os.path.relpath(p, ROOT), i, k))
+    check(not hits, "no private keys, tokens or JWTs in the repo files", "secret-like text in repo: %s" % hits[:5])
+
+
+# ------------------------------------------------------------------ skill, evals, docs, github files
+TRIGGER_WORDS = re.compile(r"(?i)(encrypt|cryptograph|crypto|\bRSA\b|\bECC\b|ECDSA|ML-KEM|ML-DSA|\bMD5\b|SHA-1|\bTLS\b|quantum|CBOM)")
+
+
+def frontmatter(text):
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    return m.group(1) if m else None
+
+
+def test_skill():
+    print("skill, evals and links")
+    p = os.path.join(SKILL, "SKILL.md")
+    text = read(p)
+    fm = frontmatter(text)
+    check(fm is not None, "SKILL.md has frontmatter", "SKILL.md frontmatter missing")
+    if fm is None:
+        return
+    name = re.search(r"^name:\s*(.+)$", fm, re.M)
+    desc = re.search(r"^description:\s*(.+)$", fm, re.M)
+    check(name and name.group(1).strip() == "encryption-audit", "name is encryption-audit", "name wrong")
+    d = desc.group(1).strip().strip("\"'") if desc else ""
+    check(0 < len(d) < 1024, "description is %d characters" % len(d), "description length %d" % len(d))
+    check("<" not in d and ">" not in d, "description has no angle brackets", "description has angle brackets")
+    check(d.count(". ") <= 3, "description is short", "description is long")
+    n = len(text.splitlines())
+    check(n <= 500, "SKILL.md is %d lines" % n, "SKILL.md is %d lines" % n)
+    check(os.path.basename(SKILL) == "encryption-audit", "skill folder name matches the skill name", "folder name differs")
+    # trigger evals (lexical proxy)
+    should = [l.strip() for l in read(os.path.join(HERE, "evals", "trigger-should.txt")).splitlines() if l.strip()]
+    should_not = [l.strip() for l in read(os.path.join(HERE, "evals", "trigger-should-not.txt")).splitlines() if l.strip()]
+    check(len(should) >= 20 and len(should_not) >= 20, "each trigger file has at least 20 lines (%d, %d)" % (len(should), len(should_not)), "trigger files are too short")
+    words = set(w.lower() for w in re.findall(r"[A-Za-z][A-Za-z-]+", d))
+    for term in ("rsa", "ecc", "tls", "cbom", "ml-kem", "ml-dsa", "post-quantum", "quantum-safe", "crypto", "cryptography", "encryption"):
+        if term not in words:
+            bad("description does not mention " + term)
+    miss = [l for l in should if not TRIGGER_WORDS.search(l)]
+    extra = [l for l in should_not if TRIGGER_WORDS.search(l)]
+    check(not miss, "every line in trigger-should.txt matches the description's topics", "should-trigger lines with no topic: %s" % miss[:3])
+    check(not extra, "no line in trigger-should-not.txt matches a topic", "should-not lines that match: %s" % extra[:3])
+    broken = []
+    for d_, dirs, names in os.walk(ROOT):
+        dirs[:] = [x for x in dirs if x not in (".git", "fixtures", ".tmp", "__pycache__", "node_modules")]
+        for fn in names:
+            if not fn.endswith(".md"):
+                continue
+            fp = os.path.join(d_, fn)
+            body = re.sub(r"```.*?```", "", read(fp), flags=re.S)
+            for link in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", body):
+                if re.match(r"^[a-z]+:", link):
+                    continue
+                if not os.path.exists(os.path.normpath(os.path.join(d_, link))):
+                    broken.append("%s -> %s" % (os.path.relpath(fp, ROOT), link))
+    check(not broken, "all relative links in .md files resolve", "broken links: %s" % broken[:6])
+
+
+def test_repo_files():
+    print("repo files, GitHub files and docs")
+    must = ["README.md", "AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "MAINTAINERS.md", "CHANGELOG.md",
+            "LICENSE", ".gitignore", ".github/CODEOWNERS", ".github/dependabot.yml", ".github/pull_request_template.md",
+            ".github/workflows/ci.yml", ".github/workflows/stale-facts.yml", ".github/workflows/release.yml",
+            ".github/ISSUE_TEMPLATE/bug.yml", ".github/ISSUE_TEMPLATE/new-detection-pattern.yml",
+            ".github/ISSUE_TEMPLATE/outdated-vendor-fact.yml", ".github/ISSUE_TEMPLATE/config.yml",
+            "examples/sample-report.md", "examples/sample-findings.json", "examples/sample.sarif", "examples/sample-cbom.json",
+            "examples/ci-workflow.yml", "tests/evals/trigger-should.txt", "tests/evals/trigger-should-not.txt",
+            "skills/encryption-audit/schemas/findings.schema.json", "skills/encryption-audit/schemas/ignore.schema.json"]
+    for rf in ("options", "classification", "implications", "testing", "git-safety", "live-actions", "ci-mode", "ignore-file", "large-repos",
+               "compliance-mapping", "standards-and-vendors", "report-template"):
+        must.append("skills/encryption-audit/references/%s.md" % rf)
+    for s in ("scan", "to-sarif", "to-cbom", "check-staleness"):
+        must.append("skills/encryption-audit/scripts/" + s)
+    missing = [m for m in must if not os.path.exists(os.path.join(ROOT, m))]
+    check(not missing, "all required files exist", "missing files: %s" % missing)
+    check(len(os.listdir(os.path.join(SKILL, "references", "migration"))) == 8, "eight migration playbooks", "wrong number of playbooks")
+    check(not os.path.exists(os.path.join(ROOT, ".claude", "settings.json")), "no .claude/settings.json in the repo", ".claude/settings.json exists")
+    gi = read(os.path.join(ROOT, ".gitignore"))
+    for need in (".claude/settings.local.json", ".encryption-audit/", "tests/.tmp/"):
+        check(need in gi, ".gitignore covers " + need, ".gitignore is missing " + need)
+    tracked = git(ROOT, "ls-files", ".claude").stdout.decode().strip()
+    check(tracked == "", "no .claude file is tracked by git", "tracked .claude files: " + tracked)
+    check(read(os.path.join(ROOT, "CLAUDE.md")).strip() == "Follow AGENTS.md.", "CLAUDE.md is one line", "CLAUDE.md is not 'Follow AGENTS.md.'")
+    co = read(os.path.join(ROOT, ".github", "CODEOWNERS"))
+    check(re.search(r"^\*\s+@motchi-solutions/pqc-skill-admin\s*$", co, re.M) is not None, "CODEOWNERS covers everything", "CODEOWNERS wrong")
+    lic = open(os.path.join(ROOT, "LICENSE"), "rb").read().replace(b"\r\n", b"\n")
+    check(hashlib.sha256(lic).hexdigest() == LICENSE_SHA256, "LICENSE matches the official AGPL-3.0 text", "LICENSE differs from the official text")
+    coc = read(os.path.join(ROOT, "CODE_OF_CONDUCT.md")).replace("\r\n", "\n")
+    official = coc.replace(COC_CONTACT, "[INSERT CONTACT METHOD]").encode("utf-8")
+    check(hashlib.sha256(official).hexdigest() == COC_SHA256 and "VERIFY" in coc,
+          "CODE_OF_CONDUCT.md is the official Contributor Covenant 2.1, contact filled in and marked VERIFY",
+          "CODE_OF_CONDUCT.md differs from the official text")
+    # every workflow action is pinned to a full commit SHA
+    unpinned = []
+    for base in (os.path.join(ROOT, ".github", "workflows"), os.path.join(ROOT, "examples")):
+        for fn in sorted(os.listdir(base)):
+            if fn.endswith((".yml", ".yaml")):
+                for i, ln in enumerate(read(os.path.join(base, fn)).splitlines(), 1):
+                    m = re.match(r"^\s*-?\s*uses:\s*(\S+)", ln)
+                    if m and not re.match(r"^[\w./-]+@[0-9a-f]{40}$", m.group(1)):
+                        unpinned.append("%s:%d" % (fn, i))
+    check(not unpinned, "every GitHub Action is pinned to a full commit SHA", "unpinned actions: %s" % unpinned)
+    dep = read(os.path.join(ROOT, ".github", "dependabot.yml"))
+    check("github-actions" in dep and dep.count("package-ecosystem") == 1, "dependabot covers github-actions only", "dependabot.yml is wrong")
+    cfg = read(os.path.join(ROOT, ".github", "ISSUE_TEMPLATE", "config.yml"))
+    check("security/advisories/new" in cfg and "blank_issues_enabled: false" in cfg, "issue config sends security reports to private reporting", "issue config is wrong")
+    for plug in (".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"):
+        j = json.load(open(os.path.join(ROOT, plug), encoding="utf-8"))
+        check(isinstance(j, dict), plug + " is valid JSON", plug + " invalid")
+    check(json.load(open(os.path.join(ROOT, ".claude-plugin", "plugin.json")))["name"] == "encryption-audit", "plugin name is encryption-audit", "plugin name wrong")
+    for fn, words in (("README.md", ["Privacy", "Disclaimer", "Limits", "AGPL-3.0", "Contribut"]),
+                      ("AGENTS.md", ["tests/run-tests", "No secrets", "never push"]),
+                      ("MAINTAINERS.md", ["ruleset", "push protection", "private vulnerability reporting", "Dependabot", "semver", "pqc-skill-admin"]),
+                      ("SECURITY.md", ["private vulnerability reporting", "VERIFY"])):
+        t = read(os.path.join(ROOT, fn)).lower()
+        gone = [w for w in words if w.lower() not in t]
+        check(not gone, "%s covers: %s" % (fn, ", ".join(words)), "%s is missing: %s" % (fn, gone))
+    # every commit message on this branch has no attribution lines (only checked if git history is available)
+    log = git(ROOT, "log", "main..HEAD", "--format=%B").stdout.decode("utf-8", "replace") if git(ROOT, "rev-parse", "--verify", "main").returncode == 0 else ""
+    check("Co-Authored-By" not in log and "Generated with" not in log, "no attribution lines in commits made on this branch", "attribution line found in a commit message")
+
+
+# ------------------------------------------------------------------ git rules
+def git(cwd, *a):
+    return subprocess.run(["git", "-C", cwd] + list(a), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+
+def test_git_rules():
+    print("git rules and every mode (temporary repositories)")
+    pre = os.path.join(SCRIPTS, "preflight")
+    sh = shutil.which("sh") or shutil.which("bash")
+    if not sh:
+        bad("no POSIX shell found to run preflight")
+        return
+    tmp = mktmp("git-")
+    try:
+        repo = os.path.join(tmp, "repo")
+        shutil.copytree(os.path.join(HERE, "fixtures", "python"), repo)
+        git(repo, "init", "-q", "-b", "main")
+        git(repo, "add", "-A")
+        git(repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "init")
+        head = git(repo, "rev-parse", "HEAD").stdout
+        r = subprocess.run([sh, pre, "auto", repo], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        check(r.returncode == 0, "clean repo: preflight says ready", "clean repo preflight: " + r.stdout.decode())
+        check(b"protected-or-detached: yes" in r.stdout, "main is reported as protected", "protected branch not reported")
+        run_scan(repo, os.path.join(tmp, "audit-out"))
+        check(git(repo, "status", "--porcelain").stdout == b"", "scan leaves the working tree clean", "scan changed the working tree")
+        run_scan(repo, os.path.join(repo, ".encryption-audit"))
+        r1b = subprocess.run([sh, pre, "guided", repo], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        check(r1b.returncode == 0, "files in .encryption-audit/ do not count as changes", "output folder made the tree dirty")
+        shutil.rmtree(os.path.join(repo, ".encryption-audit"))
+        git(repo, "checkout", "-q", "-b", "encryption-audit/20261203-auto")
+        r2 = subprocess.run([sh, pre, "auto", repo], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        check(r2.returncode == 0, "audit branch: preflight ready", "audit branch preflight failed")
+        git(repo, "checkout", "-q", "main")
+        check(git(repo, "rev-parse", "HEAD").stdout == head, "main still points at the original commit", "main moved")
+        check(git(repo, "remote").stdout.strip() == b"", "no remote configured, so nothing can be pushed", "unexpected remote")
+        with open(os.path.join(repo, "app.py"), "a") as fh:
+            fh.write("# change\n")
+        r3 = subprocess.run([sh, pre, "guided", repo], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        check(r3.returncode == 3, "dirty tree stops --migrate --guided (exit 3)", "dirty tree not stopped")
+        r4 = subprocess.run([sh, pre, "scan", repo], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        check(r4.returncode == 0, "dirty tree does not block read-only scan", "scan blocked on dirty tree")
+        check(b"# change" in open(os.path.join(repo, "app.py"), "rb").read(), "preflight did not touch the user's change", "preflight altered files")
+        nogit = tempfile.mkdtemp(prefix="plain-", dir=SYSTEM_TMP)  # outside this repo, so git finds no parent repository
+        r5 = subprocess.run([sh, pre, "auto", nogit], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        shutil.rmtree(nogit, ignore_errors=True)
+        check(r5.returncode == 2, "non-git folder: preflight exit 2", "non-git folder not detected")
+        git(repo, "checkout", "-q", "app.py")
+        leak = os.path.join(repo, "leak.txt")
+        with open(leak, "w") as fh:
+            fh.write("-----BEGIN " + "PRIV" + "ATE KEY-----\n")
+        git(repo, "add", "leak.txt")
+        r6 = script("staged-secret-check", repo)
+        check(r6.returncode == 1 and b"-----" not in r6.stdout, "staged secret check blocks a private key header", "secret check failed")
+        git(repo, "reset", "-q", "leak.txt")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    # every mode, on every fixture, with a real edit and commit in the edit modes
+    bad_runs = []
+    runs = 0
+    for fx in fixtures():
+        for mode in ("scan", "report", "test", "plan", "guided", "auto", "ci"):
+            tmp = mktmp("mode-")
+            try:
+                repo = os.path.join(tmp, "r")
+                shutil.copytree(os.path.join(HERE, "fixtures", fx), repo)
+                make_generated(fx, repo)
+                git(repo, "init", "-q", "-b", "main")
+                git(repo, "add", "-A")
+                git(repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "i")
+                head = git(repo, "rev-parse", "HEAD").stdout
+                problems = []
+                pm = "scan" if mode == "ci" else mode
+                if subprocess.run([sh, pre, pm, repo], stdout=subprocess.PIPE).returncode != 0:
+                    problems.append("preflight")
+                out = os.path.join(repo, ".encryption-audit")
+                edit = mode in ("guided", "auto")
+                if edit and subprocess.run(["git", "-C", repo, "switch", "-q", "-c", "encryption-audit/20261203-" + mode]).returncode != 0:
+                    problems.append("branch")
+                r = script("scan", repo, "--out", out, *(["--ci"] if mode == "ci" else []))
+                if r.returncode not in ((0, 1) if mode == "ci" else (0,)):
+                    problems.append("scan exit %d" % r.returncode)
+                if script("render-report", os.path.join(out, "findings.json"), "--out", os.path.join(out, "report.md"), "--date", TODAY).returncode:
+                    problems.append("report")
+                if mode == "test" and script("check-staleness", "--today", TODAY).returncode:
+                    problems.append("staleness")
+                if edit:
+                    target = None
+                    if fx == "python":
+                        target = os.path.join(repo, "app.py")
+                        with open(target, "w", newline="\n") as fh:
+                            fh.write(read(target).replace("hashlib.md5(", "hashlib.sha256("))
+                    else:
+                        for root_, dirs, names in os.walk(repo):
+                            dirs[:] = [x for x in dirs if x not in (".git", ".encryption-audit")]
+                            for nm in sorted(names):
+                                if nm.endswith((".js", ".py", ".go", ".java", ".cs", ".rs", ".c", ".php", ".rb", ".swift", ".dart", ".tf", ".yaml", ".conf")) and target is None:
+                                    target = os.path.join(root_, nm)
+                        if target:
+                            with open(target, "a", newline="\n") as fh:
+                                fh.write("\n")
+                    if target:
+                        git(repo, "add", os.path.relpath(target, repo))
+                        env = dict(os.environ, ENCRYPTION_AUDIT_ALLOW_FAKE_LABEL="1")
+                        if subprocess.run([sys.executable, os.path.join(SCRIPTS, "staged-secret-check"), repo], env=env, stdout=subprocess.PIPE).returncode != 0:
+                            problems.append("secret check blocked")
+                        if git(repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "Replace weak hash (F-0001)").returncode != 0:
+                            problems.append("commit")
+                        n = len(git(repo, "log", "--oneline", "main..HEAD").stdout.decode().split("\n")) - 1
+                        if n != 1:
+                            problems.append("commits=%d" % n)
+                    if fx == "python":
+                        before = json.load(open(os.path.join(out, "findings.json")))["summary"]["by_class"].get("WEAK", 0)
+                        after = run_scan(repo, out)["summary"]["by_class"].get("WEAK", 0)
+                        if not after < before:
+                            problems.append("weak not reduced")
+                st = git(repo, "status", "--porcelain").stdout.decode().splitlines()
+                if not all(l.startswith("?? .encryption-audit") for l in st):
+                    problems.append("tree dirty %s" % st[:2])
+                if git(repo, "remote").stdout.strip() != b"":
+                    problems.append("remote")
+                if git(repo, "rev-parse", "main").stdout != head:
+                    problems.append("main moved")
+                if git(repo, "ls-files", ".encryption-audit").stdout.strip() != b"":
+                    problems.append("output tracked")
+                blob = "".join(read(os.path.join(out, f)) for f in ("findings.json", "cbom.json", "results.sarif", "report.md"))
+                if "FAKE_KEY_FOR_TESTS" in blob or PEM_PRIV.search(blob) or "THIS-IS-NOT-A-REAL" in blob:
+                    problems.append("secret text in output")
+                runs += 1
+                if problems:
+                    bad_runs.append((fx, mode, problems))
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
+    check(not bad_runs, "%d fixture-mode runs (all fixtures, 7 modes incl. --ci): branch, one commit, main unchanged, nothing pushed, no secrets" % runs,
+          "mode runs failed: %s" % bad_runs[:3])
+
+
+def main():
+    bless = None
+    if "--bless" in sys.argv:
+        bless = sys.argv[sys.argv.index("--bless") + 1]
+    outputs = test_fixtures(bless)
+    if bless:
+        return 0
+    test_coverage(outputs)
+    test_schema(outputs)
+    test_rule_docs()
+    test_features()
+    test_safety(outputs)
+    test_skill()
+    test_repo_files()
+    test_git_rules()
+    shutil.rmtree(TMP, ignore_errors=True)
+    print()
+    if not OPENSSL:
+        print("note: openssl not found, so certificate details were not compared")
+    if FAILS:
+        print("%d check(s) FAILED" % len(FAILS))
+        return 1
+    print("all checks passed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,17 @@
+{
+ "findings": [
+  [
+   "token.js",
+   1,
+   "RNG-JS-MATHRANDOM",
+   "WEAK"
+  ],
+  [
+   "token.py",
+   2,
+   "RNG-PY-RANDOM",
+   "WEAK"
+  ]
+ ],
+ "third_parties": []
+}

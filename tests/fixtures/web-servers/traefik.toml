@@ -1,0 +1,2 @@
+[tls.options.default]
+  minVersion = "VersionTLS11"

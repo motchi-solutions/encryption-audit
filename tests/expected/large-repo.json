@@ -1,0 +1,11 @@
+{
+ "findings": [
+  [
+   "src/ok.py",
+   2,
+   "PY-HASH-MD5",
+   "WEAK"
+  ]
+ ],
+ "third_parties": []
+}

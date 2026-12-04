@@ -1,0 +1,11 @@
+{
+  "name": "encryption-audit-skill",
+  "owner": { "name": "motchi-solutions" },
+  "plugins": [
+    {
+      "name": "encryption-audit",
+      "source": ".",
+      "description": "Audit the encryption in your code and systems, classify it, test it, and migrate to current and post-quantum-safe standards."
+    }
+  ]
+}

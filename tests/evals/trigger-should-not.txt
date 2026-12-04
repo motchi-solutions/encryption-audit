@@ -1,0 +1,24 @@
+Fix the layout bug on the checkout page
+Add pagination to the users API
+Write unit tests for the cart service
+Rename the variable foo to bar across the repo
+Explain how git rebase works
+Set up dependency caching in our CI pipeline
+Translate the README into French
+Refactor this class to use dependency injection
+Why is this SQL query so slow?
+Add dark mode to the settings screen
+Upgrade React to the latest version
+Create a Dockerfile for the Node service
+Summarize this pull request for me
+Add logging to the payment worker
+Generate API docs from the OpenAPI file
+Optimize image loading on the home page
+Fix the flaky test in the search module
+Write a database migration that adds a column to the orders table
+Review my pull request for style issues
+Create a changelog from the git history
+Draft a cover letter for a backend engineer role
+Set up a Terraform module for an S3 bucket
+Convert this CSV file to JSON
+Help me plan a sprint for next week

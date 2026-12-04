@@ -1,0 +1,2 @@
+tls_params:
+  tls_minimum_protocol_version: TLSv1_1

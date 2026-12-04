@@ -1,0 +1,5 @@
+example.invalid {
+    tls {
+        protocols tls1.0 tls1.3
+    }
+}

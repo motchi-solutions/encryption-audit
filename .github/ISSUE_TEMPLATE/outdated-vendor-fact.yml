@@ -1,0 +1,27 @@
+name: Outdated vendor or standards fact
+description: A fact in standards-and-vendors.md or compliance-mapping.md is old or wrong.
+labels: ["facts"]
+body:
+  - type: input
+    id: fact
+    attributes:
+      label: Which fact
+      description: File and row, for example standards-and-vendors.md, "AWS ALB and NLB".
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What is true now
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source link (primary source if you can)
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Date you checked (YYYY-MM-DD)

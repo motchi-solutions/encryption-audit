@@ -1,0 +1,47 @@
+{
+ "findings": [
+  [
+   "ingress.yaml",
+   5,
+   "K8S-INGRESS-PROTOCOLS",
+   "WEAK"
+  ],
+  [
+   "linkerd.yaml",
+   5,
+   "K8S-LINKERD-INJECT",
+   "QUANTUM-VULNERABLE"
+  ],
+  [
+   "mesh.yaml",
+   7,
+   "K8S-MTLS-OFF",
+   "WEAK"
+  ],
+  [
+   "mesh.yaml",
+   15,
+   "K8S-MTLS-ON",
+   "QUANTUM-VULNERABLE"
+  ],
+  [
+   "mesh.yaml",
+   23,
+   "IAC-KEY-ALGO",
+   "QUANTUM-VULNERABLE"
+  ],
+  [
+   "mesh.yaml",
+   24,
+   "K8S-CM-SIZE",
+   "WEAK"
+  ],
+  [
+   "permissive.yaml",
+   5,
+   "K8S-MTLS-PERMISSIVE",
+   "UNKNOWN"
+  ]
+ ],
+ "third_parties": []
+}

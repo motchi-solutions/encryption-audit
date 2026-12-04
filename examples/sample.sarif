@@ -1,0 +1,5699 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "encryption-audit",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/motchi-solutions/encryption-audit",
+          "rules": [
+            {
+              "id": "CDN-MIN-TLS",
+              "name": "CdnMinTls",
+              "shortDescription": {
+                "text": "Lowest TLS version the service accepts"
+              },
+              "fullDescription": {
+                "text": "Lowest TLS version the service accepts. Fix: Set the minimum to TLS 1.2 or higher"
+              },
+              "help": {
+                "text": "Set the minimum to TLS 1.2 or higher"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "cloud-kms-cdn-lb"
+                ]
+              }
+            },
+            {
+              "id": "COM-AES-ECB",
+              "name": "ComAesEcb",
+              "shortDescription": {
+                "text": "Encrypts data with AES in ECB mode, which leaks patterns"
+              },
+              "fullDescription": {
+                "text": "Encrypts data with AES in ECB mode, which leaks patterns. Fix: Use AES-256-GCM or ChaCha20-Poly1305"
+              },
+              "help": {
+                "text": "Use AES-256-GCM or ChaCha20-Poly1305"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "COM-BLOWFISH",
+              "name": "ComBlowfish",
+              "shortDescription": {
+                "text": "Blowfish has a 64-bit block size"
+              },
+              "fullDescription": {
+                "text": "Blowfish has a 64-bit block size. Fix: Use AES-256-GCM"
+              },
+              "help": {
+                "text": "Use AES-256-GCM"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "COM-CBC",
+              "name": "ComCbc",
+              "shortDescription": {
+                "text": "AES in CBC mode is not authenticated by itself"
+              },
+              "fullDescription": {
+                "text": "AES in CBC mode is not authenticated by itself. Fix: Move to AES-256-GCM, or confirm a MAC is applied (encrypt-then-MAC)"
+              },
+              "help": {
+                "text": "Move to AES-256-GCM, or confirm a MAC is applied (encrypt-then-MAC)"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "COM-DES",
+              "name": "ComDes",
+              "shortDescription": {
+                "text": "Uses DES or Triple-DES, which have small block or key sizes"
+              },
+              "fullDescription": {
+                "text": "Uses DES or Triple-DES, which have small block or key sizes. Fix: Use AES-256-GCM"
+              },
+              "help": {
+                "text": "Use AES-256-GCM"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "COM-FASTHASH-PW",
+              "name": "ComFasthashPw",
+              "shortDescription": {
+                "text": "Passwords hashed with a fast general-purpose hash"
+              },
+              "fullDescription": {
+                "text": "Passwords hashed with a fast general-purpose hash. Fix: Use Argon2id, with rehash-on-login"
+              },
+              "help": {
+                "text": "Use Argon2id, with rehash-on-login"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "COM-HARDCODED-KEY",
+              "name": "ComHardcodedKey",
+              "shortDescription": {
+                "text": "A key or secret value is written in the source"
+              },
+              "fullDescription": {
+                "text": "A key or secret value is written in the source. Fix: Move it to a secret manager or KMS and rotate it"
+              },
+              "help": {
+                "text": "Move it to a secret manager or KMS and rotate it"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "COM-PBKDF2-LOWITER",
+              "name": "ComPbkdf2Lowiter",
+              "shortDescription": {
+                "text": "Password or key derivation with a low iteration count"
+              },
+              "fullDescription": {
+                "text": "Password or key derivation with a low iteration count. Fix: Use Argon2id, or PBKDF2-HMAC-SHA256 with 600000+ iterations (VERIFY current OWASP value)"
+              },
+              "help": {
+                "text": "Use Argon2id, or PBKDF2-HMAC-SHA256 with 600000+ iterations (VERIFY current OWASP value)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "COM-PQ-DRAFT",
+              "name": "ComPqDraft",
+              "shortDescription": {
+                "text": "A pre-standard post-quantum name that is not the final NIST algorithm"
+              },
+              "fullDescription": {
+                "text": "A pre-standard post-quantum name that is not the final NIST algorithm. Fix: Move to final ML-KEM / ML-DSA / SLH-DSA"
+              },
+              "help": {
+                "text": "Move to final ML-KEM / ML-DSA / SLH-DSA"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "COM-RC2",
+              "name": "ComRc2",
+              "shortDescription": {
+                "text": "Uses the obsolete RC2 cipher"
+              },
+              "fullDescription": {
+                "text": "Uses the obsolete RC2 cipher. Fix: Use AES-256-GCM"
+              },
+              "help": {
+                "text": "Use AES-256-GCM"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "COM-RC4",
+              "name": "ComRc4",
+              "shortDescription": {
+                "text": "Uses the broken RC4 stream cipher"
+              },
+              "fullDescription": {
+                "text": "Uses the broken RC4 stream cipher. Fix: Use AES-256-GCM or ChaCha20-Poly1305"
+              },
+              "help": {
+                "text": "Use AES-256-GCM or ChaCha20-Poly1305"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "COM-RSA-SMALL",
+              "name": "ComRsaSmall",
+              "shortDescription": {
+                "text": "Key size under 2048 bits"
+              },
+              "fullDescription": {
+                "text": "Key size under 2048 bits. Fix: Use RSA 3072+ or move to ECDSA/ML-DSA"
+              },
+              "help": {
+                "text": "Use RSA 3072+ or move to ECDSA/ML-DSA"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "COM-SODIUM-BOX",
+              "name": "ComSodiumBox",
+              "shortDescription": {
+                "text": "Public-key encryption using X25519"
+              },
+              "fullDescription": {
+                "text": "Public-key encryption using X25519. Fix: Plan a hybrid or ML-KEM based design for long-lived data"
+              },
+              "help": {
+                "text": "Plan a hybrid or ML-KEM based design for long-lived data"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "COM-SODIUM-SIGN",
+              "name": "ComSodiumSign",
+              "shortDescription": {
+                "text": "Ed25519 signatures"
+              },
+              "fullDescription": {
+                "text": "Ed25519 signatures. Fix: Plan ML-DSA or hybrid for long-lived keys"
+              },
+              "help": {
+                "text": "Plan ML-DSA or hybrid for long-lived keys"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "COM-STATIC-IV",
+              "name": "ComStaticIv",
+              "shortDescription": {
+                "text": "A fixed IV or nonce breaks the security of most modes"
+              },
+              "fullDescription": {
+                "text": "A fixed IV or nonce breaks the security of most modes. Fix: Generate a fresh random IV or nonce for every message"
+              },
+              "help": {
+                "text": "Generate a fresh random IV or nonce for every message"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "DB-MYSQL-SSLMODE",
+              "name": "DbMysqlSslmode",
+              "shortDescription": {
+                "text": "How the client uses TLS to the database"
+              },
+              "fullDescription": {
+                "text": "How the client uses TLS to the database. Fix: Use VERIFY_IDENTITY"
+              },
+              "help": {
+                "text": "Use VERIFY_IDENTITY"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "databases"
+                ]
+              }
+            },
+            {
+              "id": "DB-PLAIN-SCHEME",
+              "name": "DbPlainScheme",
+              "shortDescription": {
+                "text": "A service URL without TLS (redis, amqp, ldap, ftp, mqtt) points to a non-local host"
+              },
+              "fullDescription": {
+                "text": "A service URL without TLS (redis, amqp, ldap, ftp, mqtt) points to a non-local host. Fix: Use rediss://, amqps://, ldaps://, sftp:// or mqtts://"
+              },
+              "help": {
+                "text": "Use rediss://, amqps://, ldaps://, sftp:// or mqtts://"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "databases"
+                ]
+              }
+            },
+            {
+              "id": "DB-SSLMODE",
+              "name": "DbSslmode",
+              "shortDescription": {
+                "text": "How the client uses TLS to the database"
+              },
+              "fullDescription": {
+                "text": "How the client uses TLS to the database. Fix: Use sslmode=verify-full"
+              },
+              "help": {
+                "text": "Use sslmode=verify-full"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "databases"
+                ]
+              }
+            },
+            {
+              "id": "DB-TLS-INSECURE",
+              "name": "DbTlsInsecure",
+              "shortDescription": {
+                "text": "Server certificate checking is turned off"
+              },
+              "fullDescription": {
+                "text": "Server certificate checking is turned off. Fix: Trust the real CA instead"
+              },
+              "help": {
+                "text": "Trust the real CA instead"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "databases"
+                ]
+              }
+            },
+            {
+              "id": "DB-TLS-OFF",
+              "name": "DbTlsOff",
+              "shortDescription": {
+                "text": "TLS to the database is switched off"
+              },
+              "fullDescription": {
+                "text": "TLS to the database is switched off. Fix: Turn TLS on and verify the server certificate"
+              },
+              "help": {
+                "text": "Turn TLS on and verify the server certificate"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "databases"
+                ]
+              }
+            },
+            {
+              "id": "DOC-EC",
+              "name": "DocEc",
+              "shortDescription": {
+                "text": "The docs say elliptic curves are used"
+              },
+              "fullDescription": {
+                "text": "The docs say elliptic curves are used. Fix: Check that the code matches"
+              },
+              "help": {
+                "text": "Check that the code matches"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "docs"
+                ]
+              }
+            },
+            {
+              "id": "DOC-MISMATCH",
+              "name": "DocMismatch",
+              "shortDescription": {
+                "text": "A doc claim does not match what the code or config does"
+              },
+              "fullDescription": {
+                "text": "A doc claim does not match what the code or config does. Fix: Fix the doc or the code, whichever is wrong"
+              },
+              "help": {
+                "text": "Fix the doc or the code, whichever is wrong"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "docs"
+                ]
+              }
+            },
+            {
+              "id": "DOC-RSA",
+              "name": "DocRsa",
+              "shortDescription": {
+                "text": "The docs say RSA is used"
+              },
+              "fullDescription": {
+                "text": "The docs say RSA is used. Fix: Check that the code matches"
+              },
+              "help": {
+                "text": "Check that the code matches"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "docs"
+                ]
+              }
+            },
+            {
+              "id": "DOC-TLS",
+              "name": "DocTls",
+              "shortDescription": {
+                "text": "The docs name a TLS version"
+              },
+              "fullDescription": {
+                "text": "The docs name a TLS version. Fix: Add a hybrid post-quantum group (X25519MLKEM768) with a classical fallback when your library supports it"
+              },
+              "help": {
+                "text": "Add a hybrid post-quantum group (X25519MLKEM768) with a classical fallback when your library supports it"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "docs"
+                ]
+              }
+            },
+            {
+              "id": "DOC-WEAKHASH",
+              "name": "DocWeakhash",
+              "shortDescription": {
+                "text": "The docs mention a broken hash"
+              },
+              "fullDescription": {
+                "text": "The docs mention a broken hash. Fix: Check where it is used"
+              },
+              "help": {
+                "text": "Check where it is used"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "docs"
+                ]
+              }
+            },
+            {
+              "id": "IAC-ACM-KEYALG",
+              "name": "IacAcmKeyalg",
+              "shortDescription": {
+                "text": "Certificate key algorithm"
+              },
+              "fullDescription": {
+                "text": "Certificate key algorithm. Fix: Plan hybrid or ML-DSA certificates when the CA supports them"
+              },
+              "help": {
+                "text": "Plan hybrid or ML-DSA certificates when the CA supports them"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "iac"
+                ]
+              }
+            },
+            {
+              "id": "IAC-CDK-CF-TLS",
+              "name": "IacCdkCfTls",
+              "shortDescription": {
+                "text": "Viewer TLS minimum allows old versions"
+              },
+              "fullDescription": {
+                "text": "Viewer TLS minimum allows old versions. Fix: Use SecurityPolicyProtocol.TLS_V1_2_2021 or newer"
+              },
+              "help": {
+                "text": "Use SecurityPolicyProtocol.TLS_V1_2_2021 or newer"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "iac"
+                ]
+              }
+            },
+            {
+              "id": "IAC-CF-MINTLS",
+              "name": "IacCfMintls",
+              "shortDescription": {
+                "text": "Viewer TLS minimum allows old versions"
+              },
+              "fullDescription": {
+                "text": "Viewer TLS minimum allows old versions. Fix: Use TLSv1.2_2021 or newer"
+              },
+              "help": {
+                "text": "Use TLSv1.2_2021 or newer"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "iac"
+                ]
+              }
+            },
+            {
+              "id": "IAC-GCP-SSL-PROFILE",
+              "name": "IacGcpSslProfile",
+              "shortDescription": {
+                "text": "COMPATIBLE profile allows weak ciphers"
+              },
+              "fullDescription": {
+                "text": "COMPATIBLE profile allows weak ciphers. Fix: Use MODERN or RESTRICTED"
+              },
+              "help": {
+                "text": "Use MODERN or RESTRICTED"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "iac"
+                ]
+              }
+            },
+            {
+              "id": "IAC-KEY-ALGO",
+              "name": "IacKeyAlgo",
+              "shortDescription": {
+                "text": "Key or certificate algorithm setting"
+              },
+              "fullDescription": {
+                "text": "Key or certificate algorithm setting. Fix: Plan ML-DSA or hybrid certificates once the toolchain supports them"
+              },
+              "help": {
+                "text": "Plan ML-DSA or hybrid certificates once the toolchain supports them"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "iac"
+                ]
+              }
+            },
+            {
+              "id": "IAC-RSA-BITS",
+              "name": "IacRsaBits",
+              "shortDescription": {
+                "text": "RSA key size setting"
+              },
+              "fullDescription": {
+                "text": "RSA key size setting. Fix: Use 3072 or more, or move to ECDSA"
+              },
+              "help": {
+                "text": "Use 3072 or more, or move to ECDSA"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "iac"
+                ]
+              }
+            },
+            {
+              "id": "IAC-TLS-POLICY-LEGACY",
+              "name": "IacTlsPolicyLegacy",
+              "shortDescription": {
+                "text": "Policy allows TLS 1.0 or 1.1"
+              },
+              "fullDescription": {
+                "text": "Policy allows TLS 1.0 or 1.1. Fix: Use a TLS 1.2+ policy, or a PQ policy (VERIFY name)"
+              },
+              "help": {
+                "text": "Use a TLS 1.2+ policy, or a PQ policy (VERIFY name)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "iac"
+                ]
+              }
+            },
+            {
+              "id": "IAC-TLS-POLICY-MODERN",
+              "name": "IacTlsPolicyModern",
+              "shortDescription": {
+                "text": "TLS 1.2 or 1.3 policy without post-quantum groups"
+              },
+              "fullDescription": {
+                "text": "TLS 1.2 or 1.3 policy without post-quantum groups. Fix: Switch to a hybrid PQ policy where the vendor offers one (VERIFY)"
+              },
+              "help": {
+                "text": "Switch to a hybrid PQ policy where the vendor offers one (VERIFY)"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "iac"
+                ]
+              }
+            },
+            {
+              "id": "ID-COOKIE-INSECURE",
+              "name": "IdCookieInsecure",
+              "shortDescription": {
+                "text": "Cookie can travel over plain HTTP"
+              },
+              "fullDescription": {
+                "text": "Cookie can travel over plain HTTP. Fix: Set it to true"
+              },
+              "help": {
+                "text": "Set it to true"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "identity-tokens"
+                ]
+              }
+            },
+            {
+              "id": "ID-HMAC-MD5",
+              "name": "IdHmacMd5",
+              "shortDescription": {
+                "text": "HMAC with MD5"
+              },
+              "fullDescription": {
+                "text": "HMAC with MD5. Fix: Move to HMAC-SHA256"
+              },
+              "help": {
+                "text": "Move to HMAC-SHA256"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "identity-tokens"
+                ]
+              }
+            },
+            {
+              "id": "ID-HMAC-SHA1",
+              "name": "IdHmacSha1",
+              "shortDescription": {
+                "text": "HMAC with SHA-1. Not known to be broken as an HMAC, but a legacy choice"
+              },
+              "fullDescription": {
+                "text": "HMAC with SHA-1. Not known to be broken as an HMAC, but a legacy choice. Fix: Move to HMAC-SHA256 with an overlap period"
+              },
+              "help": {
+                "text": "Move to HMAC-SHA256 with an overlap period"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "identity-tokens"
+                ]
+              }
+            },
+            {
+              "id": "ID-JWKS",
+              "name": "IdJwks",
+              "shortDescription": {
+                "text": "Public keys for token checks are published here"
+              },
+              "fullDescription": {
+                "text": "Public keys for token checks are published here. Fix: Check that the key set holds two keys with kid values during rotation"
+              },
+              "help": {
+                "text": "Check that the key set holds two keys with kid values during rotation"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "identity-tokens"
+                ]
+              }
+            },
+            {
+              "id": "ID-JWT-ASYM",
+              "name": "IdJwtAsym",
+              "shortDescription": {
+                "text": "Asymmetric token signing"
+              },
+              "fullDescription": {
+                "text": "Asymmetric token signing. Fix: Short-lived tokens are low priority. Plan ML-DSA tokens when libraries support them"
+              },
+              "help": {
+                "text": "Short-lived tokens are low priority. Plan ML-DSA tokens when libraries support them"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "identity-tokens"
+                ]
+              }
+            },
+            {
+              "id": "ID-JWT-NONE",
+              "name": "IdJwtNone",
+              "shortDescription": {
+                "text": "Accepts unsigned tokens"
+              },
+              "fullDescription": {
+                "text": "Accepts unsigned tokens. Fix: Reject alg=none. Pin the allowed algorithms"
+              },
+              "help": {
+                "text": "Reject alg=none. Pin the allowed algorithms"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "identity-tokens"
+                ]
+              }
+            },
+            {
+              "id": "ID-JWT-VERIFY-OFF",
+              "name": "IdJwtVerifyOff",
+              "shortDescription": {
+                "text": "Token signatures are not checked"
+              },
+              "fullDescription": {
+                "text": "Token signatures are not checked. Fix: Always verify the signature"
+              },
+              "help": {
+                "text": "Always verify the signature"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "identity-tokens"
+                ]
+              }
+            },
+            {
+              "id": "ID-OIDC",
+              "name": "IdOidc",
+              "shortDescription": {
+                "text": "Sign-in with an OIDC provider. The provider controls the token keys"
+              },
+              "fullDescription": {
+                "text": "Sign-in with an OIDC provider. The provider controls the token keys. Fix: Check how the provider rotates keys and when it offers PQ signatures"
+              },
+              "help": {
+                "text": "Check how the provider rotates keys and when it offers PQ signatures"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "identity-tokens"
+                ]
+              }
+            },
+            {
+              "id": "ID-SAML-SHA1",
+              "name": "IdSamlSha1",
+              "shortDescription": {
+                "text": "SAML signature or digest uses SHA-1"
+              },
+              "fullDescription": {
+                "text": "SAML signature or digest uses SHA-1. Fix: Use rsa-sha256 or better"
+              },
+              "help": {
+                "text": "Use rsa-sha256 or better"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "identity-tokens"
+                ]
+              }
+            },
+            {
+              "id": "ID-SAML-SHA2",
+              "name": "IdSamlSha2",
+              "shortDescription": {
+                "text": "SAML signature with classical keys"
+              },
+              "fullDescription": {
+                "text": "SAML signature with classical keys. Fix: Plan hybrid or PQ signatures when your IdP and SP support them"
+              },
+              "help": {
+                "text": "Plan hybrid or PQ signatures when your IdP and SP support them"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "identity-tokens"
+                ]
+              }
+            },
+            {
+              "id": "ID-WEBAUTHN",
+              "name": "IdWebauthn",
+              "shortDescription": {
+                "text": "Passkeys use ES256/EdDSA/RS256 credentials"
+              },
+              "fullDescription": {
+                "text": "Passkeys use ES256/EdDSA/RS256 credentials. Fix: Keep. Passkey signatures are per-login. Watch for PQ WebAuthn support"
+              },
+              "help": {
+                "text": "Keep. Passkey signatures are per-login. Watch for PQ WebAuthn support"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "identity-tokens"
+                ]
+              }
+            },
+            {
+              "id": "JS-COOKIE-INSECURE",
+              "name": "JsCookieInsecure",
+              "shortDescription": {
+                "text": "Cookie can travel over plain HTTP"
+              },
+              "fullDescription": {
+                "text": "Cookie can travel over plain HTTP. Fix: Set secure: true"
+              },
+              "help": {
+                "text": "Set secure: true"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "js"
+                ]
+              }
+            },
+            {
+              "id": "JS-DH",
+              "name": "JsDh",
+              "shortDescription": {
+                "text": "Finite-field Diffie-Hellman"
+              },
+              "fullDescription": {
+                "text": "Finite-field Diffie-Hellman. Fix: Use X25519 now and hybrid ML-KEM when possible"
+              },
+              "help": {
+                "text": "Use X25519 now and hybrid ML-KEM when possible"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "js"
+                ]
+              }
+            },
+            {
+              "id": "JS-ECDH",
+              "name": "JsEcdh",
+              "shortDescription": {
+                "text": "Elliptic curve key exchange"
+              },
+              "fullDescription": {
+                "text": "Elliptic curve key exchange. Fix: Use hybrid X25519MLKEM768 where the stack allows"
+              },
+              "help": {
+                "text": "Use hybrid X25519MLKEM768 where the stack allows"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "js"
+                ]
+              }
+            },
+            {
+              "id": "JS-ECDSA",
+              "name": "JsEcdsa",
+              "shortDescription": {
+                "text": "Elliptic curve signatures"
+              },
+              "fullDescription": {
+                "text": "Elliptic curve signatures. Fix: Plan ML-DSA or hybrid signatures for long-lived keys"
+              },
+              "help": {
+                "text": "Plan ML-DSA or hybrid signatures for long-lived keys"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "js"
+                ]
+              }
+            },
+            {
+              "id": "JS-HASH-MD5",
+              "name": "JsHashMd5",
+              "shortDescription": {
+                "text": "MD5 hash"
+              },
+              "fullDescription": {
+                "text": "MD5 hash. Fix: Use SHA-256 (or SHA-3)"
+              },
+              "help": {
+                "text": "Use SHA-256 (or SHA-3)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "js"
+                ]
+              }
+            },
+            {
+              "id": "JS-HASH-SHA1",
+              "name": "JsHashSha1",
+              "shortDescription": {
+                "text": "SHA-1 hash"
+              },
+              "fullDescription": {
+                "text": "SHA-1 hash. Fix: Use SHA-256 (or SHA-3)"
+              },
+              "help": {
+                "text": "Use SHA-256 (or SHA-3)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "js"
+                ]
+              }
+            },
+            {
+              "id": "JS-RSA-ENCRYPT",
+              "name": "JsRsaEncrypt",
+              "shortDescription": {
+                "text": "RSA encryption or key wrapping"
+              },
+              "fullDescription": {
+                "text": "RSA encryption or key wrapping. Fix: Plan hybrid or ML-KEM based key exchange"
+              },
+              "help": {
+                "text": "Plan hybrid or ML-KEM based key exchange"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "js"
+                ]
+              }
+            },
+            {
+              "id": "JS-RSA-PKCS1-ENC",
+              "name": "JsRsaPkcs1Enc",
+              "shortDescription": {
+                "text": "PKCS#1 v1.5 encryption is open to padding oracle attacks"
+              },
+              "fullDescription": {
+                "text": "PKCS#1 v1.5 encryption is open to padding oracle attacks. Fix: Use RSA-OAEP, then plan ML-KEM"
+              },
+              "help": {
+                "text": "Use RSA-OAEP, then plan ML-KEM"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "js"
+                ]
+              }
+            },
+            {
+              "id": "JS-RSA-SIGN",
+              "name": "JsRsaSign",
+              "shortDescription": {
+                "text": "RSA keys or signatures"
+              },
+              "fullDescription": {
+                "text": "RSA keys or signatures. Fix: Plan ML-DSA or hybrid signatures for long-lived keys"
+              },
+              "help": {
+                "text": "Plan ML-DSA or hybrid signatures for long-lived keys"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "js"
+                ]
+              }
+            },
+            {
+              "id": "JS-TLS-LEGACY-METHOD",
+              "name": "JsTlsLegacyMethod",
+              "shortDescription": {
+                "text": "Forces an old TLS version"
+              },
+              "fullDescription": {
+                "text": "Forces an old TLS version. Fix: Remove secureProtocol and set minVersion to TLSv1.2 or higher"
+              },
+              "help": {
+                "text": "Remove secureProtocol and set minVersion to TLSv1.2 or higher"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "js"
+                ]
+              }
+            },
+            {
+              "id": "JS-TLS-VERIFY-OFF",
+              "name": "JsTlsVerifyOff",
+              "shortDescription": {
+                "text": "Server certificate checking is turned off"
+              },
+              "fullDescription": {
+                "text": "Server certificate checking is turned off. Fix: Remove it. Trust a private CA with the ca option instead"
+              },
+              "help": {
+                "text": "Remove it. Trust a private CA with the ca option instead"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "js"
+                ]
+              }
+            },
+            {
+              "id": "KEY-CERT",
+              "name": "KeyCert",
+              "shortDescription": {
+                "text": "Certificate stored in the repository"
+              },
+              "fullDescription": {
+                "text": "Certificate stored in the repository. Fix: Check the expiry, the signer and the key type"
+              },
+              "help": {
+                "text": "Check the expiry, the signer and the key type"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "keys-certs"
+                ]
+              }
+            },
+            {
+              "id": "KEY-PGP-PUBLIC",
+              "name": "KeyPgpPublic",
+              "shortDescription": {
+                "text": "PGP public key (algorithm not read)"
+              },
+              "fullDescription": {
+                "text": "PGP public key (algorithm not read). Fix: Check the key type. Plan a PQ OpenPGP key when your tools support it"
+              },
+              "help": {
+                "text": "Check the key type. Plan a PQ OpenPGP key when your tools support it"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "keys-certs"
+                ]
+              }
+            },
+            {
+              "id": "KEY-PUBLIC",
+              "name": "KeyPublic",
+              "shortDescription": {
+                "text": "Public key stored in the repository"
+              },
+              "fullDescription": {
+                "text": "Public key stored in the repository. Fix: Check the key type and size"
+              },
+              "help": {
+                "text": "Check the key type and size"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "keys-certs"
+                ]
+              }
+            },
+            {
+              "id": "KEY-SSH-CONFIG",
+              "name": "KeySshConfig",
+              "shortDescription": {
+                "text": "Algorithms the SSH client or server accepts"
+              },
+              "fullDescription": {
+                "text": "Algorithms the SSH client or server accepts. Fix: Remove CBC, 3DES, SHA-1 and DSA. Add mlkem768x25519-sha256 on OpenSSH 10+ (VERIFY)"
+              },
+              "help": {
+                "text": "Remove CBC, 3DES, SHA-1 and DSA. Add mlkem768x25519-sha256 on OpenSSH 10+ (VERIFY)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "keys-certs"
+                ]
+              }
+            },
+            {
+              "id": "KEY-SSH-PUB-DSS",
+              "name": "KeySshPubDss",
+              "shortDescription": {
+                "text": "DSA SSH keys are disabled in modern OpenSSH"
+              },
+              "fullDescription": {
+                "text": "DSA SSH keys are disabled in modern OpenSSH. Fix: Replace with an Ed25519 key"
+              },
+              "help": {
+                "text": "Replace with an Ed25519 key"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "keys-certs"
+                ]
+              }
+            },
+            {
+              "id": "KEY-SSH-PUB-EC",
+              "name": "KeySshPubEc",
+              "shortDescription": {
+                "text": "Elliptic curve SSH key"
+              },
+              "fullDescription": {
+                "text": "Elliptic curve SSH key. Fix: Keep for now. Plan PQ SSH when keys support it"
+              },
+              "help": {
+                "text": "Keep for now. Plan PQ SSH when keys support it"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "keys-certs"
+                ]
+              }
+            },
+            {
+              "id": "KEY-SSH-PUB-RSA",
+              "name": "KeySshPubRsa",
+              "shortDescription": {
+                "text": "RSA SSH key"
+              },
+              "fullDescription": {
+                "text": "RSA SSH key. Fix: Move to Ed25519 now. Plan PQ SSH when keys support it"
+              },
+              "help": {
+                "text": "Move to Ed25519 now. Plan PQ SSH when keys support it"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "keys-certs"
+                ]
+              }
+            },
+            {
+              "id": "PY-DH",
+              "name": "PyDh",
+              "shortDescription": {
+                "text": "Finite-field Diffie-Hellman"
+              },
+              "fullDescription": {
+                "text": "Finite-field Diffie-Hellman. Fix: Use X25519 now and hybrid ML-KEM when possible"
+              },
+              "help": {
+                "text": "Use X25519 now and hybrid ML-KEM when possible"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "python"
+                ]
+              }
+            },
+            {
+              "id": "PY-EC-KEY",
+              "name": "PyEcKey",
+              "shortDescription": {
+                "text": "Elliptic curve signatures"
+              },
+              "fullDescription": {
+                "text": "Elliptic curve signatures. Fix: Plan ML-DSA or hybrid for long-lived keys"
+              },
+              "help": {
+                "text": "Plan ML-DSA or hybrid for long-lived keys"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "python"
+                ]
+              }
+            },
+            {
+              "id": "PY-ECDH",
+              "name": "PyEcdh",
+              "shortDescription": {
+                "text": "Elliptic curve key exchange"
+              },
+              "fullDescription": {
+                "text": "Elliptic curve key exchange. Fix: Use hybrid X25519MLKEM768 where the stack allows"
+              },
+              "help": {
+                "text": "Use hybrid X25519MLKEM768 where the stack allows"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "python"
+                ]
+              }
+            },
+            {
+              "id": "PY-ED25519",
+              "name": "PyEd25519",
+              "shortDescription": {
+                "text": "Ed25519 signatures"
+              },
+              "fullDescription": {
+                "text": "Ed25519 signatures. Fix: Plan ML-DSA or hybrid for long-lived keys"
+              },
+              "help": {
+                "text": "Plan ML-DSA or hybrid for long-lived keys"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "python"
+                ]
+              }
+            },
+            {
+              "id": "PY-HASH-MD5",
+              "name": "PyHashMd5",
+              "shortDescription": {
+                "text": "MD5 hash"
+              },
+              "fullDescription": {
+                "text": "MD5 hash. Fix: Use SHA-256 (or SHA-3)"
+              },
+              "help": {
+                "text": "Use SHA-256 (or SHA-3)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "python"
+                ]
+              }
+            },
+            {
+              "id": "PY-HASH-SHA1",
+              "name": "PyHashSha1",
+              "shortDescription": {
+                "text": "SHA-1 hash"
+              },
+              "fullDescription": {
+                "text": "SHA-1 hash. Fix: Use SHA-256 (or SHA-3)"
+              },
+              "help": {
+                "text": "Use SHA-256 (or SHA-3)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "python"
+                ]
+              }
+            },
+            {
+              "id": "PY-PARAMIKO",
+              "name": "PyParamiko",
+              "shortDescription": {
+                "text": "SSH key use"
+              },
+              "fullDescription": {
+                "text": "SSH key use. Fix: Use Ed25519 now. Plan hybrid PQ SSH key exchange on the server side"
+              },
+              "help": {
+                "text": "Use Ed25519 now. Plan hybrid PQ SSH key exchange on the server side"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "python"
+                ]
+              }
+            },
+            {
+              "id": "PY-PARAMIKO-AUTOADD",
+              "name": "PyParamikoAutoadd",
+              "shortDescription": {
+                "text": "Accepts any SSH host key"
+              },
+              "fullDescription": {
+                "text": "Accepts any SSH host key. Fix: Use RejectPolicy and a known_hosts file"
+              },
+              "help": {
+                "text": "Use RejectPolicy and a known_hosts file"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "python"
+                ]
+              }
+            },
+            {
+              "id": "PY-PW-WEAKHASH",
+              "name": "PyPwWeakhash",
+              "shortDescription": {
+                "text": "A weak password hashing scheme"
+              },
+              "fullDescription": {
+                "text": "A weak password hashing scheme. Fix: Migrate to Argon2id with rehash-on-login"
+              },
+              "help": {
+                "text": "Migrate to Argon2id with rehash-on-login"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "python"
+                ]
+              }
+            },
+            {
+              "id": "PY-RSA-KEY",
+              "name": "PyRsaKey",
+              "shortDescription": {
+                "text": "RSA keys or signatures"
+              },
+              "fullDescription": {
+                "text": "RSA keys or signatures. Fix: Plan ML-DSA or hybrid for signatures, ML-KEM or hybrid for key exchange"
+              },
+              "help": {
+                "text": "Plan ML-DSA or hybrid for signatures, ML-KEM or hybrid for key exchange"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "python"
+                ]
+              }
+            },
+            {
+              "id": "PY-RSA-OAEP",
+              "name": "PyRsaOaep",
+              "shortDescription": {
+                "text": "RSA encryption"
+              },
+              "fullDescription": {
+                "text": "RSA encryption. Fix: Plan hybrid or ML-KEM"
+              },
+              "help": {
+                "text": "Plan hybrid or ML-KEM"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "python"
+                ]
+              }
+            },
+            {
+              "id": "PY-SSL-LEGACY",
+              "name": "PySslLegacy",
+              "shortDescription": {
+                "text": "Forces or allows an old TLS version"
+              },
+              "fullDescription": {
+                "text": "Forces or allows an old TLS version. Fix: Use ssl.create_default_context() and set minimum_version to TLSv1_2 or higher"
+              },
+              "help": {
+                "text": "Use ssl.create_default_context() and set minimum_version to TLSv1_2 or higher"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "python"
+                ]
+              }
+            },
+            {
+              "id": "PY-TLS-VERIFY-OFF",
+              "name": "PyTlsVerifyOff",
+              "shortDescription": {
+                "text": "Server certificate checking is turned off"
+              },
+              "fullDescription": {
+                "text": "Server certificate checking is turned off. Fix: Remove it. Trust a private CA with a CA bundle instead"
+              },
+              "help": {
+                "text": "Remove it. Trust a private CA with a CA bundle instead"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "python"
+                ]
+              }
+            },
+            {
+              "id": "SC-ACTION-UNPINNED",
+              "name": "ScActionUnpinned",
+              "shortDescription": {
+                "text": "A CI step can change without notice"
+              },
+              "fullDescription": {
+                "text": "A CI step can change without notice. Fix: Pin the action to a full commit hash"
+              },
+              "help": {
+                "text": "Pin the action to a full commit hash"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "supply-chain"
+                ]
+              }
+            },
+            {
+              "id": "SC-CI-GPG",
+              "name": "ScCiGpg",
+              "shortDescription": {
+                "text": "Artifact or commit signing with GPG"
+              },
+              "fullDescription": {
+                "text": "Artifact or commit signing with GPG. Fix: Plan PQ OpenPGP when tools support it"
+              },
+              "help": {
+                "text": "Plan PQ OpenPGP when tools support it"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "supply-chain"
+                ]
+              }
+            },
+            {
+              "id": "SC-CI-OIDC",
+              "name": "ScCiOidc",
+              "shortDescription": {
+                "text": "CI jobs get cloud access with short-lived OIDC tokens"
+              },
+              "fullDescription": {
+                "text": "CI jobs get cloud access with short-lived OIDC tokens. Fix: Check the subject and audience conditions on the cloud side"
+              },
+              "help": {
+                "text": "Check the subject and audience conditions on the cloud side"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "supply-chain"
+                ]
+              }
+            },
+            {
+              "id": "SC-CI-SIGSTORE",
+              "name": "ScCiSigstore",
+              "shortDescription": {
+                "text": "Artifact signing with Sigstore (classical keys by default: VERIFY)"
+              },
+              "fullDescription": {
+                "text": "Artifact signing with Sigstore (classical keys by default: VERIFY). Fix: Track Sigstore PQ plans. Keep verification policies strict"
+              },
+              "help": {
+                "text": "Track Sigstore PQ plans. Keep verification policies strict"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "supply-chain"
+                ]
+              }
+            },
+            {
+              "id": "SC-IMAGE-UNPINNED",
+              "name": "ScImageUnpinned",
+              "shortDescription": {
+                "text": "Base image can change without notice"
+              },
+              "fullDescription": {
+                "text": "Base image can change without notice. Fix: Pin the image by @sha256 digest"
+              },
+              "help": {
+                "text": "Pin the image by @sha256 digest"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "supply-chain"
+                ]
+              }
+            },
+            {
+              "id": "SC-LIB",
+              "name": "ScLib",
+              "shortDescription": {
+                "text": "A crypto library is in a lockfile or manifest. Its version is recorded"
+              },
+              "fullDescription": {
+                "text": "A crypto library is in a lockfile or manifest. Its version is recorded. Fix: Keep libraries current. Check that algorithms are named in code findings"
+              },
+              "help": {
+                "text": "Keep libraries current. Check that algorithms are named in code findings"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "supply-chain"
+                ]
+              }
+            },
+            {
+              "id": "SC-LIB-WEAK",
+              "name": "ScLibWeak",
+              "shortDescription": {
+                "text": "A crypto library version with known problems (VERIFY each advisory)"
+              },
+              "fullDescription": {
+                "text": "A crypto library version with known problems (VERIFY each advisory). Fix: Upgrade with the package manager (ask before running it)"
+              },
+              "help": {
+                "text": "Upgrade with the package manager (ask before running it)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "supply-chain"
+                ]
+              }
+            },
+            {
+              "id": "SC-NOHASH",
+              "name": "ScNohash",
+              "shortDescription": {
+                "text": "Python requirements are not pinned with hashes"
+              },
+              "fullDescription": {
+                "text": "Python requirements are not pinned with hashes. Fix: Use pip-compile --generate-hashes or a lockfile with hashes"
+              },
+              "help": {
+                "text": "Use pip-compile --generate-hashes or a lockfile with hashes"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "supply-chain"
+                ]
+              }
+            },
+            {
+              "id": "SC-OPENSSL-VERSION",
+              "name": "ScOpensslVersion",
+              "shortDescription": {
+                "text": "The OpenSSL version this build declares"
+              },
+              "fullDescription": {
+                "text": "The OpenSSL version this build declares. Fix: Move to OpenSSL 3.5+ for default hybrid ML-KEM (VERIFY LTS)"
+              },
+              "help": {
+                "text": "Move to OpenSSL 3.5+ for default hybrid ML-KEM (VERIFY LTS)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "supply-chain"
+                ]
+              }
+            },
+            {
+              "id": "TLS-MIN-VERSION",
+              "name": "TlsMinVersion",
+              "shortDescription": {
+                "text": "Sets the lowest TLS version allowed"
+              },
+              "fullDescription": {
+                "text": "Sets the lowest TLS version allowed. Fix: Set the minimum to TLS 1.2 (TLS 1.3 where clients allow)"
+              },
+              "help": {
+                "text": "Set the minimum to TLS 1.2 (TLS 1.3 where clients allow)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "tls-config"
+                ]
+              }
+            },
+            {
+              "id": "WS-APACHE-PROTOCOL",
+              "name": "WsApacheProtocol",
+              "shortDescription": {
+                "text": "TLS versions Apache accepts"
+              },
+              "fullDescription": {
+                "text": "TLS versions Apache accepts. Fix: Use: SSLProtocol -all +TLSv1.2 +TLSv1.3"
+              },
+              "help": {
+                "text": "Use: SSLProtocol -all +TLSv1.2 +TLSv1.3"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "web-servers"
+                ]
+              }
+            },
+            {
+              "id": "WS-CADDY-PROTOCOLS",
+              "name": "WsCaddyProtocols",
+              "shortDescription": {
+                "text": "TLS versions Caddy accepts"
+              },
+              "fullDescription": {
+                "text": "TLS versions Caddy accepts. Fix: Use: protocols tls1.2 tls1.3"
+              },
+              "help": {
+                "text": "Use: protocols tls1.2 tls1.3"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "web-servers"
+                ]
+              }
+            },
+            {
+              "id": "WS-CIPHERS",
+              "name": "WsCiphers",
+              "shortDescription": {
+                "text": "Cipher suites the server accepts"
+              },
+              "fullDescription": {
+                "text": "Cipher suites the server accepts. Fix: Remove RC4, 3DES, DES, MD5, NULL, EXPORT and anonymous suites"
+              },
+              "help": {
+                "text": "Remove RC4, 3DES, DES, MD5, NULL, EXPORT and anonymous suites"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "web-servers"
+                ]
+              }
+            },
+            {
+              "id": "WS-CURVES",
+              "name": "WsCurves",
+              "shortDescription": {
+                "text": "Groups used for TLS key exchange"
+              },
+              "fullDescription": {
+                "text": "Groups used for TLS key exchange. Fix: Add X25519MLKEM768 first once the library supports it (OpenSSL 3.5+)"
+              },
+              "help": {
+                "text": "Add X25519MLKEM768 first once the library supports it (OpenSSL 3.5+)"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "web-servers"
+                ]
+              }
+            },
+            {
+              "id": "WS-ENVOY-TLS",
+              "name": "WsEnvoyTls",
+              "shortDescription": {
+                "text": "TLS version limit"
+              },
+              "fullDescription": {
+                "text": "TLS version limit. Fix: Set the minimum to TLSv1_2"
+              },
+              "help": {
+                "text": "Set the minimum to TLSv1_2"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "web-servers"
+                ]
+              }
+            },
+            {
+              "id": "WS-HAPROXY-VER",
+              "name": "WsHaproxyVer",
+              "shortDescription": {
+                "text": "Forces an old TLS version"
+              },
+              "fullDescription": {
+                "text": "Forces an old TLS version. Fix: Remove it. Use ssl-min-ver TLSv1.2"
+              },
+              "help": {
+                "text": "Remove it. Use ssl-min-ver TLSv1.2"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "web-servers"
+                ]
+              }
+            },
+            {
+              "id": "WS-NGINX-PROTOCOLS",
+              "name": "WsNginxProtocols",
+              "shortDescription": {
+                "text": "TLS versions nginx accepts"
+              },
+              "fullDescription": {
+                "text": "TLS versions nginx accepts. Fix: Use: ssl_protocols TLSv1.2 TLSv1.3;"
+              },
+              "help": {
+                "text": "Use: ssl_protocols TLSv1.2 TLSv1.3;"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "web-servers"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "DB-SSLMODE",
+          "level": "error",
+          "message": {
+            "text": "DB TLS not enforced (disable) (How the client uses TLS to the database, class WEAK, priority P1). Use sslmode=verify-full"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "databases/db.env.example"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "e89f3cd90448"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0001",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "DB-TLS-OFF",
+          "level": "error",
+          "message": {
+            "text": "Database TLS off (TLS to the database is switched off, class WEAK, priority P1). Turn TLS on and verify the server certificate"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "databases/db.env.example"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "4f6be0a623f3"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0002",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "DB-SSLMODE",
+          "level": "warning",
+          "message": {
+            "text": "DB TLS with server verification (How the client uses TLS to the database, class QUANTUM-VULNERABLE, priority P2). Keep verification on. Plan hybrid key exchange when the database and driver support it (VERIFY)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "databases/db.env.example"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "8a60e1bd67eb"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0003",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "DB-PLAIN-SCHEME",
+          "level": "error",
+          "message": {
+            "text": "Plain-text service URL (A service URL without TLS (redis, amqp, ldap, ftp, mqtt) points to a non-local host, class WEAK, priority P1). Use rediss://, amqps://, ldaps://, sftp:// or mqtts://"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "databases/db.env.example"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "a9aa80931c1f"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0004",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "DB-MYSQL-SSLMODE",
+          "level": "error",
+          "message": {
+            "text": "DB TLS not enforced (preferred) (How the client uses TLS to the database, class WEAK, priority P1). Use VERIFY_IDENTITY"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "databases/db2.env.example"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "ccc95203a7aa"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0005",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "DB-TLS-INSECURE",
+          "level": "error",
+          "message": {
+            "text": "Database certificate checks off (Server certificate checking is turned off, class WEAK, priority P1). Trust the real CA instead"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "databases/db2.env.example"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "1453b7bc5918"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0006",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "DOC-MISMATCH",
+          "level": "note",
+          "message": {
+            "text": "Docs and code disagree (A doc claim does not match what the code or config does, class UNKNOWN, priority review). Fix the doc or the code, whichever is wrong"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/README.md"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "11fc7680b349"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "review",
+            "confidence": "Medium",
+            "findingId": "F-0009",
+            "compliance": []
+          }
+        },
+        {
+          "ruleId": "DOC-MISMATCH",
+          "level": "note",
+          "message": {
+            "text": "Docs and code disagree (A doc claim does not match what the code or config does, class UNKNOWN, priority review). Fix the doc or the code, whichever is wrong"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/README.md"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "e1148d980a2e"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "review",
+            "confidence": "Medium",
+            "findingId": "F-0010",
+            "compliance": []
+          }
+        },
+        {
+          "ruleId": "DOC-TLS",
+          "level": "warning",
+          "message": {
+            "text": "TLS 1.3 (The docs name a TLS version, class QUANTUM-VULNERABLE, priority P2). Add a hybrid post-quantum group (X25519MLKEM768) with a classical fallback when your library supports it"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/README.md"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "30383b65dc8d"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "Medium",
+            "findingId": "F-0011",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "COM-FASTHASH-PW",
+          "level": "error",
+          "message": {
+            "text": "Fast hash used for passwords (Passwords hashed with a fast general-purpose hash, class WEAK, priority P1). Use Argon2id, with rehash-on-login"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/app.py"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "c19e625676c0"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0013",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "PY-HASH-MD5",
+          "level": "error",
+          "message": {
+            "text": "MD5 (MD5 hash, class WEAK, priority P1). Use SHA-256 (or SHA-3)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/app.py"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "411a60db6d32"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0014",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "COM-AES-ECB",
+          "level": "error",
+          "message": {
+            "text": "AES-ECB (Encrypts data with AES in ECB mode, which leaks patterns, class WEAK, priority P1). Use AES-256-GCM or ChaCha20-Poly1305"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/app.py"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "cd827edc8e18"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0015",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "PY-SSL-LEGACY",
+          "level": "error",
+          "message": {
+            "text": "Legacy TLS method (Forces or allows an old TLS version, class WEAK, priority P1). Use ssl.create_default_context() and set minimum_version to TLSv1_2 or higher"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/app.py"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "1a9e74250549"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0016",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "DOC-EC",
+          "level": "warning",
+          "message": {
+            "text": "Doc claims elliptic curves (The docs say elliptic curves are used, class QUANTUM-VULNERABLE, priority P2). Check that the code matches"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/notes.md"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "8e30a2a4fd34"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "Medium",
+            "findingId": "F-0017",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "DOC-RSA",
+          "level": "warning",
+          "message": {
+            "text": "Doc claims RSA (The docs say RSA is used, class QUANTUM-VULNERABLE, priority P2). Check that the code matches"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/notes.md"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "fe101f85bd55"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "Medium",
+            "findingId": "F-0018",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "DOC-WEAKHASH",
+          "level": "error",
+          "message": {
+            "text": "Doc mentions MD5/SHA-1 (The docs mention a broken hash, class WEAK, priority P1). Check where it is used"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/notes.md"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "0824e613ae96"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0019",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "IAC-GCP-SSL-PROFILE",
+          "level": "error",
+          "message": {
+            "text": "GCP SSL policy COMPATIBLE (COMPATIBLE profile allows weak ciphers, class WEAK, priority P1). Use MODERN or RESTRICTED"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "iac/gcp.tf"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "20221d391f2d"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0020",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "IAC-KEY-ALGO",
+          "level": "warning",
+          "message": {
+            "text": "RSA/ECDSA/Ed25519 (key algorithm setting) (Key or certificate algorithm setting, class QUANTUM-VULNERABLE, priority P2). Plan ML-DSA or hybrid certificates once the toolchain supports them"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "iac/main.tf"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "178eb2d71a17"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0021",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "IAC-RSA-BITS",
+          "level": "error",
+          "message": {
+            "text": "RSA key size setting (RSA key size setting, class WEAK, priority P1). Use 3072 or more, or move to ECDSA"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "iac/main.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "cacb7f25f71c"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0022",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "IAC-ACM-KEYALG",
+          "level": "warning",
+          "message": {
+            "text": "EC_PRIME256V1 (Certificate key algorithm, class QUANTUM-VULNERABLE, priority P2). Plan hybrid or ML-DSA certificates when the CA supports them"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "iac/main.tf"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "37d2a7172913"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0023",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "IAC-TLS-POLICY-LEGACY",
+          "level": "error",
+          "message": {
+            "text": "Legacy load balancer TLS policy (Policy allows TLS 1.0 or 1.1, class WEAK, priority P1). Use a TLS 1.2+ policy, or a PQ policy (VERIFY name)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "iac/main.tf"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "aad84dcfdb73"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0024",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "IAC-TLS-POLICY-MODERN",
+          "level": "warning",
+          "message": {
+            "text": "Load balancer TLS policy (classical) (TLS 1.2 or 1.3 policy without post-quantum groups, class QUANTUM-VULNERABLE, priority P2). Switch to a hybrid PQ policy where the vendor offers one (VERIFY)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "iac/main.tf"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "5a66f848be38"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0025",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "IAC-CF-MINTLS",
+          "level": "error",
+          "message": {
+            "text": "CloudFront minimum TLS (Viewer TLS minimum allows old versions, class WEAK, priority P1). Use TLSv1.2_2021 or newer"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "iac/main.tf"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "e72fdbd6aaea"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0026",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "TLS-MIN-VERSION",
+          "level": "error",
+          "message": {
+            "text": "TLS 10 (Sets the lowest TLS version allowed, class WEAK, priority P1). Set the minimum to TLS 1.2 (TLS 1.3 where clients allow)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "iac/pulumi.ts"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "f28b52a85d22"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0028",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "IAC-CDK-CF-TLS",
+          "level": "error",
+          "message": {
+            "text": "CDK CloudFront legacy TLS (Viewer TLS minimum allows old versions, class WEAK, priority P1). Use SecurityPolicyProtocol.TLS_V1_2_2021 or newer"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "iac/stack.ts"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "61f47681a7ee"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0029",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "IAC-TLS-POLICY-LEGACY",
+          "level": "error",
+          "message": {
+            "text": "Legacy load balancer TLS policy (Policy allows TLS 1.0 or 1.1, class WEAK, priority P1). Use a TLS 1.2+ policy, or a PQ policy (VERIFY name)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "iac/template.yaml"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "622c32118188"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0030",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "IAC-CF-MINTLS",
+          "level": "error",
+          "message": {
+            "text": "CloudFront minimum TLS (Viewer TLS minimum allows old versions, class WEAK, priority P1). Use TLSv1.2_2021 or newer"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "iac/template.yaml"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "7f305157cf01"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0031",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "CDN-MIN-TLS",
+          "level": "error",
+          "message": {
+            "text": "TLS 10 (Lowest TLS version the service accepts, class WEAK, priority P1). Set the minimum to TLS 1.2 or higher"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "iac/web.bicep"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "a5bb73605758"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0032",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "ID-JWT-NONE",
+          "level": "error",
+          "message": {
+            "text": "JWT alg=none (Accepts unsigned tokens, class WEAK, priority P1). Reject alg=none. Pin the allowed algorithms"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "identity-tokens/auth.js"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "626647504d91"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0034",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "ID-JWT-ASYM",
+          "level": "warning",
+          "message": {
+            "text": "JWT RSA/ECDSA/EdDSA (Asymmetric token signing, class QUANTUM-VULNERABLE, priority P4). Short-lived tokens are low priority. Plan ML-DSA tokens when libraries support them"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "identity-tokens/auth.js"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "c2447407e1c6"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P4",
+            "confidence": "Medium",
+            "findingId": "F-0035",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "ID-JWKS",
+          "level": "note",
+          "message": {
+            "text": "JWKS endpoint (Public keys for token checks are published here, class UNKNOWN, priority review). Check that the key set holds two keys with kid values during rotation"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "identity-tokens/auth.js"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "f6d2ba9a3a87"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "review",
+            "confidence": "Medium",
+            "findingId": "F-0036",
+            "compliance": [
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "ID-HMAC-SHA1",
+          "level": "note",
+          "message": {
+            "text": "HMAC-SHA1 (HMAC with SHA-1. Not known to be broken as an HMAC, but a legacy choice, class UNKNOWN, priority review). Move to HMAC-SHA256 with an overlap period"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "identity-tokens/auth.js"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "b5de9b818d31"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "review",
+            "confidence": "Medium",
+            "findingId": "F-0037",
+            "compliance": []
+          }
+        },
+        {
+          "ruleId": "ID-HMAC-MD5",
+          "level": "error",
+          "message": {
+            "text": "HMAC-MD5 (HMAC with MD5, class WEAK, priority P1). Move to HMAC-SHA256"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "identity-tokens/more.js"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "11ca74349589"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0039",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "ID-JWT-VERIFY-OFF",
+          "level": "error",
+          "message": {
+            "text": "JWT signature not verified (Token signatures are not checked, class WEAK, priority P1). Always verify the signature"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "identity-tokens/more.js"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "f0511689dbf8"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0040",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "ID-OIDC",
+          "level": "note",
+          "message": {
+            "text": "OIDC provider (Sign-in with an OIDC provider. The provider controls the token keys, class UNKNOWN, priority review). Check how the provider rotates keys and when it offers PQ signatures"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "identity-tokens/more.js"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "a7264b12a7f2"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "review",
+            "confidence": "Medium",
+            "findingId": "F-0041",
+            "compliance": [
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "ID-WEBAUTHN",
+          "level": "warning",
+          "message": {
+            "text": "WebAuthn / passkeys (Passkeys use ES256/EdDSA/RS256 credentials, class QUANTUM-VULNERABLE, priority P4). Keep. Passkey signatures are per-login. Watch for PQ WebAuthn support"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "identity-tokens/more.js"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "ef55ba401337"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P4",
+            "confidence": "Medium",
+            "findingId": "F-0042",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "ID-SAML-SHA1",
+          "level": "error",
+          "message": {
+            "text": "SAML SHA-1 signature (SAML signature or digest uses SHA-1, class WEAK, priority P1). Use rsa-sha256 or better"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "identity-tokens/saml.xml"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "9981f7b8a7ea"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0043",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "ID-SAML-SHA2",
+          "level": "warning",
+          "message": {
+            "text": "SAML RSA/ECDSA signature (SAML signature with classical keys, class QUANTUM-VULNERABLE, priority P3). Plan hybrid or PQ signatures when your IdP and SP support them"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "identity-tokens/saml.xml"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "c20e169b4e82"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P3",
+            "confidence": "Medium",
+            "findingId": "F-0044",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "ID-COOKIE-INSECURE",
+          "level": "error",
+          "message": {
+            "text": "Session cookie without Secure flag (Cookie can travel over plain HTTP, class WEAK, priority P1). Set it to true"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "identity-tokens/settings.py"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "37c30c9104c3"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0045",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "JS-HASH-MD5",
+          "level": "error",
+          "message": {
+            "text": "MD5 (MD5 hash, class WEAK, priority P1). Use SHA-256 (or SHA-3)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/app.js"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "414a29319447"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0047",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "COM-RSA-SMALL",
+          "level": "error",
+          "message": {
+            "text": "RSA/DH/DSA (under 2048 bits) (Key size under 2048 bits, class WEAK, priority P1). Use RSA 3072+ or move to ECDSA/ML-DSA"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/app.js"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "3a2b55ee6ca7"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0049",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "JS-ECDH",
+          "level": "warning",
+          "message": {
+            "text": "ECDH/X25519 (Elliptic curve key exchange, class QUANTUM-VULNERABLE, priority P2). Use hybrid X25519MLKEM768 where the stack allows"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/app.js"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "7358f9ff0d28"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0050",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "JS-TLS-VERIFY-OFF",
+          "level": "error",
+          "message": {
+            "text": "TLS certificate checks off (Server certificate checking is turned off, class WEAK, priority P1). Remove it. Trust a private CA with the ca option instead"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/app.js"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "f78e37ec931f"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0051",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "COM-HARDCODED-KEY",
+          "level": "error",
+          "message": {
+            "text": "Hardcoded key or secret (A key or secret value is written in the source, class WEAK, priority P1). Move it to a secret manager or KMS and rotate it"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/app.js"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "07c7ba867548"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0052",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PCI-DSS-3.6-3.7",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "JS-HASH-SHA1",
+          "level": "error",
+          "message": {
+            "text": "SHA-1 (SHA-1 hash, class WEAK, priority P1). Use SHA-256 (or SHA-3)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/more.js"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "b6e131f6400a"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0054",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "JS-RSA-ENCRYPT",
+          "level": "warning",
+          "message": {
+            "text": "RSA (encryption) (RSA encryption or key wrapping, class QUANTUM-VULNERABLE, priority P2). Plan hybrid or ML-KEM based key exchange"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/more.js"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "8a6739cfc5c3"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0055",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "JS-RSA-PKCS1-ENC",
+          "level": "error",
+          "message": {
+            "text": "RSA PKCS#1 v1.5 encryption (PKCS#1 v1.5 encryption is open to padding oracle attacks, class WEAK, priority P1). Use RSA-OAEP, then plan ML-KEM"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/more.js"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "28c28b940d4a"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0056",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "JS-RSA-SIGN",
+          "level": "warning",
+          "message": {
+            "text": "RSA (RSA keys or signatures, class QUANTUM-VULNERABLE, priority P2). Plan ML-DSA or hybrid signatures for long-lived keys"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/more.js"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "866772c310eb"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0057",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "JS-ECDSA",
+          "level": "warning",
+          "message": {
+            "text": "ECDSA/Ed25519 (Elliptic curve signatures, class QUANTUM-VULNERABLE, priority P3). Plan ML-DSA or hybrid signatures for long-lived keys"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/more.js"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "0029403c651c"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P3",
+            "confidence": "High",
+            "findingId": "F-0058",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "JS-DH",
+          "level": "error",
+          "message": {
+            "text": "Diffie-Hellman (Finite-field Diffie-Hellman, class WEAK, priority P1). Use X25519 now and hybrid ML-KEM when possible"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/more.js"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "e650a8bb7efe"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0059",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "JS-TLS-LEGACY-METHOD",
+          "level": "error",
+          "message": {
+            "text": "Legacy TLS method (Forces an old TLS version, class WEAK, priority P1). Remove secureProtocol and set minVersion to TLSv1.2 or higher"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/more.js"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "c906cb0edaff"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0063",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "JS-COOKIE-INSECURE",
+          "level": "error",
+          "message": {
+            "text": "Session cookie without Secure flag (Cookie can travel over plain HTTP, class WEAK, priority P1). Set secure: true"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/more.js"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "303ddadeed0b"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0064",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "KEY-CERT",
+          "level": "warning",
+          "message": {
+            "text": "rsaEncryption (Certificate stored in the repository, class QUANTUM-VULNERABLE, priority P3). Check the expiry, the signer and the key type"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "keys-certs/cert.pem"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "11148555da97"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P3",
+            "confidence": "High",
+            "findingId": "F-0065",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "KEY-PGP-PUBLIC",
+          "level": "warning",
+          "message": {
+            "text": "PGP public key (PGP public key (algorithm not read), class QUANTUM-VULNERABLE, priority P2). Check the key type. Plan a PQ OpenPGP key when your tools support it"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "keys-certs/keys/pub.asc"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "d32319bd99c1"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "Low",
+            "findingId": "F-0066",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "KEY-PUBLIC",
+          "level": "warning",
+          "message": {
+            "text": "RSA (Public key stored in the repository, class QUANTUM-VULNERABLE, priority P2). Check the key type and size"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "keys-certs/public.pem"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "949790fae3ab"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0067",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "KEY-SSH-PUB-DSS",
+          "level": "error",
+          "message": {
+            "text": "SSH DSA public key (DSA SSH keys are disabled in modern OpenSSH, class WEAK, priority P1). Replace with an Ed25519 key"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "keys-certs/ssh/id_dsa_demo.pub"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "1315977b0d67"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0068",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "KEY-SSH-PUB-EC",
+          "level": "warning",
+          "message": {
+            "text": "SSH EC/Ed25519 public key (Elliptic curve SSH key, class QUANTUM-VULNERABLE, priority P3). Keep for now. Plan PQ SSH when keys support it"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "keys-certs/ssh/id_ed_demo.pub"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "7755e8d2cee0"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P3",
+            "confidence": "High",
+            "findingId": "F-0069",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "KEY-SSH-PUB-RSA",
+          "level": "warning",
+          "message": {
+            "text": "SSH RSA public key (RSA SSH key, class QUANTUM-VULNERABLE, priority P3). Move to Ed25519 now. Plan PQ SSH when keys support it"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "keys-certs/ssh/id_rsa_demo.pub"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "44ecc57634ad"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P3",
+            "confidence": "High",
+            "findingId": "F-0070",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "KEY-SSH-CONFIG",
+          "level": "error",
+          "message": {
+            "text": "SSH ciphers list allows weak algorithms (Algorithms the SSH client or server accepts, class WEAK, priority P1). Remove CBC, 3DES, SHA-1 and DSA. Add mlkem768x25519-sha256 on OpenSSH 10+ (VERIFY)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "keys-certs/sshd_config"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "b45c3f71f4f1"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0071",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "KEY-SSH-CONFIG",
+          "level": "warning",
+          "message": {
+            "text": "SSH classical key exchange (Algorithms the SSH client or server accepts, class QUANTUM-VULNERABLE, priority P2). Add mlkem768x25519-sha256 first on OpenSSH 10+ (VERIFY), keep a classical fallback"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "keys-certs/sshd_config"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "5eeb5aa77a2e"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0072",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "PY-HASH-MD5",
+          "level": "error",
+          "message": {
+            "text": "MD5 (MD5 hash, class WEAK, priority P1). Use SHA-256 (or SHA-3)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/app.py"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "c7be06802fc5"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0073",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "PY-HASH-SHA1",
+          "level": "error",
+          "message": {
+            "text": "SHA-1 (SHA-1 hash, class WEAK, priority P1). Use SHA-256 (or SHA-3)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/app.py"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "517599a63f24"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0074",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "PY-RSA-KEY",
+          "level": "warning",
+          "message": {
+            "text": "RSA (RSA keys or signatures, class QUANTUM-VULNERABLE, priority P2). Plan ML-DSA or hybrid for signatures, ML-KEM or hybrid for key exchange"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/app.py"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "7a88414c8560"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0075",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "PY-SSL-LEGACY",
+          "level": "error",
+          "message": {
+            "text": "Legacy TLS method (Forces or allows an old TLS version, class WEAK, priority P1). Use ssl.create_default_context() and set minimum_version to TLSv1_2 or higher"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/app.py"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "73d105e762b8"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0076",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "PY-TLS-VERIFY-OFF",
+          "level": "error",
+          "message": {
+            "text": "TLS certificate checks off (Server certificate checking is turned off, class WEAK, priority P1). Remove it. Trust a private CA with a CA bundle instead"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/app.py"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "9d3b3e1324f0"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0077",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "COM-CBC",
+          "level": "note",
+          "message": {
+            "text": "AES-CBC (AES in CBC mode is not authenticated by itself, class UNKNOWN, priority review). Move to AES-256-GCM, or confirm a MAC is applied (encrypt-then-MAC)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "a16017c7598c"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "review",
+            "confidence": "Medium",
+            "findingId": "F-0079",
+            "compliance": []
+          }
+        },
+        {
+          "ruleId": "COM-DES",
+          "level": "error",
+          "message": {
+            "text": "DES/3DES (Uses DES or Triple-DES, which have small block or key sizes, class WEAK, priority P1). Use AES-256-GCM"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "a87ba5c3f039"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0080",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "COM-RC4",
+          "level": "error",
+          "message": {
+            "text": "RC4 (Uses the broken RC4 stream cipher, class WEAK, priority P1). Use AES-256-GCM or ChaCha20-Poly1305"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "b834dc5c98a2"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0081",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "COM-BLOWFISH",
+          "level": "error",
+          "message": {
+            "text": "Blowfish (Blowfish has a 64-bit block size, class WEAK, priority P1). Use AES-256-GCM"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "0e8d82272775"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0082",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "COM-RC2",
+          "level": "error",
+          "message": {
+            "text": "RC2 (Uses the obsolete RC2 cipher, class WEAK, priority P1). Use AES-256-GCM"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "be0c7f82aedc"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0083",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "PY-DH",
+          "level": "warning",
+          "message": {
+            "text": "Diffie-Hellman (Finite-field Diffie-Hellman, class QUANTUM-VULNERABLE, priority P2). Use X25519 now and hybrid ML-KEM when possible"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "27a67c6f83e5"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0084",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "PY-EC-KEY",
+          "level": "warning",
+          "message": {
+            "text": "ECDSA (Elliptic curve signatures, class QUANTUM-VULNERABLE, priority P3). Plan ML-DSA or hybrid for long-lived keys"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "fb4f3cdb2a8d"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P3",
+            "confidence": "High",
+            "findingId": "F-0085",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "PY-ECDH",
+          "level": "warning",
+          "message": {
+            "text": "ECDH/X25519 (Elliptic curve key exchange, class QUANTUM-VULNERABLE, priority P2). Use hybrid X25519MLKEM768 where the stack allows"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "9651a96a9275"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0086",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "PY-ED25519",
+          "level": "warning",
+          "message": {
+            "text": "Ed25519 (Ed25519 signatures, class QUANTUM-VULNERABLE, priority P3). Plan ML-DSA or hybrid for long-lived keys"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "e35f98609a91"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P3",
+            "confidence": "High",
+            "findingId": "F-0087",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "PY-RSA-OAEP",
+          "level": "warning",
+          "message": {
+            "text": "RSA-OAEP (RSA encryption, class QUANTUM-VULNERABLE, priority P2). Plan hybrid or ML-KEM"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "c2ada732054e"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0088",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "PY-PARAMIKO",
+          "level": "warning",
+          "message": {
+            "text": "SSH key (paramiko) (SSH key use, class QUANTUM-VULNERABLE, priority P3). Use Ed25519 now. Plan hybrid PQ SSH key exchange on the server side"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "00583665feb1"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P3",
+            "confidence": "Medium",
+            "findingId": "F-0089",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "PY-PARAMIKO-AUTOADD",
+          "level": "error",
+          "message": {
+            "text": "SSH host keys not checked (Accepts any SSH host key, class WEAK, priority P1). Use RejectPolicy and a known_hosts file"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "aba18979df57"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0090",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "PY-PW-WEAKHASH",
+          "level": "error",
+          "message": {
+            "text": "Weak password scheme (A weak password hashing scheme, class WEAK, priority P1). Migrate to Argon2id with rehash-on-login"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "e6d43038d91b"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0094",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "COM-PBKDF2-LOWITER",
+          "level": "error",
+          "message": {
+            "text": "Low KDF iteration count (Password or key derivation with a low iteration count, class WEAK, priority P1). Use Argon2id, or PBKDF2-HMAC-SHA256 with 600000+ iterations (VERIFY current OWASP value)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "64fa25753cf7"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Low",
+            "findingId": "F-0095",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "COM-PQ-DRAFT",
+          "level": "note",
+          "message": {
+            "text": "Pre-standard Kyber/Dilithium/SPHINCS+ (A pre-standard post-quantum name that is not the final NIST algorithm, class UNKNOWN, priority review). Move to final ML-KEM / ML-DSA / SLH-DSA"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "de42cde68cc3"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "review",
+            "confidence": "Medium",
+            "findingId": "F-0098",
+            "compliance": []
+          }
+        },
+        {
+          "ruleId": "COM-SODIUM-BOX",
+          "level": "warning",
+          "message": {
+            "text": "X25519 + XSalsa20-Poly1305 (box) (Public-key encryption using X25519, class QUANTUM-VULNERABLE, priority P2). Plan a hybrid or ML-KEM based design for long-lived data"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "efa37f326695"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0099",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "COM-SODIUM-SIGN",
+          "level": "warning",
+          "message": {
+            "text": "Ed25519 (Ed25519 signatures, class QUANTUM-VULNERABLE, priority P3). Plan ML-DSA or hybrid for long-lived keys"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "python/more.py"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "c8b0c137a755"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P3",
+            "confidence": "High",
+            "findingId": "F-0100",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "SC-CI-OIDC",
+          "level": "note",
+          "message": {
+            "text": "CI OIDC trust (CI jobs get cloud access with short-lived OIDC tokens, class UNKNOWN, priority review). Check the subject and audience conditions on the cloud side"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "supply-chain/.github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "9b6cfdf63953"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "review",
+            "confidence": "Medium",
+            "findingId": "F-0102",
+            "compliance": [
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "SC-ACTION-UNPINNED",
+          "level": "note",
+          "message": {
+            "text": "CI action not pinned to a commit (A CI step can change without notice, class UNKNOWN, priority review). Pin the action to a full commit hash"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "supply-chain/.github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "99f7a2f2637b"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "review",
+            "confidence": "Medium",
+            "findingId": "F-0103",
+            "compliance": []
+          }
+        },
+        {
+          "ruleId": "SC-CI-SIGSTORE",
+          "level": "warning",
+          "message": {
+            "text": "Sigstore / attestations (Artifact signing with Sigstore (classical keys by default: VERIFY), class QUANTUM-VULNERABLE, priority P3). Track Sigstore PQ plans. Keep verification policies strict"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "supply-chain/.github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "5517d59c82e3"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P3",
+            "confidence": "Medium",
+            "findingId": "F-0104",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "SC-CI-GPG",
+          "level": "warning",
+          "message": {
+            "text": "GPG signing (Artifact or commit signing with GPG, class QUANTUM-VULNERABLE, priority P3). Plan PQ OpenPGP when tools support it"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "supply-chain/.github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "ebd6eed1a070"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P3",
+            "confidence": "Medium",
+            "findingId": "F-0105",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "SC-IMAGE-UNPINNED",
+          "level": "note",
+          "message": {
+            "text": "Container image not pinned by digest (Base image can change without notice, class UNKNOWN, priority review). Pin the image by @sha256 digest"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "supply-chain/Dockerfile"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "62f4758c6b70"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "review",
+            "confidence": "Medium",
+            "findingId": "F-0106",
+            "compliance": []
+          }
+        },
+        {
+          "ruleId": "SC-OPENSSL-VERSION",
+          "level": "error",
+          "message": {
+            "text": "OpenSSL 1.1.1w (end of life) (The OpenSSL version this build declares, class WEAK, priority P1). Move to OpenSSL 3.5+ for default hybrid ML-KEM (VERIFY LTS)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "supply-chain/Dockerfile"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "0fa70c93806b"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0107",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "SC-LIB-WEAK",
+          "level": "error",
+          "message": {
+            "text": "node-forge 1.0.0 (A crypto library version with known problems (VERIFY each advisory), class WEAK, priority P1). Upgrade with the package manager (ask before running it)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "supply-chain/package-lock.json"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "8478198a664b"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0108",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "SC-LIB",
+          "level": "note",
+          "message": {
+            "text": "jsonwebtoken 9.0.2 (A crypto library is in a lockfile or manifest. Its version is recorded, class UNKNOWN, priority none). Keep libraries current. Check that algorithms are named in code findings"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "supply-chain/package-lock.json"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "08b342a0cbfe"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "none",
+            "confidence": "High",
+            "findingId": "F-0109",
+            "compliance": []
+          }
+        },
+        {
+          "ruleId": "SC-LIB-WEAK",
+          "level": "error",
+          "message": {
+            "text": "pycrypto 2.6.1 (A crypto library version with known problems (VERIFY each advisory), class WEAK, priority P1). Upgrade with the package manager (ask before running it)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "supply-chain/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "76d77e13bb10"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0110",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "SC-NOHASH",
+          "level": "note",
+          "message": {
+            "text": "Dependencies without hash pins (Python requirements are not pinned with hashes, class UNKNOWN, priority review). Use pip-compile --generate-hashes or a lockfile with hashes"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "supply-chain/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "bb71b3f7c325"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "review",
+            "confidence": "Medium",
+            "findingId": "F-0111",
+            "compliance": []
+          }
+        },
+        {
+          "ruleId": "SC-LIB",
+          "level": "note",
+          "message": {
+            "text": "cryptography 42.0.0 (A crypto library is in a lockfile or manifest. Its version is recorded, class UNKNOWN, priority none). Keep libraries current. Check that algorithms are named in code findings"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "supply-chain/requirements.txt"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "7ffddd72eae7"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "none",
+            "confidence": "High",
+            "findingId": "F-0112",
+            "compliance": []
+          }
+        },
+        {
+          "ruleId": "WS-CADDY-PROTOCOLS",
+          "level": "error",
+          "message": {
+            "text": "TLS protocol list includes legacy versions (TLS versions Caddy accepts, class WEAK, priority P1). Use: protocols tls1.2 tls1.3"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web-servers/Caddyfile"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "0ac77cc3a46a"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0113",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "WS-APACHE-PROTOCOL",
+          "level": "error",
+          "message": {
+            "text": "TLS protocol list includes legacy versions (TLS versions Apache accepts, class WEAK, priority P1). Use: SSLProtocol -all +TLSv1.2 +TLSv1.3"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web-servers/apache.conf"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "5fc5d60e4c0f"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0114",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "WS-ENVOY-TLS",
+          "level": "error",
+          "message": {
+            "text": "TLS 11 (TLS version limit, class WEAK, priority P1). Set the minimum to TLSv1_2"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web-servers/envoy.yaml"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "b8af4d18f35c"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0115",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "TLS-MIN-VERSION",
+          "level": "warning",
+          "message": {
+            "text": "TLS 1.2 (Sets the lowest TLS version allowed, class QUANTUM-VULNERABLE, priority P2). Add a hybrid post-quantum group (X25519MLKEM768) with a classical fallback when your library supports it"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web-servers/haproxy.cfg"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "72b31c6f7e96"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0116",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "WS-HAPROXY-VER",
+          "level": "error",
+          "message": {
+            "text": "TLS 10 (Forces an old TLS version, class WEAK, priority P1). Remove it. Use ssl-min-ver TLSv1.2"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web-servers/haproxy.cfg"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "5b6add0c2325"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0117",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "WS-NGINX-PROTOCOLS",
+          "level": "error",
+          "message": {
+            "text": "TLS protocol list includes legacy versions (TLS versions nginx accepts, class WEAK, priority P1). Use: ssl_protocols TLSv1.2 TLSv1.3;"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web-servers/nginx.conf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "ae81c500d752"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0119",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "WS-CIPHERS",
+          "level": "error",
+          "message": {
+            "text": "Cipher list allows weak ciphers (Cipher suites the server accepts, class WEAK, priority P1). Remove RC4, 3DES, DES, MD5, NULL, EXPORT and anonymous suites"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web-servers/nginx.conf"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "afcef0dbbe02"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0120",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "WS-CURVES",
+          "level": "warning",
+          "message": {
+            "text": "Classical curves only (Groups used for TLS key exchange, class QUANTUM-VULNERABLE, priority P2). Add X25519MLKEM768 first once the library supports it (OpenSSL 3.5+)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web-servers/nginx.conf"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "3df1cdb31dc8"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "Medium",
+            "findingId": "F-0121",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "WS-NGINX-PROTOCOLS",
+          "level": "warning",
+          "message": {
+            "text": "TLS 12/13 (TLS versions nginx accepts, class QUANTUM-VULNERABLE, priority P2). Add a hybrid post-quantum group (X25519MLKEM768) with a classical fallback when your library supports it"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web-servers/nginx.conf"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "f38f155bedc9"
+          },
+          "properties": {
+            "class": "QUANTUM-VULNERABLE",
+            "priority": "P2",
+            "confidence": "High",
+            "findingId": "F-0122",
+            "compliance": [
+              "CCCS-ITSM.40.001",
+              "CNSA-2.0",
+              "NIST-IR-8547",
+              "PCI-DSS-12.3.3"
+            ]
+          }
+        },
+        {
+          "ruleId": "TLS-MIN-VERSION",
+          "level": "error",
+          "message": {
+            "text": "TLS 11 (Sets the lowest TLS version allowed, class WEAK, priority P1). Set the minimum to TLS 1.2 (TLS 1.3 where clients allow)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web-servers/traefik.toml"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "c4d1aaee8c0a"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0123",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-e2ii",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-4.2.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "COM-STATIC-IV",
+          "level": "error",
+          "message": {
+            "text": "Static or zero IV/nonce (A fixed IV or nonce breaks the security of most modes, class WEAK, priority P1). Generate a fresh random IV or nonce for every message"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/app.js"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "13dc7a46283f"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "Medium",
+            "findingId": "F-0053",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          },
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Example only: the zero IV in this fixture is test data. (owner: example-team, expires: 2027-06-30)"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

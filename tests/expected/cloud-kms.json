@@ -1,0 +1,41 @@
+{
+ "findings": [
+  [
+   "kms.tf",
+   2,
+   "KMS-AWS-KEYSPEC",
+   "QUANTUM-VULNERABLE"
+  ],
+  [
+   "kms.tf",
+   6,
+   "KMS-AWS-KEYSPEC",
+   "SAFE"
+  ],
+  [
+   "kms.tf",
+   10,
+   "KMS-AWS-KEYSPEC",
+   "PQ-READY"
+  ],
+  [
+   "kms.tf",
+   15,
+   "CDN-MIN-TLS",
+   "WEAK"
+  ],
+  [
+   "kms.tf",
+   20,
+   "KMS-GCP-ALGORITHM",
+   "QUANTUM-VULNERABLE"
+  ],
+  [
+   "kms.tf",
+   24,
+   "KMS-AZURE-KEYTYPE",
+   "QUANTUM-VULNERABLE"
+  ]
+ ],
+ "third_parties": []
+}

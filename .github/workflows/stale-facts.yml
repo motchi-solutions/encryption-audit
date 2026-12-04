@@ -1,0 +1,30 @@
+name: stale-facts
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Look for facts older than 180 days
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if python3 skills/encryption-audit/scripts/check-staleness > stale.txt; then
+            echo "All facts are fresh."
+            exit 0
+          fi
+          title="Outdated vendor or standards facts"
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file stale.txt
+          else
+            gh issue create --title "$title" --body-file stale.txt
+          fi

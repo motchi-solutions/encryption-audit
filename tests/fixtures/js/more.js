@@ -1,0 +1,11 @@
+const sha1 = crypto.createHash('sha1');
+const enc = crypto.publicEncrypt(key, buf);
+const enc2 = crypto.publicEncrypt({ key, padding: crypto.constants.RSA_PKCS1_PADDING }, buf);
+const sign = crypto.createSign('SHA256');
+const ed = crypto.generateKeyPairSync('ed25519');
+const dh = crypto.createDiffieHellman(1024);
+const sc = crypto.scryptSync(pw, salt, 64);
+const pb = crypto.pbkdf2Sync(pw, salt, 600000, 32, 'sha256');
+const a2 = require('argon2');
+const req = https.request({ secureProtocol: 'TLSv1_method' });
+app.use(session({ cookie: { secure: false } }));

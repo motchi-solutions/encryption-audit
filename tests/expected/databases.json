@@ -1,0 +1,46 @@
+{
+ "findings": [
+  [
+   "db.env.example",
+   1,
+   "DB-SSLMODE",
+   "WEAK"
+  ],
+  [
+   "db.env.example",
+   2,
+   "DB-TLS-OFF",
+   "WEAK"
+  ],
+  [
+   "db.env.example",
+   3,
+   "DB-SSLMODE",
+   "QUANTUM-VULNERABLE"
+  ],
+  [
+   "db.env.example",
+   4,
+   "DB-PLAIN-SCHEME",
+   "WEAK"
+  ],
+  [
+   "db2.env.example",
+   1,
+   "DB-MYSQL-SSLMODE",
+   "WEAK"
+  ],
+  [
+   "db2.env.example",
+   2,
+   "DB-TLS-INSECURE",
+   "WEAK"
+  ]
+ ],
+ "third_parties": [
+  "cache.vendor-a.test",
+  "db.vendor-a.test",
+  "m.vendor-a.test",
+  "replica.vendor-a.test"
+ ]
+}

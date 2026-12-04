@@ -1,0 +1,9 @@
+name: release
+permissions:
+  id-token: write
+jobs:
+  build:
+    steps:
+      - uses: actions/checkout@v4
+      - run: cosign sign --yes image
+      - run: gpg --detach-sign artifact.tar

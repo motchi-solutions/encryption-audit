@@ -1,0 +1,19 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Tests (fixtures, schemas, secret scan, git-safety, evals)
+        run: python3 tests/run-tests
+      - name: Facts are fresh
+        run: python3 skills/encryption-audit/scripts/check-staleness

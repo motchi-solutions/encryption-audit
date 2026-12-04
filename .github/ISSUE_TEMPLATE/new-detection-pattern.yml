@@ -1,0 +1,30 @@
+name: New detection pattern
+description: Ask for a missing crypto API, config key or file type to be detected.
+labels: ["detection"]
+body:
+  - type: input
+    id: eco
+    attributes:
+      label: Ecosystem
+      description: For example Go, nginx, Terraform, Vault.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Fake example that should be found
+      description: One or two lines of fake code or config. No real secrets.
+    validations:
+      required: true
+  - type: dropdown
+    id: class
+    attributes:
+      label: What class should it get?
+      options: [WEAK, QUANTUM-VULNERABLE, SAFE, PQ-READY, UNKNOWN, not sure]
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source link
+      description: Vendor or library docs that say what it does.

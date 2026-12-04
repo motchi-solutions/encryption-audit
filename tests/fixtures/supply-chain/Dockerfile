@@ -1,0 +1,2 @@
+FROM debian:12
+ENV OPENSSL_VERSION=1.1.1w
