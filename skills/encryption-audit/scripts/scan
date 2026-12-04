@@ -182,6 +182,9 @@ class Scanner(object):
             keep = []
             for x in sorted(dirs):
                 full = os.path.join(d, x)
+                if os.path.islink(full):
+                    self.skip(self.rel(full), "symbolic link (never followed)")
+                    continue
                 if x in SKIP_DIRS or x in self.extra_skip or (self.out and os.path.abspath(full) == self.out):
                     continue
                 if x in VENDORED_DIRS:
@@ -192,6 +195,9 @@ class Scanner(object):
             for n in sorted(names):
                 p = os.path.join(d, n)
                 rel = self.rel(p)
+                if os.path.islink(p):
+                    self.skip(rel, "symbolic link (never followed)")
+                    continue
                 if self.only is not None and rel not in self.only:
                     continue
                 chunk = rel.split("/")[0] if "/" in rel else "."

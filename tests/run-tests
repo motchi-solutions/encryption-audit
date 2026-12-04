@@ -563,6 +563,84 @@ def test_safety(outputs):
     check(not hits, "no private keys, tokens or JWTs in the repo files", "secret-like text in repo: %s" % hits[:5])
 
 
+# ------------------------------------------------------------------ hardening
+STDLIB_OK = {"argparse", "ast", "base64", "collections", "datetime", "fnmatch", "hashlib", "importlib", "json", "os", "re",
+             "shutil", "subprocess", "sys", "tempfile", "time", "textwrap", "unicodedata", "zipfile", "io", "itertools",
+             "functools", "typing", "pathlib", "uuid", "__future__"}
+LOCAL_MODS = {"cbom_lib", "compliance_map", "rules", "sarif_lib", "ledger_lib"}
+
+
+def test_hardening():
+    print("hardening")
+    import ast
+    # 1. only the standard library (and the skill's own modules) may be imported
+    for fn in sorted(os.listdir(SCRIPTS)):
+        p = os.path.join(SCRIPTS, fn)
+        if not os.path.isfile(p):
+            continue
+        text = read(p)
+        if not (fn.endswith(".py") or "python" in text.split("\n", 1)[0]):
+            continue
+        mods = set()
+        for node in ast.walk(ast.parse(text)):
+            if isinstance(node, ast.Import):
+                mods.update(a.name.split(".")[0] for a in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+                mods.add(node.module.split(".")[0])
+        extra = sorted(m for m in mods if m not in STDLIB_OK and m not in LOCAL_MODS)
+        check(not extra, fn + " imports only the standard library", "%s imports non-stdlib modules: %s" % (fn, extra))
+    # 2. every GitHub Action is pinned to a full commit SHA; every workflow sets permissions and drops credentials
+    wf = os.path.join(ROOT, ".github", "workflows")
+    for fn in sorted(os.listdir(wf)):
+        text = read(os.path.join(wf, fn))
+        for m in re.finditer(r"uses:\s*(\S+)", text):
+            check(re.search(r"@[0-9a-f]{40}$", m.group(1)) is not None, "%s pins %s to a commit SHA" % (fn, m.group(1).split("@")[0]),
+                  "%s: action %s is not pinned to a 40-character SHA" % (fn, m.group(1)))
+        check(re.search(r"^permissions:", text, re.M) is not None, fn + " sets top-level permissions", fn + " has no permissions block")
+        if "actions/checkout" in text:
+            check("persist-credentials: false" in text, fn + " does not persist checkout credentials", fn + " persists credentials")
+        check("pull_request_target" not in text, fn + " does not use pull_request_target", fn + " uses pull_request_target")
+    # 3. symbolic links are never followed (a link could point at a secret outside the repo)
+    tmp = mktmp()
+    try:
+        os.makedirs(os.path.join(tmp, "decoy"))
+        os.makedirs(os.path.join(tmp, "r"))
+        with open(os.path.join(tmp, "decoy", "outside.py"), "w") as fh:
+            fh.write("import hashlib\nhashlib.md5(b'x')\n")
+        with open(os.path.join(tmp, "r", "a.py"), "w") as fh:
+            fh.write("x = 1\n")
+        try:
+            os.symlink(os.path.join("..", "decoy"), os.path.join(tmp, "r", "linkdir"))
+            os.symlink(os.path.join("..", "decoy", "outside.py"), os.path.join(tmp, "r", "linked.py"))
+            d = run_scan(os.path.join(tmp, "r"), os.path.join(tmp, "o"))
+            skipped = {s["path"] for s in d["skipped"]}
+            check(d["summary"]["total"] == 0 and {"linkdir", "linked.py"} <= skipped,
+                  "symbolic links (file and folder) are skipped, listed and never read",
+                  "symlink handling wrong: total=%s skipped=%s" % (d["summary"]["total"], skipped))
+        except (OSError, NotImplementedError):
+            ok("symlink test skipped (this platform cannot make symlinks)")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    # 4. no rule can be made to run slowly by a hostile line (scanned files are untrusted)
+    import time
+    probes = []
+    for ch in ("a", "1", " ", "-", "/", ".", '"', "'", "=", "A", "0x", "=a ", ': "', "//", "\\", "(", "[", "{"):
+        probes.append((ch * 2000)[:2000])
+        probes.append(("x" + ch * 1000 + "!")[:2000])
+    big = ("a" * 1999 + chr(10)) * 1000
+    worst = (0, "")
+    for r in RL.RULES:
+        t = time.time()
+        for pr in probes:
+            r.rx.search(pr)
+        if r.ctx_file is not None:
+            r.ctx_file.search(big)
+        dt = time.time() - t
+        worst = max(worst, (dt, r.id))
+    check(worst[0] < 1.0, "no rule is slow on hostile input (worst: %s, %.3fs)" % (worst[1], worst[0]),
+          "rule %s took %.2fs on a hostile line (possible ReDoS)" % (worst[1], worst[0]))
+
+
 # ------------------------------------------------------------------ skill, evals, docs, github files
 TRIGGER_WORDS = re.compile(r"(?i)(encrypt|cryptograph|crypto|\bRSA\b|\bECC\b|ECDSA|ML-KEM|ML-DSA|\bMD5\b|SHA-1|\bTLS\b|quantum|CBOM)")
 
@@ -865,6 +943,7 @@ def main():
     test_rule_docs()
     test_features()
     test_safety(outputs)
+    test_hardening()
     test_skill()
     test_repo_files()
     test_git_rules()
