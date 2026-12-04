@@ -1,7 +1,8 @@
 {
   "name": "encryption-audit",
   "description": "Audit the encryption in your code and systems, classify it, test it, and migrate to current and post-quantum-safe standards.",
-  "version": "0.1.1",
+  "version": "0.2.0",
+  "icon": "./.claude-plugin/icon.png",
   "author": {
     "name": "motchi-solutions"
   },

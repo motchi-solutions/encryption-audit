@@ -639,6 +639,14 @@ def test_hardening():
         worst = max(worst, (dt, r.id))
     check(worst[0] < 1.0, "no rule is slow on hostile input (worst: %s, %.3fs)" % (worst[1], worst[0]),
           "rule %s took %.2fs on a hostile line (possible ReDoS)" % (worst[1], worst[0]))
+    # 5. the plugin icon is a real square PNG of the size the plugin directory asks for
+    import struct
+    icon = os.path.join(ROOT, ".claude-plugin", "icon.png")
+    data = open(icon, "rb").read()
+    w, h = struct.unpack(">II", data[16:24])
+    check(data[:8] == b"\x89PNG\r\n\x1a\n" and w == h and 512 <= w <= 2048 and len(data) < 2 * 1024 * 1024,
+          "plugin icon is a square PNG (%dx%d, %d bytes)" % (w, h, len(data)), "icon is not a valid square PNG of 512 to 2048 px under 2 MB")
+    check(json.loads(read(os.path.join(ROOT, ".claude-plugin", "plugin.json"))).get("icon") == "./.claude-plugin/icon.png", "plugin.json points at the icon", "plugin.json has no icon")
 
 
 # ------------------------------------------------------------------ full audit
@@ -722,6 +730,7 @@ def test_full_audit():
             ok_ = r.returncode == 0 and script("validate-coverage-ledger", o).returncode == 0
             check(ok_, "seed-ledger --profile %s makes a valid ledger" % prof, "seed-ledger %s failed: %s" % (prof, r.stdout.decode()))
             outs[prof] = json.loads(read(o))
+        check(all(u["starting_paths"] for k in outs for u in outs[k]), "every seeded unit has something to read (no empty units)", "a seeded unit has no starting_paths")
         check(len(outs["quick"]) < len(outs["standard"]) < len(outs["deep"]), "profiles change the ledger size (quick < standard < deep)", "profile sizes: %s" % {k: len(v) for k, v in outs.items()})
         check(all(u["canonical_refs"]["subsystem"] == "profile/quick/all-in-scope-subsystems" for u in outs["quick"]), "quick uses one all-in-scope subsystem", "quick subsystem not coarsened")
         o2 = os.path.join(tmp, "again.json")

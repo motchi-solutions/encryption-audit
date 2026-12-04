@@ -9,7 +9,7 @@
         {
           "type": "application",
           "name": "encryption-audit",
-          "version": "0.1.1"
+          "version": "0.2.0"
         }
       ]
     }
@@ -18,6 +18,183 @@
     {
       "type": "cryptographic-asset",
       "bom-ref": "crypto-001",
+      "name": "AEAD cipher",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/main.rs",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "SAFE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-002",
+      "name": "AES (default mode is CBC)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "dotnet/Program.cs",
+            "line": 4
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-003",
+      "name": "AES (default mode is ECB)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "java/More.java",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-004",
+      "name": "AES block mode without authentication",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "go/more.go",
+            "line": 13
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-005",
+      "name": "AES-256-GCM (symmetric key)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cloud-kms/kms.tf",
+            "line": 6
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt",
+            "tag"
+          ],
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "SAFE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-006",
+      "name": "AES-CBC",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "js/more.js",
+            "line": 12
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "parameterSetIdentifier": "192"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-007",
       "name": "AES-CBC",
       "evidence": {
         "occurrences": [
@@ -46,13 +223,17 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-002",
+      "bom-ref": "crypto-008",
       "name": "AES-ECB",
       "evidence": {
         "occurrences": [
           {
             "location": "docs/app.py",
             "line": 6
+          },
+          {
+            "location": "java/App.java",
+            "line": 4
           }
         ]
       },
@@ -75,7 +256,71 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-003",
+      "bom-ref": "crypto-009",
+      "name": "AES-GCM",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "go/more.go",
+            "line": 12
+          },
+          {
+            "location": "java/App.java",
+            "line": 5
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt",
+            "tag"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "SAFE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-010",
+      "name": "AES-GCM / ChaChaPoly",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "mobile/Crypto.swift",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt",
+            "tag"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "SAFE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-011",
       "name": "Argon2",
       "evidence": {
         "occurrences": [
@@ -107,7 +352,65 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-004",
+      "bom-ref": "crypto-012",
+      "name": "Argon2 (sodium)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "php/more.php",
+            "line": 5
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "cryptoFunctions": [
+            "keyderive"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "SAFE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-013",
+      "name": "Azure Key Vault key type",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cloud-kms/kms.tf",
+            "line": 24
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-014",
       "name": "Blowfish",
       "evidence": {
         "occurrences": [
@@ -136,7 +439,35 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-005",
+      "bom-ref": "crypto-015",
+      "name": "C rand()",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cpp/tls.c",
+            "line": 5
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-016",
       "name": "ChaCha20-Poly1305",
       "evidence": {
         "occurrences": [
@@ -166,7 +497,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-006",
+      "bom-ref": "crypto-017",
       "name": "Classical curves only",
       "evidence": {
         "occurrences": [
@@ -195,7 +526,37 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-007",
+      "bom-ref": "crypto-018",
+      "name": "Curve25519/P-256/P-384/P-521",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "mobile/Crypto.swift",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-019",
       "name": "DB TLS with server verification",
       "evidence": {
         "occurrences": [
@@ -224,7 +585,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-008",
+      "bom-ref": "crypto-020",
       "name": "DES/3DES",
       "evidence": {
         "occurrences": [
@@ -253,7 +614,128 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-009",
+      "bom-ref": "crypto-021",
+      "name": "DES/RC4",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "go/more.go",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-022",
+      "name": "DES/RC4/ECB (CommonCrypto)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "mobile/More.swift",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-023",
+      "name": "DH/ECDH/X25519",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "java/More.java",
+            "line": 9
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-024",
+      "name": "DSA",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "java/More.java",
+            "line": 7
+          },
+          {
+            "location": "ruby/more.rb",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-025",
       "name": "Diffie-Hellman",
       "evidence": {
         "occurrences": [
@@ -283,7 +765,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-010",
+      "bom-ref": "crypto-026",
       "name": "Diffie-Hellman",
       "evidence": {
         "occurrences": [
@@ -313,10 +795,100 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-011",
+      "bom-ref": "crypto-027",
+      "name": "Django weak password hasher",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "identity-tokens/settings.py",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "cryptoFunctions": [
+            "keyderive"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-028",
+      "name": "ECB mode (Android Keystore)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "mobile/More.kt",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-029",
+      "name": "ECDH",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "dotnet/More.cs",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-030",
       "name": "ECDH/X25519",
       "evidence": {
         "occurrences": [
+          {
+            "location": "go/more.go",
+            "line": 11
+          },
           {
             "location": "js/app.js",
             "line": 6
@@ -346,10 +918,14 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-012",
+      "bom-ref": "crypto-031",
       "name": "ECDSA",
       "evidence": {
         "occurrences": [
+          {
+            "location": "dotnet/More.cs",
+            "line": 2
+          },
           {
             "location": "python/more.py",
             "line": 7
@@ -376,10 +952,44 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-013",
+      "bom-ref": "crypto-032",
+      "name": "ECDSA/ECDH/DH",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cpp/more.c",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-033",
       "name": "ECDSA/Ed25519",
       "evidence": {
         "occurrences": [
+          {
+            "location": "go/more.go",
+            "line": 10
+          },
           {
             "location": "js/more.js",
             "line": 5
@@ -406,7 +1016,37 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-014",
+      "bom-ref": "crypto-034",
+      "name": "ECDSA/Ed25519/X25519",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/main.rs",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-035",
       "name": "EC_PRIME256V1",
       "evidence": {
         "occurrences": [
@@ -436,7 +1076,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-015",
+      "bom-ref": "crypto-036",
       "name": "Ed25519",
       "evidence": {
         "occurrences": [
@@ -470,13 +1110,17 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-016",
+      "bom-ref": "crypto-037",
       "name": "Fast hash used for passwords",
       "evidence": {
         "occurrences": [
           {
             "location": "docs/app.py",
             "line": 5
+          },
+          {
+            "location": "php/index.php",
+            "line": 2
           }
         ]
       },
@@ -498,7 +1142,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-017",
+      "bom-ref": "crypto-038",
       "name": "Fernet (AES-128-CBC + HMAC)",
       "evidence": {
         "occurrences": [
@@ -527,7 +1171,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-018",
+      "bom-ref": "crypto-039",
       "name": "GPG signing",
       "evidence": {
         "occurrences": [
@@ -557,7 +1201,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-019",
+      "bom-ref": "crypto-040",
       "name": "HMAC-MD5",
       "evidence": {
         "occurrences": [
@@ -585,7 +1229,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-020",
+      "bom-ref": "crypto-041",
       "name": "HMAC-SHA1",
       "evidence": {
         "occurrences": [
@@ -613,7 +1257,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-021",
+      "bom-ref": "crypto-042",
       "name": "HMAC-SHA256",
       "evidence": {
         "occurrences": [
@@ -641,7 +1285,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-022",
+      "bom-ref": "crypto-043",
       "name": "JWKS endpoint",
       "evidence": {
         "occurrences": [
@@ -670,7 +1314,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-023",
+      "bom-ref": "crypto-044",
       "name": "JWT HMAC (HS256/384/512)",
       "evidence": {
         "occurrences": [
@@ -699,7 +1343,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-024",
+      "bom-ref": "crypto-045",
       "name": "JWT RSA/ECDSA/EdDSA",
       "evidence": {
         "occurrences": [
@@ -729,7 +1373,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-025",
+      "bom-ref": "crypto-046",
       "name": "JWT alg=none",
       "evidence": {
         "occurrences": [
@@ -759,7 +1403,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-026",
+      "bom-ref": "crypto-047",
       "name": "JWT signature not verified",
       "evidence": {
         "occurrences": [
@@ -789,7 +1433,36 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-027",
+      "bom-ref": "crypto-048",
+      "name": "Legacy x/crypto algorithm",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "go/more.go",
+            "line": 4
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-049",
       "name": "Load balancer PQ TLS policy",
       "evidence": {
         "occurrences": [
@@ -818,7 +1491,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-028",
+      "bom-ref": "crypto-050",
       "name": "Load balancer TLS policy (classical)",
       "evidence": {
         "occurrences": [
@@ -847,7 +1520,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-029",
+      "bom-ref": "crypto-051",
       "name": "Low KDF iteration count",
       "evidence": {
         "occurrences": [
@@ -875,7 +1548,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-030",
+      "bom-ref": "crypto-052",
       "name": "MD5",
       "evidence": {
         "occurrences": [
@@ -884,8 +1557,20 @@
             "line": 5
           },
           {
+            "location": "dotnet/Program.cs",
+            "line": 1
+          },
+          {
+            "location": "go/main.go",
+            "line": 4
+          },
+          {
             "location": "js/app.js",
             "line": 3
+          },
+          {
+            "location": "large-repo/src/ok.py",
+            "line": 2
           },
           {
             "location": "python/app.py",
@@ -911,7 +1596,59 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-031",
+      "bom-ref": "crypto-053",
+      "name": "MD5/SHA-1",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cpp/tls.c",
+            "line": 3
+          },
+          {
+            "location": "dart/main.dart",
+            "line": 1
+          },
+          {
+            "location": "java/App.java",
+            "line": 3
+          },
+          {
+            "location": "mobile/Crypto.swift",
+            "line": 1
+          },
+          {
+            "location": "php/index.php",
+            "line": 2
+          },
+          {
+            "location": "ruby/app.rb",
+            "line": 1
+          },
+          {
+            "location": "rust/main.rs",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-054",
       "name": "ML-DSA / SLH-DSA",
       "evidence": {
         "occurrences": [
@@ -940,7 +1677,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-032",
+      "bom-ref": "crypto-055",
       "name": "ML-KEM (FIPS 203) or hybrid",
       "evidence": {
         "occurrences": [
@@ -969,7 +1706,92 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-033",
+      "bom-ref": "crypto-056",
+      "name": "ML_DSA_65",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cloud-kms/kms.tf",
+            "line": 10
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "PQ-READY"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-057",
+      "name": "Math.random",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rng/token.js",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-058",
+      "name": "Non-crypto Rust RNG",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/more.rs",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-059",
       "name": "OIDC provider",
       "evidence": {
         "occurrences": [
@@ -998,7 +1820,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-034",
+      "bom-ref": "crypto-060",
       "name": "PBKDF2",
       "evidence": {
         "occurrences": [
@@ -1030,7 +1852,35 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-035",
+      "bom-ref": "crypto-061",
+      "name": "PBKDF2 / bcrypt / Argon2 (.NET)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "dotnet/More.cs",
+            "line": 6
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "cryptoFunctions": [
+            "keyderive"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-062",
       "name": "PGP public key",
       "evidence": {
         "occurrences": [
@@ -1060,7 +1910,35 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-036",
+      "bom-ref": "crypto-063",
+      "name": "PHP rand/mt_rand",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "php/index.php",
+            "line": 5
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-064",
       "name": "Pre-standard Kyber/Dilithium/SPHINCS+",
       "evidence": {
         "occurrences": [
@@ -1088,7 +1966,35 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-037",
+      "bom-ref": "crypto-065",
+      "name": "Python random",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rng/token.py",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-066",
       "name": "RC2",
       "evidence": {
         "occurrences": [
@@ -1117,7 +2023,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-038",
+      "bom-ref": "crypto-067",
       "name": "RC4",
       "evidence": {
         "occurrences": [
@@ -1146,10 +2052,53 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-039",
+      "bom-ref": "crypto-068",
       "name": "RSA",
       "evidence": {
         "occurrences": [
+          {
+            "location": "cpp/tls.c",
+            "line": 4
+          },
+          {
+            "location": "dotnet/Program.cs",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "parameterSetIdentifier": "1024",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-069",
+      "name": "RSA",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cloud-kms/kms.tf",
+            "line": 2
+          },
+          {
+            "location": "cloud-kms/kms.tf",
+            "line": 20
+          },
           {
             "location": "keys-certs/public.pem",
             "line": 1
@@ -1177,10 +2126,18 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-040",
+      "bom-ref": "crypto-070",
       "name": "RSA",
       "evidence": {
         "occurrences": [
+          {
+            "location": "cpp/more.c",
+            "line": 1
+          },
+          {
+            "location": "go/more.go",
+            "line": 7
+          },
           {
             "location": "js/more.js",
             "line": 4
@@ -1188,6 +2145,10 @@
           {
             "location": "python/app.py",
             "line": 9
+          },
+          {
+            "location": "rust/more.rs",
+            "line": 1
           }
         ]
       },
@@ -1211,7 +2172,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-041",
+      "bom-ref": "crypto-071",
       "name": "RSA (encryption)",
       "evidence": {
         "occurrences": [
@@ -1240,12 +2201,32 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-042",
+      "bom-ref": "crypto-072",
       "name": "RSA PKCS#1 v1.5 encryption",
       "evidence": {
         "occurrences": [
           {
+            "location": "cpp/more.c",
+            "line": 1
+          },
+          {
+            "location": "dotnet/More.cs",
+            "line": 4
+          },
+          {
+            "location": "go/more.go",
+            "line": 9
+          },
+          {
+            "location": "java/More.java",
+            "line": 4
+          },
+          {
             "location": "js/more.js",
+            "line": 3
+          },
+          {
+            "location": "php/more.php",
             "line": 3
           }
         ]
@@ -1269,7 +2250,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-043",
+      "bom-ref": "crypto-073",
       "name": "RSA key size setting",
       "evidence": {
         "occurrences": [
@@ -1300,10 +2281,18 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-044",
+      "bom-ref": "crypto-074",
       "name": "RSA-OAEP",
       "evidence": {
         "occurrences": [
+          {
+            "location": "go/more.go",
+            "line": 8
+          },
+          {
+            "location": "java/More.java",
+            "line": 5
+          },
           {
             "location": "python/more.py",
             "line": 10
@@ -1329,10 +2318,14 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-045",
+      "bom-ref": "crypto-075",
       "name": "RSA/DH/DSA (under 2048 bits)",
       "evidence": {
         "occurrences": [
+          {
+            "location": "go/main.go",
+            "line": 12
+          },
           {
             "location": "js/app.js",
             "line": 5
@@ -1360,12 +2353,72 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-046",
-      "name": "RSA/ECDSA/Ed25519 (key algorithm setting)",
+      "bom-ref": "crypto-076",
+      "name": "RSA/EC (Android Keystore)",
       "evidence": {
         "occurrences": [
           {
-            "location": "iac/main.tf",
+            "location": "mobile/Keys.kt",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-077",
+      "name": "RSA/EC (Dart)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "dart/more.dart",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-078",
+      "name": "RSA/EC (Security framework)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "mobile/More.swift",
             "line": 2
           }
         ]
@@ -1390,7 +2443,223 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-047",
+      "bom-ref": "crypto-079",
+      "name": "RSA/EC (openssl_*)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "php/more.php",
+            "line": 2
+          },
+          {
+            "location": "php/more.php",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-080",
+      "name": "RSA/EC/DH",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ruby/app.rb",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-081",
+      "name": "RSA/EC/DH key pair",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "java/More.java",
+            "line": 6
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-082",
+      "name": "RSA/ECC/DH (mbedTLS, wolfSSL)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cpp/more.c",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-083",
+      "name": "RSA/ECDSA/Ed25519 (key algorithm setting)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "iac/main.tf",
+            "line": 2
+          },
+          {
+            "location": "k8s-mesh/mesh.yaml",
+            "line": 23
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-084",
+      "name": "RSA/ECDSA/EdDSA signature",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "java/App.java",
+            "line": 6
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-085",
+      "name": "Ruby rand",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ruby/more.rb",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-086",
       "name": "SAML RSA/ECDSA signature",
       "evidence": {
         "occurrences": [
@@ -1420,7 +2689,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-048",
+      "bom-ref": "crypto-087",
       "name": "SAML SHA-1 signature",
       "evidence": {
         "occurrences": [
@@ -1450,10 +2719,18 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-049",
+      "bom-ref": "crypto-088",
       "name": "SHA-1",
       "evidence": {
         "occurrences": [
+          {
+            "location": "dotnet/More.cs",
+            "line": 1
+          },
+          {
+            "location": "go/more.go",
+            "line": 1
+          },
           {
             "location": "js/more.js",
             "line": 1
@@ -1482,10 +2759,14 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-050",
+      "bom-ref": "crypto-089",
       "name": "SHA-2",
       "evidence": {
         "occurrences": [
+          {
+            "location": "go/main.go",
+            "line": 6
+          },
           {
             "location": "js/app.js",
             "line": 4
@@ -1510,7 +2791,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-051",
+      "bom-ref": "crypto-090",
       "name": "SSH DSA public key",
       "evidence": {
         "occurrences": [
@@ -1540,7 +2821,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-052",
+      "bom-ref": "crypto-091",
       "name": "SSH EC/Ed25519 public key",
       "evidence": {
         "occurrences": [
@@ -1570,7 +2851,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-053",
+      "bom-ref": "crypto-092",
       "name": "SSH RSA public key",
       "evidence": {
         "occurrences": [
@@ -1601,7 +2882,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-054",
+      "bom-ref": "crypto-093",
       "name": "SSH classical key exchange",
       "evidence": {
         "occurrences": [
@@ -1630,7 +2911,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-055",
+      "bom-ref": "crypto-094",
       "name": "SSH key (paramiko)",
       "evidence": {
         "occurrences": [
@@ -1660,7 +2941,37 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-056",
+      "bom-ref": "crypto-095",
+      "name": "Signature with MD5/SHA-1",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "java/More.java",
+            "line": 8
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-096",
       "name": "Sigstore / attestations",
       "evidence": {
         "occurrences": [
@@ -1690,7 +3001,92 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-057",
+      "bom-ref": "crypto-097",
+      "name": "Spring password encoder",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "java/App.java",
+            "line": 8
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "cryptoFunctions": [
+            "keyderive"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "SAFE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-098",
+      "name": "Static or zero IV/nonce",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "js/app.js",
+            "line": 9
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-099",
+      "name": "System.Random",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "dotnet/Program.cs",
+            "line": 5
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-100",
       "name": "TLS 1.2",
       "evidence": {
         "occurrences": [
@@ -1719,7 +3115,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-058",
+      "bom-ref": "crypto-101",
       "name": "TLS 12/13",
       "evidence": {
         "occurrences": [
@@ -1748,7 +3144,184 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-059",
+      "bom-ref": "crypto-102",
+      "name": "Tink AEAD",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "mobile/More.kt",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "SAFE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-103",
+      "name": "Tink classical public-key",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "mobile/More.kt",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-104",
+      "name": "Vault PKI key_bits",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "secret-managers/vault.tf",
+            "line": 11
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "parameterSetIdentifier": "1024",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-105",
+      "name": "Vault Transit asymmetric key",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "secret-managers/vault.tf",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-106",
+      "name": "Vault Transit symmetric key",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "secret-managers/vault.tf",
+            "line": 6
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "SAFE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-107",
+      "name": "Weak Spring password encoder",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "java/More.java",
+            "line": 11
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "cryptoFunctions": [
+            "keyderive"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-108",
       "name": "Weak password scheme",
       "evidence": {
         "occurrences": [
@@ -1776,7 +3349,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-060",
+      "bom-ref": "crypto-109",
       "name": "WebAuthn / passkeys",
       "evidence": {
         "occurrences": [
@@ -1806,7 +3379,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-061",
+      "bom-ref": "crypto-110",
       "name": "X25519 + XSalsa20-Poly1305 (box)",
       "evidence": {
         "occurrences": [
@@ -1836,7 +3409,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-062",
+      "bom-ref": "crypto-111",
       "name": "XSalsa20/ChaCha20 AEAD",
       "evidence": {
         "occurrences": [
@@ -1865,7 +3438,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-063",
+      "bom-ref": "crypto-112",
       "name": "bcrypt",
       "evidence": {
         "occurrences": [
@@ -1876,6 +3449,10 @@
           {
             "location": "python/app.py",
             "line": 12
+          },
+          {
+            "location": "ruby/app.rb",
+            "line": 4
           }
         ]
       },
@@ -1897,7 +3474,240 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-064",
+      "bom-ref": "crypto-113",
+      "name": "cert-manager RSA key size",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "k8s-mesh/mesh.yaml",
+            "line": 24
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "parameterSetIdentifier": "1024",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-114",
+      "name": "createCipher (no IV, key from MD5)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "js/more.js",
+            "line": 12
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-115",
+      "name": "dart:math Random",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "dart/main.dart",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-116",
+      "name": "java.util.Random",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "java/More.java",
+            "line": 13
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-117",
+      "name": "math/rand",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "go/more.go",
+            "line": 5
+          },
+          {
+            "location": "rng/token.go",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-118",
+      "name": "math/rand call",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rng/token.go",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-119",
+      "name": "mcrypt",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "php/more.php",
+            "line": 4
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-120",
+      "name": "password_hash",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "php/index.php",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "cryptoFunctions": [
+            "keyderive"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "SAFE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-121",
       "name": "scrypt",
       "evidence": {
         "occurrences": [
@@ -1925,7 +3735,61 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-065",
+      "bom-ref": "crypto-122",
+      "name": "x/crypto password hashing",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "go/more.go",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "cryptoFunctions": [
+            "keyderive"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "SAFE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-123",
+      "name": "certificate: keys-certs/cert.der",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "keys-certs/cert.der",
+            "line": 0
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=fixture-ca.invalid",
+          "issuerName": "CN=fixture-ca.invalid"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-124",
       "name": "certificate: keys-certs/cert.pem",
       "evidence": {
         "occurrences": [
@@ -1951,7 +3815,32 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-066",
+      "bom-ref": "crypto-125",
+      "name": "Uses Keychain or Keystore through a plugin: dart/more.dart",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "dart/more.dart",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "other"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-126",
       "name": "A key or secret value is written in the source: js/app.js",
       "evidence": {
         "occurrences": [
@@ -1976,7 +3865,182 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-067",
+      "bom-ref": "crypto-127",
+      "name": "A private key file or block is stored in the repository: keys-certs/keys/pgp.asc",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "keys-certs/keys/pgp.asc",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-128",
+      "name": "A private key file or block is stored in the repository: keys-certs/keys/server.key",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "keys-certs/keys/server.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-129",
+      "name": "A keystore (PKCS#12 or JKS) is stored in the repository. It may hold private keys: keys-certs/store.p12",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "keys-certs/store.p12",
+            "line": 0
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-130",
+      "name": "Data protection is weak for this item: mobile/More.swift",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "mobile/More.swift",
+            "line": 3
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "other"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-131",
+      "name": "Vault auto-unseal with an external key: secret-managers/vault.hcl",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "secret-managers/vault.hcl",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "other"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-132",
+      "name": "A secret store is defined. Contents are not read: secret-managers/vault.tf",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "secret-managers/vault.tf",
+            "line": 14
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "other"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-133",
+      "name": "App Transport Security off",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "mobile/Info.plist",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-134",
       "name": "CDK CloudFront legacy TLS",
       "evidence": {
         "occurrences": [
@@ -2001,7 +4065,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-068",
+      "bom-ref": "crypto-135",
       "name": "Cipher list allows weak ciphers",
       "evidence": {
         "occurrences": [
@@ -2026,7 +4090,32 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-069",
+      "bom-ref": "crypto-136",
+      "name": "Cleartext traffic allowed",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "mobile/AndroidManifest.xml",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-137",
       "name": "CloudFront minimum TLS",
       "evidence": {
         "occurrences": [
@@ -2055,7 +4144,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-070",
+      "bom-ref": "crypto-138",
       "name": "DB TLS not enforced (disable)",
       "evidence": {
         "occurrences": [
@@ -2080,7 +4169,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-071",
+      "bom-ref": "crypto-139",
       "name": "DB TLS not enforced (preferred)",
       "evidence": {
         "occurrences": [
@@ -2105,7 +4194,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-072",
+      "bom-ref": "crypto-140",
       "name": "Database TLS off",
       "evidence": {
         "occurrences": [
@@ -2130,7 +4219,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-073",
+      "bom-ref": "crypto-141",
       "name": "Database certificate checks off",
       "evidence": {
         "occurrences": [
@@ -2155,7 +4244,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-074",
+      "bom-ref": "crypto-142",
       "name": "GCP SSL policy COMPATIBLE",
       "evidence": {
         "occurrences": [
@@ -2180,10 +4269,14 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-075",
+      "bom-ref": "crypto-143",
       "name": "Legacy TLS method",
       "evidence": {
         "occurrences": [
+          {
+            "location": "cpp/tls.c",
+            "line": 1
+          },
           {
             "location": "docs/app.py",
             "line": 7
@@ -2213,7 +4306,73 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-076",
+      "bom-ref": "crypto-144",
+      "name": "Legacy TLS minimum",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cpp/more.c",
+            "line": 4
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-145",
+      "name": "Legacy TLS version",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "dotnet/Program.cs",
+            "line": 3
+          },
+          {
+            "location": "java/App.java",
+            "line": 7
+          },
+          {
+            "location": "mobile/More.swift",
+            "line": 4
+          },
+          {
+            "location": "php/more.php",
+            "line": 6
+          },
+          {
+            "location": "ruby/more.rb",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-146",
       "name": "Legacy load balancer TLS policy",
       "evidence": {
         "occurrences": [
@@ -2242,7 +4401,107 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-077",
+      "bom-ref": "crypto-147",
+      "name": "Linkerd mTLS",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "k8s-mesh/linkerd.yaml",
+            "line": 5
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-148",
+      "name": "Mesh mTLS disabled",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "k8s-mesh/mesh.yaml",
+            "line": 7
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-149",
+      "name": "Mesh mTLS on",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "k8s-mesh/mesh.yaml",
+            "line": 15
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-150",
+      "name": "Mesh mTLS permissive",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "k8s-mesh/permissive.yaml",
+            "line": 5
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-151",
       "name": "OpenSSL 1.1.1w (end of life)",
       "evidence": {
         "occurrences": [
@@ -2267,7 +4526,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-078",
+      "bom-ref": "crypto-152",
       "name": "Plain-text service URL",
       "evidence": {
         "occurrences": [
@@ -2292,7 +4551,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-079",
+      "bom-ref": "crypto-153",
       "name": "SSH ciphers list allows weak algorithms",
       "evidence": {
         "occurrences": [
@@ -2317,10 +4576,14 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-080",
+      "bom-ref": "crypto-154",
       "name": "SSH host keys not checked",
       "evidence": {
         "occurrences": [
+          {
+            "location": "go/more.go",
+            "line": 15
+          },
           {
             "location": "python/more.py",
             "line": 12
@@ -2342,10 +4605,14 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-081",
+      "bom-ref": "crypto-155",
       "name": "TLS 10",
       "evidence": {
         "occurrences": [
+          {
+            "location": "cloud-kms/kms.tf",
+            "line": 15
+          },
           {
             "location": "iac/pulumi.ts",
             "line": 1
@@ -2375,7 +4642,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-082",
+      "bom-ref": "crypto-156",
       "name": "TLS 11",
       "evidence": {
         "occurrences": [
@@ -2404,17 +4671,53 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-083",
+      "bom-ref": "crypto-157",
       "name": "TLS certificate checks off",
       "evidence": {
         "occurrences": [
+          {
+            "location": "cpp/tls.c",
+            "line": 2
+          },
+          {
+            "location": "dart/main.dart",
+            "line": 2
+          },
+          {
+            "location": "dotnet/More.cs",
+            "line": 5
+          },
+          {
+            "location": "go/main.go",
+            "line": 11
+          },
+          {
+            "location": "java/More.java",
+            "line": 10
+          },
           {
             "location": "js/app.js",
             "line": 7
           },
           {
+            "location": "noise/server_test.go",
+            "line": 4
+          },
+          {
+            "location": "php/index.php",
+            "line": 4
+          },
+          {
             "location": "python/app.py",
             "line": 11
+          },
+          {
+            "location": "ruby/app.rb",
+            "line": 3
+          },
+          {
+            "location": "rust/main.rs",
+            "line": 5
           }
         ]
       },
@@ -2433,10 +4736,18 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-084",
+      "bom-ref": "crypto-158",
       "name": "TLS protocol list includes legacy versions",
       "evidence": {
         "occurrences": [
+          {
+            "location": "java/application.properties",
+            "line": 1
+          },
+          {
+            "location": "k8s-mesh/ingress.yaml",
+            "line": 5
+          },
           {
             "location": "web-servers/Caddyfile",
             "line": 3
@@ -2461,6 +4772,81 @@
         {
           "name": "encryption-audit:class",
           "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-159",
+      "name": "Trust-all TLS manager",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "java/More.java",
+            "line": 15
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-160",
+      "name": "Weak TLS cipher suite",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "go/more.go",
+            "line": 14
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "WEAK"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-161",
+      "name": "rustls TLS",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "rust/more.rs",
+            "line": 2
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "QUANTUM-VULNERABLE"
         }
       ]
     }

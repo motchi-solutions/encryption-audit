@@ -4,6 +4,37 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
+### Added
+- **Full audit mode (`--audit`)** with `--profile quick|standard|deep` and `--budget`. Method in `references/full-audit/`: guidance versus full mode, reconnaissance, a deterministic coverage ledger, hunting over 19 crypto attack classes (`C-00` to `C-18`, with severity anchors), a candidate gate, a fresh verifier per candidate, a final re-check, and a report. Only `confirmed` records carry a severity; `needs_validation` names the missing fact and an owner-observed plan.
+- Scripts (standard library only): `seed-ledger`, `validate-coverage-ledger` (with `--require-complete`), `validate-audit-findings`, `check-out-dir`. Schemas `coverage-ledger.schema.json` and `audit-findings.schema.json`. Samples in `examples/full-audit/`.
+- Rules: `JS-CREATECIPHER`, `JAVA-TRUSTALL-MANAGER`, `ID-DJANGO-WEAK-HASHER`, `RNG-GO-MATHRAND-CALL`. `package.json` is read for crypto libraries and known-weak versions.
+- A labeled recall corpus (`tests/recall/`, 52 weak or quantum-vulnerable cases and 20 safe look-alikes) with recall and precision checks.
+- A loopback test of the documented `openssl s_client` live-check commands, including the hybrid group `X25519MLKEM768` (runs when OpenSSL 3.5 or newer is installed).
+- Plugin icon. Trigger evals for audit requests.
+- Tests that reject any non-standard-library import, any GitHub Action not pinned to a commit SHA, symbolic-link following, and any rule that is slow on hostile input.
+
+### Fixed
+- **The scanner followed symbolic links.** A link inside a scanned repo could point at a file outside it, which broke the rule never to read secrets. Links (file and folder) are now skipped and listed.
+- Context-bound random-number rules also read a security word in a function signature up to 3 lines above, and the context words now include `tok`, `reset`, `verif` and `login`. This found misuse the same-line check missed.
+- Comment-only lines in code files no longer produce findings (keys and secrets in comments are still reported, because that is a leak).
+- Docs that say a weak hash was replaced or removed ("we replaced MD5 with Argon2id") are no longer WEAK claims.
+- `jwt.decode(..., verify=False)` is no longer also reported as a TLS finding.
+- DES detection covers `DES.Create` and the OpenSSL `DES_*` functions.
+
+### Changed
+- Running the target's own code or tests (`--test`, `--audit`) is allowed only inside an enforced sandbox (no network, empty environment, read-only target, low limits). Without one, the claim becomes `needs_validation`. This replaces the earlier "ask first" rule.
+- Re-checked the open VERIFY rows against primary sources on 2026-12-04. Settled: FIPS 206 and HQC (NIST's project page lists no draft), Azure Key Vault and Managed HSM (no post-quantum key types), OCI Load Balancer and Vault (nothing documented), GDPR Article 32(1)(a).
+- Description of the skill now covers when to trigger on audit, JWT, key-storage and crypto-agility requests, and says that a question gets an answer with no files written.
+
+### Known gaps
+- Still VERIFY, in one list at the end of `standards-and-vendors.md`: EU roadmap milestones (the PDF could not be read as text), Azure Application Gateway, four PCI DSS rows, Quebec Law 25 section 10.
+- `--migrate --live` is still untested against real systems. Live handshakes are tested on loopback only.
+- The recall corpus is small and was used to tune the rules, so it is a regression guard. On three public vulnerable apps the findings were read by hand without a full miss count. Recall on large real codebases is unmeasured.
+- The full-audit method has not yet been run end to end by an agent on a real repository; the validators, seeding and examples are tested, the agent loop is not.
+- `CLAUDE.md` at the repository root triggers a plugin-validator warning. It is the contributor file, so it stays.
+
 ## [0.1.1] - 2026-12-04
 
 ### Fixed
@@ -48,6 +79,7 @@ All notable changes to this project are written here. The format follows [Keep a
 - `--migrate --live` and live `--test` handshakes were not exercised against real systems.
 - Some vendor and standards facts are marked VERIFY.
 
-[Unreleased]: https://github.com/motchi-solutions/encryption-audit/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/motchi-solutions/encryption-audit/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/motchi-solutions/encryption-audit/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/motchi-solutions/encryption-audit/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/motchi-solutions/encryption-audit/releases/tag/v0.1.0
