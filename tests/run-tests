@@ -717,6 +717,45 @@ def test_hardening():
               "draft file was accepted (exit %d)" % r.returncode)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    # 3e. discover-live: names only, runs nothing by default, never lists or reads secret-looking files
+    tmp = mktmp()
+    try:
+        proj = os.path.join(tmp, "proj")
+        fake = os.path.join(tmp, "bin")
+        os.makedirs(os.path.join(proj, "infra"))
+        os.makedirs(fake)
+        marker = os.path.join(tmp, "ran-marker")
+        with open(os.path.join(fake, "terraform"), "w") as fh:
+            fh.write("#!/bin/sh\necho ran > '%s'\necho 'Terraform v9.9.9'\n" % marker)
+        os.chmod(os.path.join(fake, "terraform"), 0o755)
+        with open(os.path.join(proj, "infra", "main.tf"), "w") as fh:
+            fh.write("# CANARY-CONTENT-12345\n")
+        with open(os.path.join(proj, "cdk.json"), "w") as fh:
+            fh.write("{}\n")
+        with open(os.path.join(proj, "prod.tfvars"), "w") as fh:
+            fh.write("token = CANARY-SECRET-67890\n")
+        env = {"PATH": fake}
+        r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "discover-live"), proj], stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE, env=env)
+        out = r.stdout.decode()
+        doc = json.loads(out)
+        kinds = {i["kind"]: i for i in doc["infrastructure_as_code"]}
+        check(r.returncode == 0 and doc["reads_file_contents"] is False and doc["runs_commands"] is False
+              and not os.path.exists(marker) and doc["tools_found"] == ["terraform"]
+              and "terraform" in kinds and "aws-cdk" in kinds and "cdk" in kinds["aws-cdk"]["missing_tools"],
+              "discover-live finds tools and infrastructure files by name and runs nothing by default",
+              "discover-live default run wrong: exit %d, marker=%s, out=%s" % (r.returncode, os.path.exists(marker), out[:300]))
+        check("CANARY" not in out and "prod.tfvars" not in out and doc["secret_looking_names_not_listed"] == 1
+              and all(c["needs_user_yes"] for c in doc["proposed_read_only_checks"]),
+              "discover-live never reads file contents, counts secret-looking names without listing them, and proposes checks only with a yes",
+              "discover-live leaked or mislabelled: %s" % out[:300])
+        r2 = subprocess.run([sys.executable, os.path.join(SCRIPTS, "discover-live"), proj, "--versions"], stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, env=env)
+        d2 = json.loads(r2.stdout.decode())
+        check(os.path.exists(marker) and d2["versions"].get("terraform", "").startswith("Terraform v9.9.9"),
+              "discover-live runs the version command only when --versions is given", "versions flag wrong: %s" % r2.stdout.decode()[:200])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
     # 4. no rule can be made to run slowly by a hostile line (scanned files are untrusted)
     import time
     probes = []
@@ -1143,7 +1182,7 @@ def test_repo_files():
     for rf in ("options", "classification", "implications", "testing", "git-safety", "live-actions", "ci-mode", "ignore-file", "large-repos",
                "compliance-mapping", "standards-and-vendors", "report-template"):
         must.append("skills/encryption-audit/references/%s.md" % rf)
-    for s in ("scan", "to-sarif", "to-cbom", "check-staleness"):
+    for s in ("scan", "to-sarif", "to-cbom", "check-staleness", "discover-live"):
         must.append("skills/encryption-audit/scripts/" + s)
     missing = [m for m in must if not os.path.exists(os.path.join(ROOT, m))]
     check(not missing, "all required files exist", "missing files: %s" % missing)

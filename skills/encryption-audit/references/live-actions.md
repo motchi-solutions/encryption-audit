@@ -6,6 +6,22 @@ A **live action** is anything outside the repo: a cloud change, `terraform apply
 
 `--migrate --live` does everything `--auto` does, then handles live actions **one at a time**.
 
+## Step 0. Discover (before any live action)
+
+Do this once, first, so you work from what is really there instead of guessing.
+
+1. Run `python3 scripts/discover-live <repo>` (add `--versions` only if the user agrees to run each tool's version command). It reads file **names** only. It never opens a file, never reads credentials, profiles or cloud config, and runs nothing by default. It reports:
+   - which tools are on the PATH (`terraform`, `aws`, `gcloud`, `az`, `kubectl`, `helm`, `cdk`, ...);
+   - which infrastructure-as-code the repo has, in which folders, and which tools it needs;
+   - which needed tools are missing (say what that limits; do not install anything without asking);
+   - read-only checks you may **propose**.
+2. Show the result to the user in plain words. Then ask, with a recommended answer each time (see [interactive.md](interactive.md)): which **environment** is in scope, which **account, project or profile** to use (named, never the default), and whether to compare the code with what is deployed (read-only) or only change the code.
+3. Run a proposed identity check (for example `aws sts get-caller-identity`, `az account show`, `kubectl config current-context`) **only** after the user says yes to that exact command. Show the result. If it names an account or cluster the user did not expect, stop and ask. These checks use credentials the user already set up. Do not read, print or copy the credentials themselves.
+4. If the user wants it, run read-only comparisons, one at a time, each with its own yes. For example, `terraform plan` against the named environment, or the cloud CLI's `describe` command for a load balancer's TLS policy, compared with what the code says. Report differences between code and deployment as findings.
+5. Log each command you ran in `live-actions.log` with `dry-run=read-only`, like any other step.
+
+Fixes come after this, and each one still follows "For each action" below. Nothing here lets you change anything.
+
 ## For each action
 
 1. **Name the environment.** The user must say which one (for example "staging" or "production"). Never guess it. Never change production unless the user has named it.

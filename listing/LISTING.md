@@ -34,7 +34,7 @@ encryption-audit is an agent skill that checks how a project uses encryption. It
 
 | Field | Value |
 |---|---|
-| Version | 0.2.0 |
+| Version | 0.3.0 |
 | License | AGPL-3.0 |
 | Author | Motchi Solutions |
 | Source | https://github.com/motchi-solutions/encryption-audit |

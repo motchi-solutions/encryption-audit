@@ -4,7 +4,10 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
 ### Added
+- `--migrate --live` starts with a discovery step (`scripts/discover-live`, [live-actions.md](skills/encryption-audit/references/live-actions.md#step-0-discover-before-any-live-action)). It reads file names only, never opens a file, never touches credentials and runs nothing by default. It reports which cloud and infrastructure tools are installed, which infrastructure-as-code the repo has, and which tools are missing, and proposes read-only checks (identity, code versus deployed) that each need the user's yes. Live mode is still experimental and untested against real systems.
 - `scan --suggest-ignore` writes `suggested-ignore.json`: draft ignore entries grouped by rule and file. Reason, owner and expiry are left empty, so nothing is ignored and the file cannot be used as an ignore file until a person completes it. Nothing is offered for a file that holds a private key. Recommended on a project's first run, like the baseline of a secret scanner.
 - Ignore-file guide: "First run: set your baseline" and "How the layers stack" (scope, ignore file, baseline, gate).
 - Interactive mode (`--interactive`): the agent asks when unsure, every question has a recommended answer plus other likely answers, and risky steps still need an explicit yes. See `references/interactive.md`.
@@ -91,7 +94,8 @@ All notable changes to this project are written here. The format follows [Keep a
 - `--migrate --live` and live `--test` handshakes were not exercised against real systems.
 - Some vendor and standards facts are marked VERIFY.
 
-[Unreleased]: https://github.com/motchi-solutions/encryption-audit/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/motchi-solutions/encryption-audit/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/motchi-solutions/encryption-audit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/motchi-solutions/encryption-audit/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/motchi-solutions/encryption-audit/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/motchi-solutions/encryption-audit/releases/tag/v0.1.0
