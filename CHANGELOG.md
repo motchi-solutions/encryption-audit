@@ -4,6 +4,9 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+- The release workflow now also fails if the tagged commit is not on `main`, so a tag cannot point at an unmerged branch commit.
+
 ## [0.3.1] - 2026-12-04
 
 ### Added

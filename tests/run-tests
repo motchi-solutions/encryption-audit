@@ -1242,6 +1242,8 @@ def test_repo_files():
         bad("could not find the awk command in release.yml")
     check("does not match .claude-plugin/plugin.json version" in rel and "GITHUB_REF_NAME#v" in rel,
           "the release workflow refuses a tag that does not match the plugin version", "release.yml has no tag-versus-plugin-version check")
+    check("is-ancestor \"$GITHUB_SHA\" origin/main" in rel,
+          "the release workflow refuses a tag whose commit is not on main", "release.yml has no tagged-commit-on-main check")
     anchor = re.search(r"README\.md#([a-z0-9-]+)", rel)
     heads = [re.sub(r"[^a-z0-9 -]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+ (.+)$", read(os.path.join(ROOT, "README.md")), re.M)]
     check(anchor is not None and anchor.group(1) in heads,
