@@ -1240,6 +1240,16 @@ def test_repo_files():
               "release notes are cut from CHANGELOG.md without link lines", "release notes extraction is wrong: %r" % got[-120:])
     else:
         bad("could not find the awk command in release.yml")
+    check("does not match .claude-plugin/plugin.json version" in rel and "GITHUB_REF_NAME#v" in rel,
+          "the release workflow refuses a tag that does not match the plugin version", "release.yml has no tag-versus-plugin-version check")
+    anchor = re.search(r"README\.md#([a-z0-9-]+)", rel)
+    heads = [re.sub(r"[^a-z0-9 -]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+ (.+)$", read(os.path.join(ROOT, "README.md")), re.M)]
+    check(anchor is not None and anchor.group(1) in heads,
+          "the release notes link to a real README heading (#%s)" % (anchor.group(1) if anchor else "?"),
+          "release notes link to a README heading that does not exist: %s" % (anchor.group(1) if anchor else "none"))
+    readme_txt = read(os.path.join(ROOT, "README.md"))
+    check("## Use with your agent" in readme_txt and "Claude Code" in readme_txt and "Codex" in readme_txt and "Cursor" in readme_txt,
+          "README has the table of agents and how to use the skill with each", "README agent table is missing")
     # every workflow action is pinned to a full commit SHA
     unpinned = []
     for base in (os.path.join(ROOT, ".github", "workflows"), os.path.join(ROOT, "examples")):
