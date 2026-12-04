@@ -12,6 +12,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: The tag must match the plugin version
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          have="$(python3 -c 'import json; print(json.load(open(".claude-plugin/plugin.json"))["version"])')"
+          if [ "$want" != "$have" ]; then echo "tag $GITHUB_REF_NAME does not match .claude-plugin/plugin.json version $have" >&2; exit 1; fi
       - name: Tests
         run: python3 tests/run-tests
       - name: Build the zip of the skill folder
@@ -23,6 +28,11 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           awk -v v="$version" 'index($0, "## [" v "]") == 1 {f=1; next} /^## \[/ {f=0} /^\[[^]]+\]: / {next} f' CHANGELOG.md > notes.md
           if [ ! -s notes.md ]; then echo "No CHANGELOG section for $version" >&2; exit 1; fi
+          {
+            printf '\n---\n\n'
+            printf 'Install and use with your agent: https://github.com/%s/blob/%s/README.md#use-with-your-agent\n\n' "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+            printf 'Full history: https://github.com/%s/blob/%s/CHANGELOG.md\n' "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+          } >> notes.md
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}

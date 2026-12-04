@@ -6,6 +6,10 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ## [0.3.1] - 2026-12-04
 
+### Added
+- README table "Use with your agent": install command, skills folder and notes for Claude Code, Codex, Cursor, Windsurf and other agents, and how to run the scanner with no agent or in CI.
+- The release workflow now refuses a tag that does not match the plugin version, and adds install and full-history links to the release notes, which are cut from the matching CHANGELOG section. Tests cover both.
+
 ### Changed
 - The plugin icon is now the Motchi Solutions logo (it was a padlock), the same image as in `listing/`. A test keeps the two identical.
 

@@ -46,6 +46,21 @@ If your agent has no skills folder, add a line to its rules file that says: "For
 
 You need Python 3.7 or newer for the scripts. `git` is needed for the edit modes and `--since`. `openssl` is optional: without it, certificate details are reported as unknown.
 
+## Use with your agent
+
+The skill is a folder with a `SKILL.md` file, which is a common format, so it works with any agent that can read skills. Say the same thing in every agent: "Run encryption-audit on this repo."
+
+| Agent | Easiest install | Skills folder, if you copy it by hand | Notes |
+|---|---|---|---|
+| Claude Code | `npx skills add motchi-solutions/encryption-audit --skill encryption-audit --agent claude-code` | `~/.claude/skills/` (all projects) or `<project>/.claude/skills/` (one project) | The folder layout is the one Claude Code documents. |
+| Codex | the same command with `--agent codex` | `<repo>/.agents/skills/` | Codex's documentation also mentions `.codex/skills/` and `~/.codex/skills/`. Check which one your version uses. |
+| Cursor | the same command with `--agent cursor` | let the installer choose | Check Cursor's documentation for the folder. |
+| Windsurf | `npx skills add`, then pick the agent | `<project>/.windsurf/skills/` | From the skills installer's list of folders. Not tested here. |
+| Any other agent (Copilot, Gemini CLI, and so on) | not tested | its own skills folder, if it has one | If it has none, add the rules-file line from "By hand" above. |
+| No agent, or CI | none | none | Run `python3 skills/encryption-audit/scripts/scan . --out .encryption-audit`. See [CI mode](skills/encryption-audit/references/ci-mode.md). |
+
+Folder names were checked against each tool's documentation on 2026-12-04, except where marked "not tested". Agents change their folder rules, so check your tool's current documentation if the skill does not show up. Every agent also needs Python 3.7 or newer for the scripts.
+
 ## Quick start
 
 Open your project in your agent and say:
