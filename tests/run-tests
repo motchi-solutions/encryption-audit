@@ -692,6 +692,31 @@ def test_hardening():
               "default behaviour changed")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    # 3d. --suggest-ignore writes inert drafts: blank reason, owner and expiry; never offers a possible incident
+    tmp = mktmp()
+    try:
+        proj = os.path.join(tmp, "proj")
+        os.makedirs(proj)
+        with open(os.path.join(proj, "app.py"), "w") as fh:
+            fh.write("import hashlib\nh = hashlib.md5(b'x')\n")
+        with open(os.path.join(proj, "leak.txt"), "w") as fh:
+            fh.write("-----BEGIN " + "RSA PRIV" + "ATE KEY-----\nNOT-A-REAL-KEY\n-----END " + "RSA PRIV" + "ATE KEY-----\n")
+        out = os.path.join(tmp, "o")
+        d = run_scan(proj, out, "--suggest-ignore")
+        with open(os.path.join(out, "suggested-ignore.json"), encoding="utf-8") as fh:
+            sg = json.load(fh)
+        ents = sg["entries"]
+        files = {e["pattern"]["file"] for e in ents}
+        check(sg["kind"] == "suggested-ignore" and "app.py" in files and "leak.txt" not in files
+              and all(e["reason"] == "" and e["owner"] == "" and e["expires"] == "" for e in ents)
+              and d["summary"]["ignored"] == 0,
+              "--suggest-ignore drafts entries with blank reason, owner and expiry, ignores nothing, never offers a private key",
+              "suggest-ignore wrong: %s" % json.dumps(sg)[:300])
+        r = script("scan", proj, "--out", os.path.join(tmp, "o2"), "--ignore-file", os.path.join(out, "suggested-ignore.json"))
+        check(r.returncode == 2, "a draft file cannot be used as an ignore file until a person completes it",
+              "draft file was accepted (exit %d)" % r.returncode)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
     # 4. no rule can be made to run slowly by a hostile line (scanned files are untrusted)
     import time
     probes = []

@@ -3,7 +3,7 @@
 
 Usage:
     scan <folder> [--out DIR] [--ci] [--fail-on weak|new-qv|qv] [--baseline FILE] [--since GIT_REF]
-         [--resume] [--ignore-file FILE] [--no-openssl] [--skip-secret-files]
+         [--resume] [--ignore-file FILE] [--no-openssl] [--skip-secret-files] [--suggest-ignore]
 
 Writes findings.json, cbom.json and results.sarif to --out (default .encryption-audit/).
 It never prints or stores secret values. Private keys are reported by path and type only.
@@ -813,6 +813,33 @@ def load_ignore(path):
     return j["entries"]
 
 
+def suggest_ignore(doc):
+    """Groups the active findings by (rule, file) as DRAFT ignore entries for a human to review.
+    reason, owner and expires are left empty on purpose: the file is not loadable as an ignore file until a person
+    fills them in, so nothing is ever ignored by accident. Nothing is offered for a file that holds a possible incident (a private key in the repo)."""
+    groups = {}
+    incident_files = {f["file"] for f in doc["findings"] if "possible-incident" in f["flags"]}
+    for f in doc["findings"]:
+        if f["file"] in incident_files:
+            continue  # nothing is offered for a file that holds a possible incident: fix that file first
+        g = groups.setdefault((f["rule_id"], f["file"]), {"lines": [], "classes": set(), "prio": set(), "flags": set()})
+        g["lines"].append(f["line"])
+        g["classes"].add(f["class"])
+        g["prio"].add(f["priority"])
+        g["flags"].update(f["flags"])
+    entries = []
+    for (rule_id, file), g in sorted(groups.items()):
+        entries.append({"pattern": {"rule_id": rule_id, "file": file}, "count": len(g["lines"]),
+                        "class": sorted(g["classes"]), "priority": sorted(g["prio"]), "flags": sorted(g["flags"]),
+                        "example_lines": sorted(g["lines"])[:5], "reason": "", "owner": "", "expires": ""})
+    return {"kind": "suggested-ignore", "version": 1,
+            "how_to_use": ("DRAFT. Review each entry with the people who own the code. Copy an entry you accept into "
+                           ".encryption-audit-ignore and fill in reason, owner and expires (months, not years). "
+                           "Delete the keys count, class, priority, flags and example_lines before saving. "
+                           "Never ignore a finding you have not understood."),
+            "entries": entries}
+
+
 def evaluate(doc, fail_on, include_tests=False):
     """Pass or fail for --ci. Decided only by this function, never by an agent.
     Claims found in docs and findings in test code are reported but do not fail the build
@@ -832,6 +859,8 @@ def main(argv=None):
     ap.add_argument("--no-openssl", action="store_true")
     ap.add_argument("--skip-secret-files", action="store_true",
                     help="never open files whose names look like secrets (env files, keys, credentials); list them as skipped")
+    ap.add_argument("--suggest-ignore", action="store_true",
+                    help="also write suggested-ignore.json: draft ignore entries (reason, owner and expiry left empty) for a person to review")
     ap.add_argument("--skip-dir", action="append", default=[])
     ap.add_argument("--ci", action="store_true", help="non-interactive; exit 1 if findings reach --fail-on")
     ap.add_argument("--fail-on", choices=("weak", "new-qv", "qv"), default="weak")
@@ -880,6 +909,13 @@ def main(argv=None):
         with open(os.path.join(a.out, name), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(obj, fh, indent=2)
             fh.write("\n")
+    if a.suggest_ignore:
+        sg = suggest_ignore(doc)
+        with open(os.path.join(a.out, "suggested-ignore.json"), "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(sg, fh, indent=2)
+            fh.write("\n")
+        print("suggested-ignore.json: %d draft entr%s to review (nothing was ignored)" % (
+            len(sg["entries"]), "y" if len(sg["entries"]) == 1 else "ies"))
     s = doc["summary"]
     print("findings: %d  by class: %s  by priority: %s  ignored: %d  skipped: %d" % (
         s["total"], s["by_class"], s["by_priority"], s["ignored"], doc["skipped_total"]))

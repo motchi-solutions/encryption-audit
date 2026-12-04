@@ -4,6 +4,11 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+- `scan --suggest-ignore` writes `suggested-ignore.json`: draft ignore entries grouped by rule and file. Reason, owner and expiry are left empty, so nothing is ignored and the file cannot be used as an ignore file until a person completes it. Nothing is offered for a file that holds a private key. Recommended on a project's first run, like the baseline of a secret scanner.
+- Ignore-file guide: "First run: set your baseline" and "How the layers stack" (scope, ignore file, baseline, gate).
+- Interactive mode (`--interactive`): the agent asks when unsure, every question has a recommended answer plus other likely answers, and risky steps still need an explicit yes. See `references/interactive.md`.
+
 ## [0.2.0] - 2026-12-04
 
 ### Added

@@ -49,7 +49,7 @@ Full detail: [references/options.md](references/options.md). With no options, ru
 | `--audit` | Full crypto-misuse audit: scan, reconnaissance, hunting, independent verification, coverage ledger, report | No |
 | `--ci` | Non-interactive, read-only scan for pipelines | No |
 
-Modifiers: `--profile quick|standard|deep` and `--budget <n>` (with `--audit`), `--path <dir>`, `--out <dir>` (default `.encryption-audit/`), `--hosts <file>`, `--since <git-ref>`, `--resume`, `--baseline <file>`, `--fail-on <weak|new-qv|qv>`, `--skip-secret-files` (never open files whose names look like secrets: env files, keys, credentials, secrets folders; they are listed as skipped, and a committed private key is then not reported, so use it when an agent runs the scan).
+Modifiers: `--profile quick|standard|deep` and `--budget <n>` (with `--audit`), `--path <dir>`, `--out <dir>` (default `.encryption-audit/`), `--hosts <file>`, `--since <git-ref>`, `--resume`, `--baseline <file>`, `--fail-on <weak|new-qv|qv>`, `--skip-secret-files` (never open files whose names look like secrets: env files, keys, credentials, secrets folders; they are listed as skipped, and a committed private key is then not reported, so use it when an agent runs the scan), `--suggest-ignore` (also write draft ignore entries to review; recommended on a project's first run: [references/ignore-file.md](references/ignore-file.md#first-run-set-your-baseline)), `--interactive` (ask the user when unsure, with a recommended answer each time: [references/interactive.md](references/interactive.md)).
 
 `--migrate` runs `--scan` first, unless a `findings.json` from the same commit exists in `--out`.
 
