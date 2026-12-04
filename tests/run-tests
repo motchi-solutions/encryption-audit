@@ -625,7 +625,7 @@ def test_hardening():
     tmp = mktmp()
     try:
         proj = os.path.join(tmp, "proj")
-        shutil.copytree(SKILL, os.path.join(proj, ".claude", "skills", "encryption-audit"), ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(SKILL, os.path.join(proj, "tools", "encryption-audit"), ignore=shutil.ignore_patterns("__pycache__"))
         with open(os.path.join(proj, "app.py"), "w") as fh:
             fh.write("import hashlib\nh = hashlib.md5(b'x')\n")
         d = run_scan(proj, os.path.join(tmp, "o"))
@@ -635,6 +635,39 @@ def test_hardening():
               "own-skill handling wrong: files=%s skipped=%s" % (sorted(files)[:3], sk))
         r = script("scan", proj, "--out", os.path.join(tmp, "o2"), "--ci")
         check(r.returncode == 1, "--ci in that project fails only because of the project's own weak line", "ci exit %d" % r.returncode)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    # 3b2. build output and coding-agent skill folders are skipped and listed, project code is still scanned
+    tmp = mktmp()
+    try:
+        proj = os.path.join(tmp, "proj")
+        for sub in (".next/server", ".agents/skills/x", ".claude/skills/y", ".claude/hooks", "src"):
+            os.makedirs(os.path.join(proj, sub))
+        for rel in (".next/server/c.js", ".agents/skills/x/a.py", ".claude/skills/y/b.py", ".claude/hooks/h.py", "src/app.py"):
+            with open(os.path.join(proj, rel), "w") as fh:
+                fh.write("import hashlib\nh = hashlib.md5(b'x')\n")
+        d = run_scan(proj, os.path.join(tmp, "o"))
+        files = {f["file"] for f in d["findings"]}
+        sk = {s_["path"] for s_ in d["skipped"]}
+        check(files == {"src/app.py", ".claude/hooks/h.py"} and {".next/", ".agents/", ".claude/skills/"} <= sk,
+              "framework build output and coding-agent skill folders are skipped and listed; other code (even under .claude) is scanned",
+              "folder skips wrong: files=%s skipped=%s" % (sorted(files), sorted(sk)))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    # 3b3. test config and test-only file names count as test code
+    tmp = mktmp()
+    try:
+        proj = os.path.join(tmp, "proj")
+        os.makedirs(os.path.join(proj, "src"))
+        names = ["playwright.config.ts", "a.test.mjs", "src/app.ts"]
+        for rel in names:
+            with open(os.path.join(proj, rel), "w") as fh:
+                fh.write("const h = require('crypto').createHash('sha1');\n")
+        d = run_scan(proj, os.path.join(tmp, "o"))
+        tagged = {f["file"] for f in d["findings"] if "test-code" in f.get("flags", [])}
+        check(tagged == {"playwright.config.ts", "a.test.mjs"},
+              "test config and .test.mjs files are flagged test-code; project code is not",
+              "test-path rule wrong: %s" % sorted(tagged))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     # 3c. --skip-secret-files: secret-looking names are listed and never opened, everything else is scanned
