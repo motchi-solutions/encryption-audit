@@ -10,7 +10,7 @@ A **live action** is anything outside the repo: a cloud change, `terraform apply
 
 Do this once, first, so you work from what is really there instead of guessing.
 
-1. Run `python3 scripts/discover-live <repo>` (add `--versions` only if the user agrees to run each tool's version command). It reads file **names** only. It never opens a file, never reads credentials, profiles or cloud config, and runs nothing by default. It reports:
+1. Run `python3 scripts/discover-live <repo>` (add `--versions` only if the user agrees to run each tool's version command: a tool's own version command may contact its vendor, for example to check for updates). It reads file **names** only. It never opens a file, never reads credentials, profiles or cloud config, and runs nothing by default. It reports:
    - which tools are on the PATH (`terraform`, `aws`, `gcloud`, `az`, `kubectl`, `helm`, `cdk`, ...);
    - which infrastructure-as-code the repo has, in which folders, and which tools it needs;
    - which needed tools are missing (say what that limits; do not install anything without asking);
