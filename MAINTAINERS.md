@@ -10,7 +10,7 @@ Owner team: `@motchi-solutions/pqc-skill-admin`.
    - require 1 approval from CODEOWNERS (`.github/CODEOWNERS` names the owner team);
    - block force pushes;
    - restrict deletions.
-2. **Security features** (Settings, Code security): turn on **secret scanning with push protection**, **private vulnerability reporting** (SECURITY.md and the issue chooser point to it), and **Dependabot alerts**. Dependabot version updates are configured for GitHub Actions in `.github/dependabot.yml`.
+2. **Security features** (turned on for this repository on 2026-12-03: secret scanning, push protection, private vulnerability reporting and Dependabot alerts; re-check them if the repo moves or changes visibility) (Settings, Code security): turn on **secret scanning with push protection**, **private vulnerability reporting** (SECURITY.md and the issue chooser point to it), and **Dependabot alerts**. Dependabot version updates are configured for GitHub Actions in `.github/dependabot.yml`.
 3. **Actions permissions.** Allow GitHub Actions to create issues and releases for this repository. The workflows ask only for the permissions they need.
 4. **Contacts.** Code of Conduct reports come to the owner team through an issue that mentions `@motchi-solutions/pqc-skill-admin`. Security reports use private vulnerability reporting. The response target is 3-5 business days (in SECURITY.md).
 
