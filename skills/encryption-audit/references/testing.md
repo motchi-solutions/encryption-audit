@@ -58,7 +58,7 @@ Allowed checks:
 
 | Check | Command shape | What you read |
 |---|---|---|
-| TLS handshake and negotiated group | `openssl s_client -connect HOST:PORT -servername HOST -tls1_3 -groups X25519MLKEM768 </dev/null` | Version, cipher, "Negotiated TLS1.3 group" or "Server Temp Key". Needs OpenSSL 3.5+ on the client side to offer the hybrid group. |
+| TLS handshake and negotiated group | `openssl s_client -connect HOST:PORT -servername HOST -tls1_3 -groups X25519MLKEM768 </dev/null` | Version, cipher, and the line `Negotiated TLS1.3 group: X25519MLKEM768` (hybrid) or `Peer Temp Key: X25519` (classical). Needs OpenSSL 3.5+ on the client side to offer the hybrid group. |
 | Classical fallback | Same, with `-groups X25519` | Confirms older clients still connect. |
 | Certificate chain | `openssl s_client -connect HOST:PORT -servername HOST -showcerts </dev/null` | Chain, key types, expiry. Only parse the public certificates. |
 | Cipher list | `openssl s_client -connect HOST:PORT -cipher '<one cipher>'`, one cipher at a time, a small fixed list | Which weak ciphers are refused. |
@@ -72,6 +72,10 @@ Rules:
 - **Show the commands first.** Wait for a yes. Then run exactly those commands.
 - If `--hosts` was not given, say "live checks skipped: no `--hosts` file" and mark the related results **unknown**.
 - Do not read or print the private key of anything. Only public data comes back from a handshake.
+
+### Verified on loopback
+
+These command shapes are run by `tests/run-tests` against a throwaway `openssl s_server` on `127.0.0.1` (OpenSSL 3.5 or newer needed; the test is skipped otherwise). That proves the commands and the output you should read. It does **not** prove anything about a real host, a CDN or a load balancer: those are tested only when the user lists them in `--hosts` and approves the commands.
 
 ## 4. Writing results
 
