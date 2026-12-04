@@ -1,10 +1,12 @@
 # encryption-audit
 
+[![ci](https://github.com/motchi-solutions/encryption-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/motchi-solutions/encryption-audit/actions/workflows/ci.yml) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+
 An agent skill that audits the encryption in your code and systems. It finds every use of cryptography and classes it as weak, quantum-vulnerable, safe or post-quantum-ready.
 It explains what each finding means for your setup, tests it, and can migrate it step by step to current and post-quantum-safe standards.
 It works with any AI coding agent that reads Agent Skills, and it has a read-only mode (`--ci`) that runs in a pipeline without any agent.
 
-License: [AGPL-3.0](LICENSE). Changes: [CHANGELOG.md](CHANGELOG.md).
+License: [AGPL-3.0](LICENSE). Changes: [CHANGELOG.md](CHANGELOG.md). Status: version 0.1.0, an early release. Please read the [limits](#limits) before you rely on it.
 
 ## Install
 
