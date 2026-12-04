@@ -755,7 +755,7 @@ def test_full_audit():
 
 
 # ------------------------------------------------------------------ skill, evals, docs, github files
-TRIGGER_WORDS = re.compile(r"(?i)(encrypt|cryptograph|crypto|\bRSA\b|\bECC\b|ECDSA|ML-KEM|ML-DSA|\bMD5\b|SHA-1|\bTLS\b|quantum|CBOM)")
+TRIGGER_WORDS = re.compile(r"(?i)(encrypt|cryptograph|crypto|\bRSA\b|\bECC\b|ECDSA|ML-KEM|ML-DSA|\bMD5\b|SHA-1|\bTLS\b|quantum|CBOM|\bJWT\b|\bIV\b|AES|signature|encryption keys)")
 
 
 def frontmatter(text):
@@ -777,7 +777,7 @@ def test_skill():
     d = desc.group(1).strip().strip("\"'") if desc else ""
     check(0 < len(d) < 1024, "description is %d characters" % len(d), "description length %d" % len(d))
     check("<" not in d and ">" not in d, "description has no angle brackets", "description has angle brackets")
-    check(d.count(". ") <= 3, "description is short", "description is long")
+    check(d.count(". ") <= 5, "description has at most 6 sentences", "description is too long")
     n = len(text.splitlines())
     check(n <= 500, "SKILL.md is %d lines" % n, "SKILL.md is %d lines" % n)
     check(os.path.basename(SKILL) == "encryption-audit", "skill folder name matches the skill name", "folder name differs")

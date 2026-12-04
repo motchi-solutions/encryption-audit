@@ -8,14 +8,14 @@ Goal: prove what is really in use, not what the files say. Report each result as
 
 ## 1. Static and local checks (always allowed)
 
-These read files and run local programs. They never touch the network.
+These read files and run local programs. They never touch the network. Programs that ship with the target are not "local programs": see the sandbox rule in the table.
 
 | Check | How | Notes |
 |---|---|---|
 | Parse public certificates | `openssl x509 -in <file> -noout -text` (the scanner does this for PEM and DER) | Report key type, size, signature algorithm, signer (issuer), expiry, CA flag. If `openssl` is missing, say so, and mark the result unknown. |
 | Parse public keys | `openssl pkey -pubin -in <file> -noout -text` | Same. |
 | Library versions | Read lockfiles. For a local binary, `openssl version`. | Hybrid ML-KEM in TLS by default needs OpenSSL 3.5 or newer (see [standards-and-vendors.md](standards-and-vendors.md): OpenSSL 3.5, released 2025-04-08, LTS until 2030-04-08). Also check that the language runtime links to that OpenSSL. |
-| Run the project's own tests | Use the project's documented command. | Ask before running anything that installs packages or runs code from third parties. Record the exit code and the number of failures. Never print test output that holds secrets. |
+| Run the project's own tests | Use the project's documented command, **only inside an enforced sandbox** (no network, empty environment, read-only target, low limits; see [full-audit/README.md](full-audit/README.md)). | Running the project's code is running untrusted code. If you cannot enforce the sandbox, do not run it: mark the result unknown. Never install packages. Record the exit code and the number of failures. Never print test output that holds secrets. |
 | Cross-check docs and code | Compare doc claims with findings (`DOC-MISMATCH`). | Already done by the scan. |
 
 If a tool is missing, do not install it. Say which tool is missing and what that limits. Add the limit to "unknowns".

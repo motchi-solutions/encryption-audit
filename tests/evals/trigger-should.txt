@@ -22,3 +22,8 @@ Set up a CI check that fails the build on weak crypto
 Which certificates and TLS policies in our infrastructure are not post-quantum ready?
 List every place we use RSA so we can plan the move to ML-DSA
 Is our data at rest encrypted with a strong cipher?
+Is our JWT verification safe? I think the algorithm comes from the token header
+Do a full crypto audit of this repo and tell me what is really exploitable, not just what is old
+We reuse the same IV for AES-GCM in the upload service, how bad is that?
+Review how we store and rotate encryption keys across our services
+Can an attacker forge our webhook signatures? Check the verification code
