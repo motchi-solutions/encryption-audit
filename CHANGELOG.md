@@ -7,6 +7,9 @@ All notable changes to this project are written here. The format follows [Keep a
 ### Changed
 - The release workflow now also fails if the tagged commit is not on `main`, so a tag cannot point at an unmerged branch commit.
 
+### Added
+- A `sync-mirror` workflow copies the skill files of each release to a read-only SHA-1 mirror, `motchi-solutions/encryption-audit-sha1`, for tools that cannot read SHA-256 Git repositories (such as the Claude plugin directory). It needs the repository secret `MIRROR_DEPLOY_KEY`.
+
 ## [0.3.1] - 2026-12-04
 
 ### Added
