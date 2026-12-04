@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "encryption-audit",
-          "version": "0.3.1",
+          "version": "0.3.2",
           "informationUri": "https://github.com/motchi-solutions/encryption-audit",
           "rules": [
             {

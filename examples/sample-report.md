@@ -1,6 +1,6 @@
 # Encryption audit report
 
-Scan of this folder. Commit: `none`. Date: 2026-12-04. Tool: encryption-audit 0.3.1.
+Scan of this folder. Commit: `none`. Date: 2026-12-04. Tool: encryption-audit 0.3.2.
 
 ## 1. Summary
 
