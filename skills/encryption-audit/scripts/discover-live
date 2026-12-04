@@ -7,6 +7,8 @@ Python 3.7+ standard library only. No network. It never opens a file in the repo
 (secret-looking names are counted, never listed). It does not read the environment, credentials, profiles or cloud
 config. By default it also runs nothing: it only checks which command-line tools are on the PATH.
 With --versions it runs `<tool> --version` for the tools it found, with a minimal environment and a time limit.
+A tool's own version command may contact its vendor (for example an update check). The script turns off the known
+update and telemetry switches, but cannot promise it for every tool, so --versions is opt-in and needs the user's yes.
 
 It prints JSON: the tools found and missing, the infrastructure-as-code it saw, which tool each needs, and a list of
 read-only checks the agent may PROPOSE. This script never runs those checks: each one needs the user's yes first.
@@ -94,7 +96,8 @@ def walk(root):
 
 
 def tool_versions(found):
-    env = {"PATH": os.environ.get("PATH", ""), "LANG": "C", "NO_COLOR": "1", "CHECKPOINT_DISABLE": "1", "AWS_PAGER": ""}
+    env = {"PATH": os.environ.get("PATH", ""), "LANG": "C", "NO_COLOR": "1", "CHECKPOINT_DISABLE": "1", "AWS_PAGER": "",
+           "PULUMI_SKIP_UPDATE_CHECK": "true", "AZURE_CORE_COLLECT_TELEMETRY": "false", "DO_NOT_TRACK": "1"}
     out = {}
     for t, path in found.items():
         args = [path] + VERSION_ARGS.get(t, ["--version"])

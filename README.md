@@ -99,7 +99,7 @@ In [examples/](examples/), made from a real run on the test fixtures: [sample-re
 
 ## Privacy
 
-**The skill sends nothing anywhere.** The scripts use no network and no telemetry, and the tests check that. (The `npx skills` installer, a separate tool, collects anonymous usage data unless you set `DO_NOT_TRACK=1`.) But your **AI agent does send the code it reads to its AI model provider**. Check your own agreements with that provider before you point an agent at sensitive code. The scripts never read `.env` values or secret stores, never print secrets, and report private keys by path and type only. Reports map where your keys live, so keep `.encryption-audit/` out of git (the repo's `.gitignore` already does this for this project).
+**The skill sends nothing anywhere.** The scripts use no network and no telemetry, and the tests check that. The one exception is the opt-in `discover-live --versions`, which runs the version command of tools you already have installed (such as `terraform`); a vendor's own tool may contact its vendor for an update check, so it is off by default and the agent asks first. (The `npx skills` installer, a separate tool, collects anonymous usage data unless you set `DO_NOT_TRACK=1`.) But your **AI agent does send the code it reads to its AI model provider**. Check your own agreements with that provider before you point an agent at sensitive code. The scripts never read `.env` values or secret stores, never print secrets, and report private keys by path and type only. Reports map where your keys live, so keep `.encryption-audit/` out of git (the repo's `.gitignore` already does this for this project).
 
 ## Disclaimer
 

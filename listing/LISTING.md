@@ -24,7 +24,7 @@ encryption-audit is an agent skill that checks how a project uses encryption. It
 **Safe by design**
 - The scanner only reads. It never prints secret values, and it can skip secret-looking files entirely.
 - Edits happen on a separate branch. Live changes need your yes, one at a time.
-- Standard-library Python only. No network calls in the scripts.
+- Standard-library Python only. No network calls in the scripts. An optional, opt-in step runs your own tools' version commands, and a vendor tool may contact its vendor.
 
 **Good to know**
 - It is guidance, not a certified audit or legal advice.
