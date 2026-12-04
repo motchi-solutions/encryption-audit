@@ -3,7 +3,7 @@
 
 Usage:
     scan <folder> [--out DIR] [--ci] [--fail-on weak|new-qv|qv] [--baseline FILE] [--since GIT_REF]
-         [--resume] [--ignore-file FILE] [--no-openssl]
+         [--resume] [--ignore-file FILE] [--no-openssl] [--skip-secret-files]
 
 Writes findings.json, cbom.json and results.sarif to --out (default .encryption-audit/).
 It never prints or stores secret values. Private keys are reported by path and type only.
@@ -28,6 +28,7 @@ import cbom_lib  # noqa: E402
 import compliance_map as CM  # noqa: E402
 import rules as RL  # noqa: E402
 import sarif_lib  # noqa: E402
+from secret_names import is_secret_name  # noqa: E402
 
 SKILL_VERSION = "0.2.0"
 SKIP_DIRS = {".git", "__pycache__", ".encryption-audit", ".tox", ".mypy_cache"}
@@ -169,7 +170,7 @@ def glob_match(rule, base):
 
 
 class Scanner(object):
-    def __init__(self, root, out, no_openssl, extra_skip=()):
+    def __init__(self, root, out, no_openssl, extra_skip=(), skip_secrets=False):
         self.root = os.path.abspath(root)
         self.out = os.path.abspath(out) if out else None
         self.openssl = which_openssl(no_openssl)
@@ -177,6 +178,7 @@ class Scanner(object):
         self.raw = []
         self.third = {}
         self.extra_skip = set(extra_skip)
+        self.skip_secrets = skip_secrets
         self.file_rules = {}
         self.line_rules = [r for r in RL.RULES if "__file_only__" not in r.globs and "__derived__" not in r.globs]
         self.skipped = []
@@ -218,6 +220,9 @@ class Scanner(object):
                     self.skip(rel, "symbolic link (never followed)")
                     continue
                 if self.only is not None and rel not in self.only:
+                    continue
+                if self.skip_secrets and is_secret_name(rel):
+                    self.skip(rel, "secret-looking file name (never opened: --skip-secret-files)")
                     continue
                 chunk = rel.split("/")[0] if "/" in rel else "."
                 out.append((chunk, p))
@@ -817,6 +822,8 @@ def main(argv=None):
     ap.add_argument("folder")
     ap.add_argument("--out", default=".encryption-audit")
     ap.add_argument("--no-openssl", action="store_true")
+    ap.add_argument("--skip-secret-files", action="store_true",
+                    help="never open files whose names look like secrets (env files, keys, credentials); list them as skipped")
     ap.add_argument("--skip-dir", action="append", default=[])
     ap.add_argument("--ci", action="store_true", help="non-interactive; exit 1 if findings reach --fail-on")
     ap.add_argument("--fail-on", choices=("weak", "new-qv", "qv"), default="weak")
@@ -834,7 +841,7 @@ def main(argv=None):
     if not os.path.isdir(a.folder):
         print("error: folder not found: %s" % a.folder, file=sys.stderr)
         return 2
-    sc = Scanner(a.folder, a.out, a.no_openssl, a.skip_dir)
+    sc = Scanner(a.folder, a.out, a.no_openssl, a.skip_dir, a.skip_secret_files)
     try:
         sc.today = datetime.date(*[int(x) for x in a.today.split("-")]) if a.today else datetime.date.today()
         ig = a.ignore_file or os.path.join(sc.root, ".encryption-audit-ignore")

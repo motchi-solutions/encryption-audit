@@ -73,7 +73,7 @@ python3 skills/encryption-audit/scripts/render-report .encryption-audit/findings
 | `--audit` | Full crypto-misuse audit: reconnaissance, hunting by attack class, independent verification, coverage ledger ([method](skills/encryption-audit/references/full-audit/README.md)) | No |
 | `--ci` | Non-interactive, read-only scan for pipelines. Exit 0 pass, 1 findings, 2 error | No |
 
-Modifiers: `--profile quick|standard|deep` and `--budget <n>` (with `--audit`), `--path <dir>`, `--out <dir>` (default `.encryption-audit/`), `--hosts <file>` (the only hosts live tests may touch), `--since <git-ref>`, `--resume`, `--baseline <file>`, `--fail-on <weak|new-qv|qv>`.
+Modifiers: `--profile quick|standard|deep` and `--budget <n>` (with `--audit`), `--path <dir>`, `--out <dir>` (default `.encryption-audit/`), `--hosts <file>` (the only hosts live tests may touch), `--since <git-ref>`, `--resume`, `--baseline <file>`, `--fail-on <weak|new-qv|qv>`, `--skip-secret-files` (never open files whose names look like secrets: env files, keys, credentials, secrets folders; they are listed as skipped, and a committed private key is then not reported, so use it for scans run by an agent, not for your CI secret check).
 
 More: [options](skills/encryption-audit/references/options.md), [CI mode](skills/encryption-audit/references/ci-mode.md), [ignore file](skills/encryption-audit/references/ignore-file.md), [large repos](skills/encryption-audit/references/large-repos.md).
 

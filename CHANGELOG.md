@@ -7,6 +7,7 @@ All notable changes to this project are written here. The format follows [Keep a
 ## [0.2.0] - 2026-12-04
 
 ### Added
+- `scan --skip-secret-files`: never opens files whose names look like secrets (env files, keys, certificates, credentials files, secrets folders; `.env.example` is still scanned). They are listed as skipped, by name only. Off by default, because the default scan is what finds a committed private key.
 - **Full audit mode (`--audit`)** with `--profile quick|standard|deep` and `--budget`. Method in `references/full-audit/`: guidance versus full mode, reconnaissance, a deterministic coverage ledger, hunting over 19 crypto attack classes (`C-00` to `C-18`, with severity anchors), a candidate gate, a fresh verifier per candidate, a final re-check, and a report. Only `confirmed` records carry a severity; `needs_validation` names the missing fact and an owner-observed plan.
 - Scripts (standard library only): `seed-ledger`, `apply-hunter-result` (the parent's validated way to write evidence into the ledger), `check-trace` (shows the real source line behind every trace step), `validate-coverage-ledger` (with `--require-complete`), `validate-audit-findings`, `check-out-dir`. Schemas `coverage-ledger.schema.json` and `audit-findings.schema.json`. Samples in `examples/full-audit/`.
 - Rules: `JS-CREATECIPHER`, `JAVA-TRUSTALL-MANAGER`, `ID-DJANGO-WEAK-HASHER`, `RNG-GO-MATHRAND-CALL`. `package.json` is read for crypto libraries and known-weak versions.

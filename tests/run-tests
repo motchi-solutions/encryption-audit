@@ -567,7 +567,7 @@ def test_safety(outputs):
 STDLIB_OK = {"argparse", "ast", "base64", "collections", "datetime", "fnmatch", "hashlib", "importlib", "json", "os", "re",
              "shutil", "subprocess", "sys", "tempfile", "time", "textwrap", "unicodedata", "zipfile", "io", "itertools",
              "functools", "typing", "pathlib", "uuid", "__future__"}
-LOCAL_MODS = {"cbom_lib", "compliance_map", "rules", "sarif_lib", "ledger_lib"}
+LOCAL_MODS = {"cbom_lib", "compliance_map", "rules", "sarif_lib", "ledger_lib", "secret_names"}
 
 
 def test_hardening():
@@ -635,6 +635,28 @@ def test_hardening():
               "own-skill handling wrong: files=%s skipped=%s" % (sorted(files)[:3], sk))
         r = script("scan", proj, "--out", os.path.join(tmp, "o2"), "--ci")
         check(r.returncode == 1, "--ci in that project fails only because of the project's own weak line", "ci exit %d" % r.returncode)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    # 3c. --skip-secret-files: secret-looking names are listed and never opened, everything else is scanned
+    tmp = mktmp()
+    try:
+        proj = os.path.join(tmp, "proj")
+        os.makedirs(os.path.join(proj, "secrets"))
+        weak = "h = hashlib.md5(b'x')\n"
+        for name in ("app.py", ".env.example", ".env", "server.pem", "secrets/notes.txt", "terraform.tfvars"):
+            with open(os.path.join(proj, name), "w") as fh:
+                fh.write("import hashlib\n" + weak)
+        d = run_scan(proj, os.path.join(tmp, "o"), "--skip-secret-files")
+        files = {f["file"] for f in d["findings"]}
+        sk = {s_["path"] for s_ in d["skipped"] if "never opened" in s_["reason"]}
+        check(".env" in sk and "server.pem" in sk and "secrets/notes.txt" in sk and "terraform.tfvars" in sk
+              and ".env.example" not in sk and "app.py" in files and files.isdisjoint(sk),
+              "--skip-secret-files lists secret-looking names as skipped and never reads them (.env.example is still scanned)",
+              "secret skip wrong: files=%s skipped=%s" % (sorted(files), sorted(sk)))
+        d2 = run_scan(proj, os.path.join(tmp, "o2"))
+        check(not [s_ for s_ in d2["skipped"] if "never opened" in s_["reason"]],
+              "without the flag no file is skipped for its name (committed keys are still found)",
+              "default behaviour changed")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     # 4. no rule can be made to run slowly by a hostile line (scanned files are untrusted)
