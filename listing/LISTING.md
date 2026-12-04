@@ -1,6 +1,6 @@
 # Listing text
 
-Ready to paste when a listing is submitted. Check each listing's current rules before you submit. Nothing here has been submitted.
+Ready to paste when a listing is submitted. Check each listing's current rules before you submit. The Claude plugin directory submission is in progress (2026-12-04): it is waiting on Anthropic's Verified-organization review. Nothing here is live yet.
 
 ## Name
 
