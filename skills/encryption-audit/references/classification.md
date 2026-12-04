@@ -33,6 +33,7 @@ Notes:
 | `controlled_by` | `user` (you choose it) or `vendor` (they do). |
 | `exposure` | Can an attacker record this path: `public-internet`, `private-network`, `local`, or `unknown`. The scanner guesses from file names. Treat the guess as Low confidence. |
 | `priority` | P1 to P4, `review`, or `none`. |
+| `flags` | `possible-incident`, `needs-openssl`, `doc-claim`, `doc-mismatch`, `test-code` (the finding is in test code: reported, but it does not fail `--ci` unless `--include-tests` is given). |
 | `confidence` | High: read from code or config. Medium: read from docs, or a pattern that may be a false hit. Low: inferred. |
 | `fix` | The change to make. |
 

@@ -1,0 +1,6 @@
+name: ci
+jobs:
+  build:
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v4

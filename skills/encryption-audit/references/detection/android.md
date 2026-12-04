@@ -9,7 +9,7 @@ Covers the Android Keystore (`KeyProperties.KEY_ALGORITHM_*`, `BLOCK_MODE_ECB`),
 | `ANDROID-KEYSTORE-KEY` | QUANTUM-VULNERABLE | RSA/EC (Android Keystore). Hardware-backed classical key | Plan migration when Keystore supports PQ |
 | `ANDROID-ECB` | WEAK | ECB mode (Android Keystore). ECB mode leaks patterns | Use BLOCK_MODE_GCM |
 | `ANDROID-TINK-AEAD` | SAFE | Tink AEAD. Authenticated encryption via Tink | Keep |
-| `ANDROID-TINK-SIGN` | QUANTUM-VULNERABLE | Tink classical public-key. Classical signatures or ECIES | Plan PQ templates when Tink supports them (VERIFY) |
+| `ANDROID-TINK-SIGN` | QUANTUM-VULNERABLE | Tink classical public-key. Classical signatures or ECIES | Plan PQ templates when Tink supports them |
 | `ANDROID-CLEARTEXT` | WEAK | Cleartext traffic allowed. App allows plain HTTP | Set it to false |
 
 **Limits:** Tink keyset files (JSON) are not read.

@@ -6,7 +6,7 @@ Covers `System.Security.Cryptography` (`RSA.Create`, `ECDsa.Create`, `ECDiffieHe
 
 | Rule ID | Class | What it finds | Fix |
 |---|---|---|---|
-| `CS-RSA` | QUANTUM-VULNERABLE | RSA. RSA keys | Plan ML-DSA/ML-KEM (ML-KEM and ML-DSA are in .NET 10: VERIFY) |
+| `CS-RSA` | QUANTUM-VULNERABLE | RSA. RSA keys | Plan ML-DSA/ML-KEM (ML-KEM and ML-DSA are in .NET 10, per a Microsoft blog) |
 | `CS-RSA-PKCS1-ENC` | WEAK | RSA PKCS#1 v1.5 encryption. PKCS#1 v1.5 encryption is open to padding oracle attacks | Use OAEP, then plan ML-KEM |
 | `CS-ECDSA` | QUANTUM-VULNERABLE | ECDSA. Elliptic curve signatures | Plan ML-DSA or hybrid |
 | `CS-ECDH` | QUANTUM-VULNERABLE | ECDH. Elliptic curve key exchange | Plan ML-KEM or hybrid |

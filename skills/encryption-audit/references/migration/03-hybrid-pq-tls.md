@@ -17,16 +17,16 @@ Vendor and library status changes fast. Check [standards-and-vendors.md](../stan
 
 ## Library and runtime upgrades
 
-| Stack | What is needed (VERIFY each against the vendor's release notes) |
+| Stack | What is needed (sources: [standards-and-vendors.md](../standards-and-vendors.md)) |
 |---|---|
 | OpenSSL | 3.5 or newer has ML-KEM, and default TLS groups that include X25519MLKEM768 (verified 2026-12-03, see standards file). |
 | nginx, Apache, HAProxy, Envoy | Built against OpenSSL 3.5+ (or BoringSSL with the group). Then set the groups list. |
-| Go | Recent releases ship ML-KEM in `crypto/mlkem` and offer the hybrid group in `crypto/tls`. Exact version: VERIFY in the Go release notes. |
-| Java | ML-KEM and ML-DSA arrived through JEPs in recent releases. Exact releases: VERIFY. Hybrid TLS groups may need a newer JDK or a provider such as BouncyCastle. |
-| .NET / Windows | ML-KEM and ML-DSA are GA in .NET 10 and Windows (VERIFY TLS hybrid availability and the limits in the standards file). |
+| Go | Go 1.24 and later: `crypto/mlkem`, and X25519MLKEM768 is on by default in `crypto/tls` when `CurvePreferences` is nil (go.dev/doc/go1.24, 2026-12-03). |
+| Java | JDK 24 and later: ML-KEM (JEP 496) and ML-DSA (JEP 497) are delivered (openjdk.org, 2026-12-03). Support for hybrid TLS groups in the JDK was not checked: look at your JDK's release notes, or use a provider such as BouncyCastle. |
+| .NET / Windows | ML-KEM and ML-DSA are GA in .NET 10 and Windows CNG. Hybrid ML-KEM TLS needs a Windows update (KB numbers in the standards file). |
 | Browsers and OS | Many current browsers already offer X25519MLKEM768. Check the oldest client you support. |
-| rustls, BoringSSL | Support exists in recent versions. Exact version: VERIFY. |
-| OpenSSH | OpenSSH 10 reportedly uses `mlkem768x25519-sha256` by default. VERIFY. |
+| rustls, BoringSSL | Not checked by this project. See the library's release notes. |
+| OpenSSH | OpenSSH 10.0 (2025-04-09) and later use `mlkem768x25519-sha256` by default (openssh.com, 2026-12-03). |
 
 ## Server config examples (adapt to your version)
 
@@ -48,7 +48,7 @@ openssl s_client -connect HOST:443 -groups X25519MLKEM768 </dev/null
 
 ```go
 // Go: leave CurvePreferences unset to take the library's default list.
-// If you set it, include the hybrid group (VERIFY the constant name for your Go version):
+// If you set it, include the hybrid group (check the constant name in your Go version's `crypto/tls` docs):
 cfg := &tls.Config{MinVersion: tls.VersionTLS12}
 ```
 
@@ -57,8 +57,8 @@ cfg := &tls.Config{MinVersion: tls.VersionTLS12}
 | Vendor | What to do | Source and date |
 |---|---|---|
 | AWS CloudFront | Client-to-edge prefers hybrid PQ with no action. | standards file, 2026-12-03 |
-| AWS ALB / NLB | Choose a PQ-TLS security policy on each listener. Exact policy name: VERIFY in the AWS docs. | standards file, 2026-12-03 |
-| Google Cloud load balancers | X25519MLKEM768 on client-to-LB. The docs describe a default-on date and a way to defer. VERIFY which applies to you. | standards file, 2026-12-03 |
+| AWS ALB / NLB | Choose a security policy with PQ in its name on each listener, for example ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09 (AWS docs, 2026-12-03). | standards file, 2026-12-03 |
+| Google Cloud load balancers | X25519MLKEM768 on client-to-LB. It has been on by default since October 2026. Set `post-quantum-key-exchange` to DEFERRED in an SSL policy to delay it until October 2027 (Google docs, 2026-12-03). | standards file, 2026-12-03 |
 | Cloudflare | Client side on by default. Check origin-side support on Cloudflare Radar. | standards file, 2026-12-03 |
 | Azure, Akamai, Fastly, others | Not verified. Treat as unknown and ask the vendor. | |
 
@@ -84,4 +84,4 @@ Remove the hybrid group from the list (keep the classical groups). No data migra
 
 ## Vendor dependencies
 
-Library releases, CDN and load-balancer policy names, client support. All VERIFY before use.
+Library releases, CDN and load-balancer policy names, client support. Re-check them with the vendor before use.

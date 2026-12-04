@@ -13,7 +13,7 @@ Pass options as flags. With no options the skill runs `--scan --report`.
 | `--migrate --plan` | Same as above. | No | No |
 | `--migrate --guided` | Applies each diff only after the user approves it. | Yes, on the audit branch | Yes |
 | `--migrate --auto` | Applies code, config and test changes by itself. Live actions are written as human steps. | Yes, on the audit branch | Yes |
-| `--migrate --live` | Everything in `--auto`, plus live actions, each one confirmed (see [live-actions.md](live-actions.md)). | Yes, plus live systems | Yes |
+| `--migrate --live` (**experimental**) | Everything in `--auto`, plus live actions, each one confirmed (see [live-actions.md](live-actions.md)). Not yet tested against real systems. | Yes, plus live systems | Yes |
 | `--ci` | Non-interactive, read-only scan for pipelines (see [ci-mode.md](ci-mode.md)). | No | No |
 
 Everything non-source (reports, findings) is written only to the output folder.
@@ -29,6 +29,7 @@ Everything non-source (reports, findings) is written only to the output folder.
 | `--resume` | Continue a stopped run from `<out>/state.json` (see [large-repos.md](large-repos.md)). | off |
 | `--baseline <file>` | Compare with an earlier `findings.json`. Each finding gets `status` new or existing. | none |
 | `--fail-on <weak\|new-qv\|qv>` | The failure threshold for `--ci`. | `weak` |
+| `--include-tests` | With `--ci`, also count findings in test code. | off |
 
 The ignore file `.encryption-audit-ignore` is read automatically (see [ignore-file.md](ignore-file.md)).
 

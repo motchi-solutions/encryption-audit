@@ -12,7 +12,7 @@ Covers PEM, DER, PKCS#12, JKS, SSH and PGP files. For public certificates and pu
 | `KEY-SSH-PUB-RSA` | QUANTUM-VULNERABLE | SSH RSA public key. RSA SSH key | Move to Ed25519 now. Plan PQ SSH when keys support it |
 | `KEY-SSH-PUB-DSS` | WEAK | SSH DSA public key. DSA SSH keys are disabled in modern OpenSSH | Replace with an Ed25519 key |
 | `KEY-SSH-PUB-EC` | QUANTUM-VULNERABLE | SSH EC/Ed25519 public key. Elliptic curve SSH key | Keep for now. Plan PQ SSH when keys support it |
-| `KEY-SSH-CONFIG` | WEAK | SSH algorithm list. Algorithms the SSH client or server accepts | Remove CBC, 3DES, SHA-1 and DSA. Add mlkem768x25519-sha256 on OpenSSH 10+ (VERIFY) |
+| `KEY-SSH-CONFIG` | WEAK | SSH algorithm list. Algorithms the SSH client or server accepts | Remove CBC, 3DES, SHA-1 and DSA. Add mlkem768x25519-sha256 (the default since OpenSSH 10.0) |
 | `KEY-PGP-PUBLIC` | QUANTUM-VULNERABLE | PGP public key. PGP public key (algorithm not read) | Check the key type. Plan a PQ OpenPGP key when your tools support it |
 | `KEY-KEYSTORE-FILE` | UNKNOWN | Keystore file. A keystore (PKCS#12 or JKS) is stored in the repository. It may hold private keys | Check whether it holds private keys. If so, treat as exposed and rotate |
 | `KEY-DER-FILE` | QUANTUM-VULNERABLE | DER file. Binary key or certificate file | Parse it with openssl to find its type |

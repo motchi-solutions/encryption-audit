@@ -6,7 +6,7 @@ Hard rules: use a maintained library. Never write your own hash loop. Never log 
 
 ## Passwords: move to Argon2id with rehash-on-login
 
-Argon2id is the usual first choice. bcrypt and scrypt are acceptable and not WEAK. Do not downgrade an existing good hash just to change the name. PBKDF2-HMAC-SHA256 with a high iteration count is acceptable where FIPS rules require it (VERIFY the current OWASP numbers before you set parameters).
+Argon2id is the usual first choice. bcrypt and scrypt are acceptable and not WEAK. Do not downgrade an existing good hash just to change the name. PBKDF2-HMAC-SHA256 with a high iteration count is acceptable where FIPS rules require it (OWASP: PBKDF2-HMAC-SHA256 with 600,000 iterations, checked 2026-12-03).
 
 ### Steps
 
@@ -14,7 +14,7 @@ Argon2id is the usual first choice. bcrypt and scrypt are acceptable and not WEA
 2. **On login:** verify with the old scheme if the stored hash is old. If it matches, **rehash with Argon2id and store the new hash** in the same request.
 3. **Keep the old verifier** until the number of old hashes is small. Count them (`SELECT COUNT(*) ... WHERE scheme='md5'`).
 4. **Wrap old hashes (optional, for dormant accounts):** compute `argon2id(old_hash)` and store it, so the weak hash is no longer on disk. Mark the scheme as `wrapped-md5`. On login, compute the old hash first, then Argon2id of that. Then rehash with the plain Argon2id.
-5. **Parameters:** choose cost so one hash takes about 100 to 500 ms on your server, with at least the minimum from the library docs or OWASP (VERIFY current numbers). Store the parameters in the hash string so you can raise them later (rehash if parameters are below the current setting).
+5. **Parameters:** choose cost so one hash takes about 100 to 500 ms on your server, with at least the minimum from the library docs or OWASP (see the OWASP Password Storage Cheat Sheet). Store the parameters in the hash string so you can raise them later (rehash if parameters are below the current setting).
 6. **Never** try to "decrypt" or "convert" passwords offline. It cannot be done.
 
 ### Code patterns
@@ -62,7 +62,7 @@ if (password_verify($pw, $row['hash'])) {
 ```java
 // Java (Spring Security): delegating encoder keeps old schemes readable and writes the new one
 PasswordEncoder enc = PasswordEncoderFactories.createDelegatingPasswordEncoder();
-// store with prefix {argon2@SpringSecurity_v5_8}; upgradeEncoding() tells you when to rehash (VERIFY id for your version)
+// store with prefix {argon2@SpringSecurity_v5_8}; upgradeEncoding() tells you when to rehash (check the id for your version)
 ```
 
 ## Secrets (API keys, signing secrets, database passwords)

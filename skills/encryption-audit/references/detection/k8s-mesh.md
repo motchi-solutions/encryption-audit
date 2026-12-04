@@ -8,8 +8,8 @@ Covers Istio mTLS modes (`PeerAuthentication`), Linkerd injection, cert-manager 
 |---|---|---|---|
 | `K8S-MTLS-OFF` | WEAK | Mesh mTLS disabled. Service-to-service traffic is not encrypted | Set mode: STRICT |
 | `K8S-MTLS-PERMISSIVE` | UNKNOWN | Mesh mTLS permissive. Mesh accepts plain-text traffic as well as mTLS | Move to STRICT once all workloads have sidecars |
-| `K8S-MTLS-ON` | QUANTUM-VULNERABLE | Mesh mTLS on. Mesh traffic uses mTLS with classical certificates | Plan PQ-capable mesh certificates and groups when your mesh supports them (VERIFY) |
-| `K8S-LINKERD-INJECT` | QUANTUM-VULNERABLE | Linkerd mTLS. Linkerd adds mTLS (classical identity certificates by default: VERIFY) | Check the trust anchor lifetime and algorithm |
+| `K8S-MTLS-ON` | QUANTUM-VULNERABLE | Mesh mTLS on. Mesh traffic uses mTLS with classical certificates | Plan PQ-capable mesh certificates and groups when your mesh supports them |
+| `K8S-LINKERD-INJECT` | QUANTUM-VULNERABLE | Linkerd mTLS. Linkerd adds mTLS (check the algorithm of its identity certificates) | Check the trust anchor lifetime and algorithm |
 | `K8S-CM-SIZE` | WEAK | cert-manager RSA key size. RSA key under 2048 bits | Use 3072 or ECDSA P-256 |
 | `K8S-INGRESS-PROTOCOLS` | WEAK | Ingress TLS protocols. TLS versions the ingress accepts | Use TLSv1.2 TLSv1.3 |
 

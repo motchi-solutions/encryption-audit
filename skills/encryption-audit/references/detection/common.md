@@ -15,7 +15,7 @@ These rules run on every supported code file (see the globs below). They look fo
 | `COM-HARDCODED-KEY` | WEAK | Hardcoded key or secret. A key or secret value is written in the source | Move it to a secret manager or KMS and rotate it |
 | `COM-STATIC-IV` | WEAK | Static or zero IV/nonce. A fixed IV or nonce breaks the security of most modes | Generate a fresh random IV or nonce for every message |
 | `COM-FASTHASH-PW` | WEAK | Fast hash used for passwords. Passwords hashed with a fast general-purpose hash | Use Argon2id, with rehash-on-login |
-| `COM-PBKDF2-LOWITER` | WEAK | Low KDF iteration count. Password or key derivation with a low iteration count | Use Argon2id, or PBKDF2-HMAC-SHA256 with 600000+ iterations (VERIFY current OWASP value) |
+| `COM-PBKDF2-LOWITER` | WEAK | Low KDF iteration count. Password or key derivation with a low iteration count | Use Argon2id, or PBKDF2-HMAC-SHA256 with 600000+ iterations (OWASP, checked 2026-12-03) |
 | `COM-CBC` | UNKNOWN | AES-CBC. AES in CBC mode is not authenticated by itself | Move to AES-256-GCM, or confirm a MAC is applied (encrypt-then-MAC) |
 | `COM-GCM` | SAFE | AES-GCM. Authenticated AES encryption | Keep. Check that nonces are never reused |
 | `COM-CHACHA` | SAFE | ChaCha20-Poly1305. Authenticated stream cipher | Keep. Check that nonces are never reused |

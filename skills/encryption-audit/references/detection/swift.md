@@ -8,8 +8,8 @@ Covers CryptoKit (`Insecure.MD5`, `P256.Signing`, `AES.GCM`), CommonCrypto (`CC_
 |---|---|---|---|
 | `SW-HASH-WEAK` | WEAK | MD5/SHA-1. Broken hash | Use SHA256 from CryptoKit |
 | `SW-CIPHER-WEAK` | WEAK | DES/RC4/ECB (CommonCrypto). Weak cipher or mode | Use AES.GCM or ChaChaPoly from CryptoKit |
-| `SW-CRYPTOKIT-PK` | QUANTUM-VULNERABLE | Curve25519/P-256/P-384/P-521. Elliptic curve keys | Plan MLKEM/MLDSA from CryptoKit (OS version needed: VERIFY) |
-| `SW-SECKEY` | QUANTUM-VULNERABLE | RSA/EC (Security framework). Classical Keychain keys | Plan migration when the OS supports PQ keys (VERIFY) |
+| `SW-CRYPTOKIT-PK` | QUANTUM-VULNERABLE | Curve25519/P-256/P-384/P-521. Elliptic curve keys | Plan MLKEM/MLDSA from CryptoKit (check the minimum OS version) |
+| `SW-SECKEY` | QUANTUM-VULNERABLE | RSA/EC (Security framework). Classical Keychain keys | Plan migration when the OS offers post-quantum keys |
 | `SW-AEAD` | SAFE | AES-GCM / ChaChaPoly. Authenticated encryption | Keep |
 | `SW-KEYCHAIN-ALWAYS` | WEAK | Keychain item readable when locked. Data protection is weak for this item | Use kSecAttrAccessibleWhenUnlockedThisDeviceOnly |
 | `SW-ATS-OFF` | WEAK | App Transport Security off. Allows plain HTTP connections | Remove it and use HTTPS only |

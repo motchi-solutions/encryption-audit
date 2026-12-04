@@ -1,16 +1,16 @@
 <!-- Produced by a real run on a sample folder made of the test fixtures (js, python, iac, web-servers, identity-tokens, docs, supply-chain, databases, keys-certs) plus an example ignore file:
-     python3 scripts/scan sample-app --out out
-     python3 scripts/render-report out/findings.json --out report.md --date 2026-12-03
+     scripts/scan sample-app --out out
+     scripts/render-report out/findings.json --out report.md --date 2026-12-04
      This is the unedited first draft. In a real run the agent reviews it and adds the impact and owners. -->
 
 # Encryption audit report
 
-Scan of this folder. Commit: `none`. Date: 2026-12-03. Tool: encryption-audit 0.1.0.
+Scan of this folder. Commit: `none`. Date: 2026-12-04. Tool: encryption-audit 0.1.1.
 
 ## 1. Summary
 
-- Total findings: **122**
-- WEAK: 56
+- Total findings: **123**
+- WEAK: 57
 - QUANTUM-VULNERABLE: 34
 - UNKNOWN: 13
 - SAFE: 15
@@ -31,7 +31,7 @@ How to read this: WEAK means fix now. QUANTUM-VULNERABLE means safe today but br
 | js | 7 | 4 | 0 | 4 | 0 |
 | keys-certs | 2 | 6 | 0 | 0 | 0 |
 | python | 8 | 7 | 0 | 4 | 0 |
-| supply-chain | 3 | 2 | 6 | 0 | 0 |
+| supply-chain | 4 | 2 | 6 | 0 | 0 |
 | tls-config | 2 | 1 | 0 | 0 | 0 |
 | web-servers | 6 | 2 | 0 | 0 | 0 |
 
@@ -50,11 +50,11 @@ How to read this: WEAK means fix now. QUANTUM-VULNERABLE means safe today but br
 | F-0016 | docs/app.py:7 | Legacy TLS method | High | Use ssl.create_default_context() and set minimum_version to TLSv1_2 or higher |
 | F-0020 | iac/gcp.tf:2 | GCP SSL policy COMPATIBLE | Medium | Use MODERN or RESTRICTED |
 | F-0022 | iac/main.tf:3 | RSA key size setting | Medium | Use 3072 or more, or move to ECDSA |
-| F-0024 | iac/main.tf:12 | Legacy load balancer TLS policy | High | Use a TLS 1.2+ policy, or a PQ policy (VERIFY name) |
+| F-0024 | iac/main.tf:12 | Legacy load balancer TLS policy | High | Use a TLS 1.2+ policy, or a policy with PQ in its name (for example ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09) |
 | F-0026 | iac/main.tf:21 | CloudFront minimum TLS | High | Use TLSv1.2_2021 or newer |
 | F-0028 | iac/pulumi.ts:1 | TLS 10 | High | Set the minimum to TLS 1.2 (TLS 1.3 where clients allow) |
 | F-0029 | iac/stack.ts:1 | CDK CloudFront legacy TLS | High | Use SecurityPolicyProtocol.TLS_V1_2_2021 or newer |
-| F-0030 | iac/template.yaml:6 | Legacy load balancer TLS policy | High | Use a TLS 1.2+ policy, or a PQ policy (VERIFY name) |
+| F-0030 | iac/template.yaml:6 | Legacy load balancer TLS policy | High | Use a TLS 1.2+ policy, or a policy with PQ in its name (for example ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09) |
 | F-0031 | iac/template.yaml:12 | CloudFront minimum TLS | High | Use TLSv1.2_2021 or newer |
 | F-0032 | iac/web.bicep:4 | TLS 10 | High | Set the minimum to TLS 1.2 or higher |
 | F-0034 | identity-tokens/auth.js:2 | JWT alg=none | High | Reject alg=none. Pin the allowed algorithms |
@@ -72,7 +72,7 @@ How to read this: WEAK means fix now. QUANTUM-VULNERABLE means safe today but br
 | F-0063 | js/more.js:10 | Legacy TLS method | High | Remove secureProtocol and set minVersion to TLSv1.2 or higher |
 | F-0064 | js/more.js:11 | Session cookie without Secure flag | Medium | Set secure: true |
 | F-0068 | keys-certs/ssh/id_dsa_demo.pub:1 | SSH DSA public key | High | Replace with an Ed25519 key |
-| F-0071 | keys-certs/sshd_config:1 | SSH ciphers list allows weak algorithms | High | Remove CBC, 3DES, SHA-1 and DSA. Add mlkem768x25519-sha256 on OpenSSH 10+ (VERIFY) |
+| F-0071 | keys-certs/sshd_config:1 | SSH ciphers list allows weak algorithms | High | Remove CBC, 3DES, SHA-1 and DSA. Add mlkem768x25519-sha256 (the default since OpenSSH 10.0) |
 | F-0073 | python/app.py:7 | MD5 | High | Use SHA-256 (or SHA-3) |
 | F-0074 | python/app.py:8 | SHA-1 | High | Use SHA-256 (or SHA-3) |
 | F-0076 | python/app.py:10 | Legacy TLS method | High | Use ssl.create_default_context() and set minimum_version to TLSv1_2 or higher |
@@ -83,17 +83,18 @@ How to read this: WEAK means fix now. QUANTUM-VULNERABLE means safe today but br
 | F-0083 | python/more.py:5 | RC2 | High | Use AES-256-GCM |
 | F-0090 | python/more.py:12 | SSH host keys not checked | High | Use RejectPolicy and a known_hosts file |
 | F-0094 | python/more.py:16 | Weak password scheme | High | Migrate to Argon2id with rehash-on-login |
-| F-0095 | python/more.py:17 | Low KDF iteration count | Low | Use Argon2id, or PBKDF2-HMAC-SHA256 with 600000+ iterations (VERIFY current OWASP value) |
-| F-0107 | supply-chain/Dockerfile:2 | OpenSSL 1.1.1w (end of life) | Medium | Move to OpenSSL 3.5+ for default hybrid ML-KEM (VERIFY LTS) |
+| F-0095 | python/more.py:17 | Low KDF iteration count | Low | Use Argon2id, or PBKDF2-HMAC-SHA256 with 600000+ iterations (OWASP, checked 2026-12-03) |
+| F-0107 | supply-chain/Dockerfile:2 | OpenSSL 1.1.1w (end of life) | Medium | Move to OpenSSL 3.5 or later (LTS, supported until 2030-04-08) for default hybrid ML-KEM |
 | F-0108 | supply-chain/package-lock.json:6 | node-forge 1.0.0 | Medium | Upgrade with the package manager (ask before running it) |
 | F-0110 | supply-chain/requirements.txt:1 | pycrypto 2.6.1 | Medium | Upgrade with the package manager (ask before running it) |
-| F-0113 | web-servers/Caddyfile:3 | TLS protocol list includes legacy versions | High | Use: protocols tls1.2 tls1.3 |
-| F-0114 | web-servers/apache.conf:1 | TLS protocol list includes legacy versions | High | Use: SSLProtocol -all +TLSv1.2 +TLSv1.3 |
-| F-0115 | web-servers/envoy.yaml:2 | TLS 11 | High | Set the minimum to TLSv1_2 |
-| F-0117 | web-servers/haproxy.cfg:3 | TLS 10 | High | Remove it. Use ssl-min-ver TLSv1.2 |
-| F-0119 | web-servers/nginx.conf:3 | TLS protocol list includes legacy versions | High | Use: ssl_protocols TLSv1.2 TLSv1.3; |
-| F-0120 | web-servers/nginx.conf:4 | Cipher list allows weak ciphers | High | Remove RC4, 3DES, DES, MD5, NULL, EXPORT and anonymous suites |
-| F-0123 | web-servers/traefik.toml:2 | TLS 11 | High | Set the minimum to TLS 1.2 (TLS 1.3 where clients allow) |
+| F-0113 | supply-chain/sub/package-lock.json:6 | node-forge 1.3.3 | Medium | Upgrade with the package manager (ask before running it) |
+| F-0114 | web-servers/Caddyfile:3 | TLS protocol list includes legacy versions | High | Use: protocols tls1.2 tls1.3 |
+| F-0115 | web-servers/apache.conf:1 | TLS protocol list includes legacy versions | High | Use: SSLProtocol -all +TLSv1.2 +TLSv1.3 |
+| F-0116 | web-servers/envoy.yaml:2 | TLS 11 | High | Set the minimum to TLSv1_2 |
+| F-0118 | web-servers/haproxy.cfg:3 | TLS 10 | High | Remove it. Use ssl-min-ver TLSv1.2 |
+| F-0120 | web-servers/nginx.conf:3 | TLS protocol list includes legacy versions | High | Use: ssl_protocols TLSv1.2 TLSv1.3; |
+| F-0121 | web-servers/nginx.conf:4 | Cipher list allows weak ciphers | High | Remove RC4, 3DES, DES, MD5, NULL, EXPORT and anonymous suites |
+| F-0124 | web-servers/traefik.toml:2 | TLS 11 | High | Set the minimum to TLS 1.2 (TLS 1.3 where clients allow) |
 
 - **F-0001** protects traffic on connections that use this setting. Because it is WEAK, an attacker may be able to break it today without a quantum computer (general harm: read or change traffic if the setting is weak or checks are off). It depends on clients, partners and monitoring that connect here. If it changes: clients that only speak old TLS versions. Check logs for them first.
 - **F-0002** protects traffic on connections that use this setting. Because it is WEAK, an attacker may be able to break it today without a quantum computer (general harm: read or change traffic if the setting is weak or checks are off). It depends on clients, partners and monitoring that connect here. If it changes: clients that only speak old TLS versions. Check logs for them first.
@@ -127,24 +128,24 @@ How to read this: WEAK means fix now. QUANTUM-VULNERABLE means safe today but br
 
 | ID | Where | What | Exposure | Fix |
 |---|---|---|---|---|
-| F-0003 | databases/db.env.example:3 | DB TLS with server verification | unknown | Keep verification on. Plan hybrid key exchange when the database and driver support it (VERIFY) |
+| F-0003 | databases/db.env.example:3 | DB TLS with server verification | unknown | Keep verification on. Plan hybrid key exchange when the database and driver support it |
 | F-0021 | iac/main.tf:2 | RSA/ECDSA/Ed25519 (key algorithm setting) | unknown | Plan ML-DSA or hybrid certificates once the toolchain supports them |
 | F-0023 | iac/main.tf:8 | EC_PRIME256V1 | unknown | Plan hybrid or ML-DSA certificates when the CA supports them |
-| F-0025 | iac/main.tf:16 | Load balancer TLS policy (classical) | unknown | Switch to a hybrid PQ policy where the vendor offers one (VERIFY) |
+| F-0025 | iac/main.tf:16 | Load balancer TLS policy (classical) | unknown | Switch to a policy with PQ in its name where your vendor offers one |
 | F-0050 | js/app.js:6 | ECDH/X25519 | unknown | Use hybrid X25519MLKEM768 where the stack allows |
 | F-0055 | js/more.js:2 | RSA (encryption) | unknown | Plan hybrid or ML-KEM based key exchange |
 | F-0057 | js/more.js:4 | RSA | unknown | Plan ML-DSA or hybrid signatures for long-lived keys |
 | F-0066 | keys-certs/keys/pub.asc:1 | PGP public key | unknown | Check the key type. Plan a PQ OpenPGP key when your tools support it |
 | F-0067 | keys-certs/public.pem:1 | RSA | unknown | Check the key type and size |
-| F-0072 | keys-certs/sshd_config:2 | SSH classical key exchange | unknown | Add mlkem768x25519-sha256 first on OpenSSH 10+ (VERIFY), keep a classical fallback |
+| F-0072 | keys-certs/sshd_config:2 | SSH classical key exchange | unknown | Add mlkem768x25519-sha256 first (the default since OpenSSH 10.0), keep a classical fallback |
 | F-0075 | python/app.py:9 | RSA | unknown | Plan ML-DSA or hybrid for signatures, ML-KEM or hybrid for key exchange |
 | F-0084 | python/more.py:6 | Diffie-Hellman | unknown | Use X25519 now and hybrid ML-KEM when possible |
 | F-0086 | python/more.py:8 | ECDH/X25519 | unknown | Use hybrid X25519MLKEM768 where the stack allows |
 | F-0088 | python/more.py:10 | RSA-OAEP | unknown | Plan hybrid or ML-KEM |
 | F-0099 | python/more.py:21 | X25519 + XSalsa20-Poly1305 (box) | unknown | Plan a hybrid or ML-KEM based design for long-lived data |
-| F-0116 | web-servers/haproxy.cfg:2 | TLS 1.2 | unknown | Add a hybrid post-quantum group (X25519MLKEM768) with a classical fallback when your library supports it |
-| F-0121 | web-servers/nginx.conf:5 | Classical curves only | unknown | Add X25519MLKEM768 first once the library supports it (OpenSSL 3.5+) |
-| F-0122 | web-servers/nginx.conf:9 | TLS 12/13 | unknown | Add a hybrid post-quantum group (X25519MLKEM768) with a classical fallback when your library supports it |
+| F-0117 | web-servers/haproxy.cfg:2 | TLS 1.2 | unknown | Add a hybrid post-quantum group (X25519MLKEM768) with a classical fallback when your library supports it |
+| F-0122 | web-servers/nginx.conf:5 | Classical curves only | unknown | Add X25519MLKEM768 first once the library supports it (OpenSSL 3.5+) |
+| F-0123 | web-servers/nginx.conf:9 | TLS 12/13 | unknown | Add a hybrid post-quantum group (X25519MLKEM768) with a classical fallback when your library supports it |
 
 - **key-exchange findings** protect the secrecy of data sent over this channel. An attacker could record the traffic today and decrypt it later, once a quantum computer can break the key exchange. They depend on clients, servers, load balancers and CDNs that must agree on the same groups and versions. If they change: old clients that cannot negotiate the new groups. Test a hybrid group with a fallback first.
 - **public-key findings** protect keys that sign or encrypt for this system. An attacker could forge signatures or read protected keys once the algorithm is broken. They depend on certificates, stored keys and every party that checks or uses them. If they change: anything that has pinned or stored the old key. Run old and new keys side by side.
@@ -193,7 +194,7 @@ This is what the files show. Items marked unknown need a person or a live check.
 
 | Question | Answer |
 |---|---|
-| Algorithms set in config (not hard-coded) | 26 of 115 findings are in config files |
+| Algorithms set in config (not hard-coded) | 27 of 116 findings are in config files |
 | Two keys published at once (JWKS with kid) | JWKS endpoint found |
 | Versioned ciphertext headers | unknown (cannot be seen from findings; check the encryption code) |
 | Multi-CA trust during rotation | unknown (check trust stores and mesh config) |
@@ -274,17 +275,17 @@ Guidance only. Not a compliance assessment or legal advice. IDs are explained in
 |---|---|---|
 | CCCS-ITSM.40.001 | 31 | F-0003, F-0021, F-0023, F-0025, F-0035, F-0042, F-0044, F-0050 ... |
 | CNSA-2.0 | 31 | F-0003, F-0021, F-0023, F-0025, F-0035, F-0042, F-0044, F-0050 ... |
-| FIPS-140-3 | 55 | F-0001, F-0002, F-0004, F-0005, F-0006, F-0013, F-0014, F-0015 ... |
-| GDPR-32 | 55 | F-0001, F-0002, F-0004, F-0005, F-0006, F-0013, F-0014, F-0015 ... |
-| HIPAA-164.312-a2iv | 19 | F-0013, F-0014, F-0015, F-0039, F-0045, F-0047, F-0052, F-0054 ... |
+| FIPS-140-3 | 56 | F-0001, F-0002, F-0004, F-0005, F-0006, F-0013, F-0014, F-0015 ... |
+| GDPR-32 | 56 | F-0001, F-0002, F-0004, F-0005, F-0006, F-0013, F-0014, F-0015 ... |
+| HIPAA-164.312-a2iv | 20 | F-0013, F-0014, F-0015, F-0039, F-0045, F-0047, F-0052, F-0054 ... |
 | HIPAA-164.312-e2ii | 36 | F-0001, F-0002, F-0004, F-0005, F-0006, F-0016, F-0020, F-0022 ... |
-| LAW25-S10 | 55 | F-0001, F-0002, F-0004, F-0005, F-0006, F-0013, F-0014, F-0015 ... |
+| LAW25-S10 | 56 | F-0001, F-0002, F-0004, F-0005, F-0006, F-0013, F-0014, F-0015 ... |
 | NIST-IR-8547 | 31 | F-0003, F-0021, F-0023, F-0025, F-0035, F-0042, F-0044, F-0050 ... |
-| PCI-DSS-12.3.3 | 89 | F-0001, F-0002, F-0003, F-0004, F-0005, F-0006, F-0013, F-0014 ... |
-| PCI-DSS-3.5.1 | 19 | F-0013, F-0014, F-0015, F-0039, F-0045, F-0047, F-0052, F-0054 ... |
+| PCI-DSS-12.3.3 | 90 | F-0001, F-0002, F-0003, F-0004, F-0005, F-0006, F-0013, F-0014 ... |
+| PCI-DSS-3.5.1 | 20 | F-0013, F-0014, F-0015, F-0039, F-0045, F-0047, F-0052, F-0054 ... |
 | PCI-DSS-3.6-3.7 | 1 | F-0052 |
 | PCI-DSS-4.2.1 | 36 | F-0001, F-0002, F-0004, F-0005, F-0006, F-0016, F-0020, F-0022 ... |
-| PIPEDA-4.7 | 55 | F-0001, F-0002, F-0004, F-0005, F-0006, F-0013, F-0014, F-0015 ... |
+| PIPEDA-4.7 | 56 | F-0001, F-0002, F-0004, F-0005, F-0006, F-0013, F-0014, F-0015 ... |
 
 ## 11. Ignored items
 
@@ -314,9 +315,9 @@ Dates count from the scan date. Owners are blank: assign a person or team to eac
 
 | Step | Priority | Findings | Target date | Owner |
 |---|---|---|---|---|
-| Fix now | P1 | 55 | 2027-01-02 | unassigned |
-| Plan hybrid post-quantum key exchange | P2 | 18 | 2027-06-01 | unassigned |
-| Plan long-lived signing keys and CAs | P3 | 11 | 2027-12-03 | unassigned |
-| Plan short-lived tokens and signatures | P4 | 2 | 2028-05-26 | unassigned |
-| Resolve unknowns | review | 11 | 2027-02-01 | unassigned |
+| Fix now | P1 | 56 | 2027-01-03 | unassigned |
+| Plan hybrid post-quantum key exchange | P2 | 18 | 2027-06-02 | unassigned |
+| Plan long-lived signing keys and CAs | P3 | 11 | 2027-12-04 | unassigned |
+| Plan short-lived tokens and signatures | P4 | 2 | 2028-05-27 | unassigned |
+| Resolve unknowns | review | 11 | 2027-02-02 | unassigned |
 

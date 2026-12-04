@@ -27,7 +27,7 @@ The report must say, for each finding or group of findings, in plain words:
 
 - Say "an attacker who can record your traffic" instead of "a passive adversary".
 - Say "break" only for WEAK. For QUANTUM-VULNERABLE say "could be broken later".
-- Give dates when you can: "NIST plans to disallow this after 2035 (reported: VERIFY)".
+- Give dates when you can: "NIST will disallow this after 2035 (NIST IR 8547, final 2026-10-27)".
 - Do not scare. Say what the risk is, how big it is, and the next step.
 - When you do not know, write "unknown" and what would settle it.
 

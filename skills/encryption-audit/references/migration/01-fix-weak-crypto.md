@@ -79,7 +79,7 @@ Old data: ciphertexts need a version byte or header (see [02-crypto-agility.md](
 ## IVs and nonces
 
 - Generate a new random IV or nonce for every message. Never a constant, never zeros.
-- For GCM, a repeated nonce under one key is a disaster. If you encrypt more than about 2^32 messages under one key with random 96-bit nonces, rotate the key or use a nonce-misuse-resistant scheme (VERIFY the limit for your library).
+- For GCM, a repeated nonce under one key is a disaster. If you encrypt more than about 2^32 messages under one key with random 96-bit nonces, rotate the key or use a nonce-misuse-resistant scheme (check the limit in your library's documentation).
 - Store the IV with the ciphertext. It is not secret.
 
 ## Random numbers

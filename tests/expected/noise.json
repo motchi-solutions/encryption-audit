@@ -1,0 +1,29 @@
+{
+ "findings": [
+  [
+   ".github/workflows/ci.yml",
+   5,
+   "SC-ACTION-UNPINNED",
+   "UNKNOWN"
+  ],
+  [
+   ".github/workflows/ci.yml",
+   6,
+   "SC-ACTION-UNPINNED",
+   "UNKNOWN"
+  ],
+  [
+   "README.md",
+   3,
+   "DOC-WEAKHASH",
+   "WEAK"
+  ],
+  [
+   "server_test.go",
+   4,
+   "GO-TLS-VERIFY-OFF",
+   "WEAK"
+  ]
+ ],
+ "third_parties": []
+}

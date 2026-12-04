@@ -11,7 +11,7 @@ Covers `ring`, `rustls`, RustCrypto crates (`rsa`, `p256`, `aes-gcm`, `sha1`, `m
 | `RS-HASH-WEAK` | WEAK | MD5/SHA-1. Broken hash | Use SHA-256 (or SHA-3) |
 | `RS-AEAD` | SAFE | AEAD cipher. Authenticated encryption | Keep. Check that nonces are never reused |
 | `RS-TLS-VERIFY-OFF` | WEAK | TLS certificate checks off. Certificate checks are turned off | Remove it. Add the private CA as a root instead |
-| `RS-RUSTLS` | QUANTUM-VULNERABLE | rustls TLS. TLS via rustls (classical groups unless a PQ provider is set) | Enable a hybrid ML-KEM group in the crypto provider (VERIFY version) |
+| `RS-RUSTLS` | QUANTUM-VULNERABLE | rustls TLS. TLS via rustls (classical groups unless a PQ provider is set) | Enable a hybrid ML-KEM group in the crypto provider if your rustls version offers one |
 
 **Limits:** Crate features that turn algorithms on or off in `Cargo.toml` are not read.
 

@@ -10,31 +10,38 @@ License: [AGPL-3.0](LICENSE). Changes: [CHANGELOG.md](CHANGELOG.md). Status: ver
 
 ## Install
 
-The skill is the folder [`skills/encryption-audit/`](skills/encryption-audit/). It is the only folder you need.
+The skill is the folder [`skills/encryption-audit/`](skills/encryption-audit/). It is the only folder you need. Pick one route. Each route below was tested on 2026-12-03 or 2026-12-04 from a clean folder (Windows, with the versions shown).
 
-**Claude Code**
-
-```
-# as a plugin (the marketplace file is .claude-plugin/marketplace.json; command names: VERIFY in the Claude Code docs)
-/plugin marketplace add motchi-solutions/encryption-audit
-/plugin install encryption-audit@encryption-audit-skill
-
-# or copy the folder
-git clone https://github.com/motchi-solutions/encryption-audit
-cp -r encryption-audit/skills/encryption-audit ~/.claude/skills/        # for you, in every project
-cp -r encryption-audit/skills/encryption-audit <project>/.claude/skills/   # for one project
-```
-
-**Codex, Cursor and other agents**
+**Claude Code plugin** (tested with Claude Code 2.1.336)
 
 ```
-# one command, using the open "skills" installer (VERIFY the command and the agent names in its README)
-npx skills add motchi-solutions/encryption-audit
-# or with the GitHub CLI (VERIFY: gh skill install ...)
-gh skill install motchi-solutions/encryption-audit
+claude plugin marketplace add motchi-solutions/encryption-audit
+claude plugin install encryption-audit@encryption-audit-skill
 ```
 
-Or copy `skills/encryption-audit/` into your agent's skills folder by hand. The folder names differ between tools and change between versions (for example `.agents/skills/`, `.codex/skills/`, `.cursor/skills/`): **VERIFY in your tool's documentation**. If your agent has no skills folder, add a line to its rules file that says: "For crypto audits, read and follow `skills/encryption-audit/SKILL.md`."
+You can also type `/plugin marketplace add motchi-solutions/encryption-audit` and `/plugin install encryption-audit@encryption-audit-skill` inside Claude Code.
+
+**`npx skills`** (the open [skills](https://www.npmjs.com/package/skills) installer; needs Node.js 22.20 or newer; tested with Node 26.14 and skills 1.10.1)
+
+```
+DO_NOT_TRACK=1 npx skills add motchi-solutions/encryption-audit --skill encryption-audit
+```
+
+Add `--agent claude-code`, `--agent codex` or `--agent cursor` to choose where it installs. **The `skills` command collects anonymous usage data.** `DO_NOT_TRACK=1` (or `DISABLE_TELEMETRY=1`) turns it off. This skill itself sends nothing.
+
+**GitHub CLI** (`gh skill` is a **preview** feature and may change; tested with gh 2.104.0)
+
+```
+gh skill install motchi-solutions/encryption-audit encryption-audit@v0.1.0
+```
+
+Change `v0.1.0` to the release you want. It installs for the agent you choose with `--agent`, at project or user scope (`--scope`).
+
+**By hand, from a release** (tested)
+
+Download `encryption-audit-<version>.zip` from the [releases page](https://github.com/motchi-solutions/encryption-audit/releases), unzip it, and copy the `encryption-audit/` folder into your agent's skills folder. For Claude Code that is `~/.claude/skills/` (all projects) or `<project>/.claude/skills/` (one project). Other agents use other folders: check your tool's documentation.
+
+If your agent has no skills folder, add a line to its rules file that says: "For crypto audits, read and follow `skills/encryption-audit/SKILL.md`."
 
 You need Python 3.7 or newer for the scripts. `git` is needed for the edit modes and `--since`. `openssl` is optional: without it, certificate details are reported as unknown.
 
@@ -61,7 +68,7 @@ python3 skills/encryption-audit/scripts/render-report .encryption-audit/findings
 | `--migrate --plan` | The plan, plus every change as a diff (`--migrate` alone means this) | No |
 | `--migrate --guided` | Applies each diff only after you approve it | Yes, on a new branch |
 | `--migrate --auto` | Applies code, config and test changes by itself. Live actions become steps for you | Yes, on a new branch |
-| `--migrate --live` | `--auto` plus live actions, each one confirmed by you | Yes, plus live systems |
+| `--migrate --live` (**experimental**) | `--auto` plus live actions, each one confirmed by you. Not yet tested against real systems | Yes, plus live systems |
 | `--ci` | Non-interactive, read-only scan for pipelines. Exit 0 pass, 1 findings, 2 error | No |
 
 Modifiers: `--path <dir>`, `--out <dir>` (default `.encryption-audit/`), `--hosts <file>` (the only hosts live tests may touch), `--since <git-ref>`, `--resume`, `--baseline <file>`, `--fail-on <weak|new-qv|qv>`.
@@ -78,7 +85,7 @@ In [examples/](examples/), made from a real run on the test fixtures: [sample-re
 
 ## Privacy
 
-**The skill sends nothing anywhere.** The scripts use no network and no telemetry, and the tests check that. But your **AI agent does send the code it reads to its AI model provider**. Check your own agreements with that provider before you point an agent at sensitive code. The scripts never read `.env` values or secret stores, never print secrets, and report private keys by path and type only. Reports map where your keys live, so keep `.encryption-audit/` out of git (the repo's `.gitignore` already does this for this project).
+**The skill sends nothing anywhere.** The scripts use no network and no telemetry, and the tests check that. (The `npx skills` installer, a separate tool, collects anonymous usage data unless you set `DO_NOT_TRACK=1`.) But your **AI agent does send the code it reads to its AI model provider**. Check your own agreements with that provider before you point an agent at sensitive code. The scripts never read `.env` values or secret stores, never print secrets, and report private keys by path and type only. Reports map where your keys live, so keep `.encryption-audit/` out of git (the repo's `.gitignore` already does this for this project).
 
 ## Disclaimer
 
@@ -88,8 +95,9 @@ This skill helps you find and fix crypto problems. It does **not** guarantee sec
 
 - The scanner matches patterns. It does not run your code, follow variables or resolve templates. It can miss things and can report names found in comments.
 - It cannot see vendor defaults, cloud-console settings, or runtime settings. Those show as UNKNOWN, with what would settle them.
-- Vendor and standards facts are date-stamped, and some are marked VERIFY. They come from web searches and secondary summaries. Re-check before you rely on them: [standards-and-vendors.md](skills/encryption-audit/references/standards-and-vendors.md). A monthly job opens an issue when a fact is older than 180 days.
-- `--migrate --live` and live handshake tests were not exercised against real systems when this version was built.
+- Vendor and standards facts are date-stamped, with a source, and re-checked against primary sources on 2026-12-03: [standards-and-vendors.md](skills/encryption-audit/references/standards-and-vendors.md). A monthly job opens an issue when a fact is older than 180 days. **These facts are still marked VERIFY** because a primary source could not be read: FIPS 206 (FN-DSA) status, HQC status, the EU roadmap milestones, post-quantum support in Azure Key Vault, Managed HSM and Application Gateway, and post-quantum support in Oracle Cloud (OCI) services. In [compliance-mapping.md](skills/encryption-audit/references/compliance-mapping.md): PCI DSS 4.2.1, 3.5.1, 3.6/3.7 and 12.3.3, GDPR Article 32, and Quebec Law 25 section 10.
+- `--migrate --live` is **experimental**. It and live handshake tests were not exercised against real systems.
+- In `--ci`, findings in test code and claims in docs are reported but do not fail the build (use `--include-tests` for test code).
 - Each rule has about one fixture line, so false-positive and miss rates on real code are not measured.
 
 ## Safety

@@ -40,7 +40,7 @@ Full detail: [references/options.md](references/options.md). With no options, ru
 | `--migrate --plan` | The plan, plus every change as a diff. (`--migrate` alone means this) | No |
 | `--migrate --guided` | Applies each diff only after the user approves it | Yes, on the audit branch |
 | `--migrate --auto` | Applies code, config and test changes by itself. Live actions become human steps | Yes, on the audit branch |
-| `--migrate --live` | `--auto` plus live actions, each one confirmed | Yes, plus live systems |
+| `--migrate --live` (**experimental**) | `--auto` plus live actions, each one confirmed | Yes, plus live systems |
 | `--ci` | Non-interactive, read-only scan for pipelines | No |
 
 Modifiers: `--path <dir>`, `--out <dir>` (default `.encryption-audit/`), `--hosts <file>`, `--since <git-ref>`, `--resume`, `--baseline <file>`, `--fail-on <weak|new-qv|qv>`.
@@ -101,7 +101,7 @@ Order: 01, then 02, then the rest by priority.
 - **`--plan`:** write `migration-plan.md` and one `.patch` per change in `<out>/diffs/`. Edit nothing else.
 - **`--guided`:** show each change as a diff, apply it only after the user approves that change, add or update tests, commit.
 - **`--auto`:** apply code, config and test changes on the audit branch yourself, in small commits (one fix type each, finding IDs in the message). Write live actions as human steps.
-- **`--live`:** as `--auto`, then handle live actions one by one under [references/live-actions.md](references/live-actions.md): exact command, dry run, rollback, a "yes" for that one action ("yes to all" is never accepted). Never destroy keys, revoke a CA, delete data, or touch production without the user naming the environment.
+- **`--live` (experimental: it has not been tested against real systems; say so to the user before you start, and suggest `--plan` or `--auto` first):** as `--auto`, then handle live actions one by one under [references/live-actions.md](references/live-actions.md): exact command, dry run, rollback, a "yes" for that one action ("yes to all" is never accepted). Never destroy keys, revoke a CA, delete data, or touch production without the user naming the environment.
 
 Before every commit run `python3 scripts/staged-secret-check <repo>`. If it finds anything, abort the commit. Do not edit lockfiles by hand. Ask before running a package manager. Ask before committing reports, and suggest gitignoring `<out>`.
 

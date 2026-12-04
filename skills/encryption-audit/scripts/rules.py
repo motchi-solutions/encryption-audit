@@ -40,7 +40,7 @@ CTX_SEC = r"(?i)(token|secret|key|password|passwd|nonce|salt|session|otp|\biv\b|
 class Rule(object):
     def __init__(self, rid, eco, globs, pattern, cls, kind, algo, purpose, fix, conf="High",
                  ctx=None, ctx_file=None, life=None, cat=None, fam=None, sens=False,
-                 mapper=None, prio=None, flags=()):
+                 mapper=None, prio=None, flags=(), excl=()):
         self.id = rid
         self.eco = eco
         self.globs = tuple(globs)
@@ -60,6 +60,7 @@ class Rule(object):
         self.mapper = mapper
         self.prio = prio
         self.flags = tuple(flags)
+        self.excl = tuple(excl)  # file name globs this rule must not read
 
 
 RULES = []
@@ -147,7 +148,7 @@ def m_sslmode(m, rule):
         return dict(cls=WEAK, algo="DB TLS not enforced (" + v + ")", fam="tls-legacy")
     if v in ("require", "required"):
         return dict(cls=QV, conf="Medium", algo="DB TLS required, server not verified", kind="key-exchange", fix="Use sslmode=verify-full, then plan hybrid key exchange")
-    return dict(cls=QV, algo="DB TLS with server verification", kind="key-exchange", fix="Keep verification on. Plan hybrid key exchange when the database and driver support it (VERIFY)")
+    return dict(cls=QV, algo="DB TLS with server verification", kind="key-exchange", fix="Keep verification on. Plan hybrid key exchange when the database and driver support it")
 
 
 def m_kms_spec(m, rule):
@@ -204,9 +205,9 @@ def m_ssh_algos(m, rule):
     if d == "kexalgorithms":
         if any(re.search(r"mlkem|sntrup", t) for t in low):
             return dict(cls=PQ, algo="SSH hybrid post-quantum key exchange", kind="key-exchange")
-        return dict(cls=QV, algo="SSH classical key exchange", kind="key-exchange", fix="Add mlkem768x25519-sha256 first on OpenSSH 10+ (VERIFY), keep a classical fallback")
+        return dict(cls=QV, algo="SSH classical key exchange", kind="key-exchange", fix="Add mlkem768x25519-sha256 first (the default since OpenSSH 10.0), keep a classical fallback")
     if d in ("hostkeyalgorithms", "pubkeyacceptedalgorithms", "pubkeyacceptedkeytypes"):
-        return dict(cls=QV, algo="SSH signature algorithms", kind="signature", fix="Keep Ed25519 for now. Plan PQ host and user keys when OpenSSH supports them (VERIFY)")
+        return dict(cls=QV, algo="SSH signature algorithms", kind="signature", fix="Keep Ed25519 for now. Plan PQ host and user keys when OpenSSH supports them")
     return dict(cls=SAFE, algo="SSH " + d, kind="symmetric" if d == "ciphers" else "mac")
 
 
@@ -249,7 +250,7 @@ R("COM-STATIC-IV", C, ALLCODE,
 R("COM-FASTHASH-PW", C, ALLCODE, r"(?i)\b(md5|sha1|sha-?256|sha-?512)\w*\(.{0,40}(password|passwd|pwd)", WEAK, "password-hash",
   "Fast hash used for passwords", "Passwords hashed with a fast general-purpose hash", "Use Argon2id, with rehash-on-login", conf="Medium", fam="fastHash", cat="pw")
 R("COM-PBKDF2-LOWITER", C, ALLCODE, r"(?i)\biterations?\b\s*[:=]\s*(?:\d{1,4}|[1-9]\d{4})\b(?!\d)", WEAK, "password-hash",
-  "Low KDF iteration count", "Password or key derivation with a low iteration count", "Use Argon2id, or PBKDF2-HMAC-SHA256 with 600000+ iterations (VERIFY current OWASP value)",
+  "Low KDF iteration count", "Password or key derivation with a low iteration count", "Use Argon2id, or PBKDF2-HMAC-SHA256 with 600000+ iterations (OWASP, checked 2026-12-03)",
   conf="Low", ctx=r"(?i)(pbkdf2|kdf|derive|password)", fam="pbkdf2", cat="pw")
 R("COM-CBC", C, ALLCODE, r"(?i)(aes(?:[-_/.]?(?P<bits>128|192|256))?[-_/.]?cbc|MODE_CBC\b|CipherMode\.CBC)", UNK, "symmetric", "AES-CBC",
   "AES in CBC mode is not authenticated by itself", "Move to AES-256-GCM, or confirm a MAC is applied (encrypt-then-MAC)", conf="Medium", cat="sym")
@@ -393,11 +394,11 @@ R("JAVA-BOUNCYCASTLE", "java", JAVA, r"(Security\.addProvider\(\s*new\s+BouncyCa
 R("ANDROID-KEYSTORE-KEY", "android", JAVA, r"KeyProperties\.KEY_ALGORITHM_(RSA|EC)\b", QV, "public-key", "RSA/EC (Android Keystore)", "Hardware-backed classical key", "Plan migration when Keystore supports PQ", conf="Medium", fam="classical")
 R("ANDROID-ECB", "android", JAVA, r"KeyProperties\.BLOCK_MODE_ECB", WEAK, "symmetric", "ECB mode (Android Keystore)", "ECB mode leaks patterns", "Use BLOCK_MODE_GCM", fam="sym-weak", cat="sym")
 R("ANDROID-TINK-AEAD", "android", JAVA, r"(AeadKeyTemplates\.AES(128|256)_(GCM|CTR_HMAC_SHA256|EAX)|AesGcmKeyManager)", SAFE, "symmetric", "Tink AEAD", "Authenticated encryption via Tink", "Keep", fam="sym-aead", cat="sym")
-R("ANDROID-TINK-SIGN", "android", JAVA, r"(SignatureKeyTemplates\.(ECDSA|ED25519|RSA)\w*|HybridKeyTemplates\.\w*ECIES\w*)", QV, "signature", "Tink classical public-key", "Classical signatures or ECIES", "Plan PQ templates when Tink supports them (VERIFY)", conf="Medium", fam="classical")
+R("ANDROID-TINK-SIGN", "android", JAVA, r"(SignatureKeyTemplates\.(ECDSA|ED25519|RSA)\w*|HybridKeyTemplates\.\w*ECIES\w*)", QV, "signature", "Tink classical public-key", "Classical signatures or ECIES", "Plan PQ templates when Tink supports them", conf="Medium", fam="classical")
 R("ANDROID-CLEARTEXT", "android", ("androidmanifest.xml", "network_security_config*.xml"), r"(usesCleartextTraffic\s*=\s*\"true\"|cleartextTrafficPermitted\s*=\s*\"true\")", WEAK, "tls-config", "Cleartext traffic allowed", "App allows plain HTTP", "Set it to false", fam="tls-legacy", cat="tls")
 
 # ================================================================ C# / .NET
-R("CS-RSA", "dotnet", CS, r"(RSA\.Create|RSACryptoServiceProvider|RSACng)\((?:\s*(?P<bits>\d{3,5}))?", QV, "public-key", "RSA", "RSA keys", "Plan ML-DSA/ML-KEM (ML-KEM and ML-DSA are in .NET 10: VERIFY)", fam="classical")
+R("CS-RSA", "dotnet", CS, r"(RSA\.Create|RSACryptoServiceProvider|RSACng)\((?:\s*(?P<bits>\d{3,5}))?", QV, "public-key", "RSA", "RSA keys", "Plan ML-DSA/ML-KEM (ML-KEM and ML-DSA are in .NET 10, per a Microsoft blog)", fam="classical")
 R("CS-RSA-PKCS1-ENC", "dotnet", CS, r"RSAEncryptionPadding\.Pkcs1|\.Encrypt\([^)]*,\s*false\)", WEAK, "key-exchange", "RSA PKCS#1 v1.5 encryption", "PKCS#1 v1.5 encryption is open to padding oracle attacks", "Use OAEP, then plan ML-KEM", conf="Medium")
 R("CS-ECDSA", "dotnet", CS, r"(ECDsa\.Create|ECDsaCng|ECCurve\.)", QV, "signature", "ECDSA", "Elliptic curve signatures", "Plan ML-DSA or hybrid", fam="classical")
 R("CS-ECDH", "dotnet", CS, r"(ECDiffieHellman(Cng)?\.Create|ECDiffieHellmanCng|new ECDiffieHellman)", QV, "key-exchange", "ECDH", "Elliptic curve key exchange", "Plan ML-KEM or hybrid", fam="classical")
@@ -414,7 +415,7 @@ R("RS-EC", "rust", RS, r"(\bp256::|\bp384::|\bk256::|signature::ECDSA_\w+|signat
 R("RS-HASH-WEAK", "rust", RS, r"(\bmd5::|\bMd5\b|\bsha1::|\bSha1\b)", WEAK, "hash", "MD5/SHA-1", "Broken hash", "Use SHA-256 (or SHA-3)", conf="Medium")
 R("RS-AEAD", "rust", RS, r"(aead::(AES_256_GCM|AES_128_GCM|CHACHA20_POLY1305)|\bAes256Gcm\b|\bAes128Gcm\b|\bChaCha20Poly1305\b)", SAFE, "symmetric", "AEAD cipher", "Authenticated encryption", "Keep. Check that nonces are never reused", fam="sym-aead", cat="sym")
 R("RS-TLS-VERIFY-OFF", "rust", RS, r"(danger_accept_invalid_certs\(\s*true\s*\)|danger_accept_invalid_hostnames\(\s*true\s*\)|\.dangerous\(\))", WEAK, "tls-config", "TLS certificate checks off", "Certificate checks are turned off", "Remove it. Add the private CA as a root instead")
-R("RS-RUSTLS", "rust", RS, r"\brustls::(ClientConfig|ServerConfig)", QV, "tls-config", "rustls TLS", "TLS via rustls (classical groups unless a PQ provider is set)", "Enable a hybrid ML-KEM group in the crypto provider (VERIFY version)", conf="Medium", fam="classical")
+R("RS-RUSTLS", "rust", RS, r"\brustls::(ClientConfig|ServerConfig)", QV, "tls-config", "rustls TLS", "TLS via rustls (classical groups unless a PQ provider is set)", "Enable a hybrid ML-KEM group in the crypto provider if your rustls version offers one", conf="Medium", fam="classical")
 
 # ================================================================ C / C++
 R("C-OPENSSL-RSA", "cpp", CC, r"(RSA_generate_key\w*|RSA_public_encrypt|RSA_private_decrypt|EVP_PKEY_RSA\b|EVP_PKEY_CTX_set_rsa_keygen_bits\(\s*\w+\s*,\s*(?P<bits>\d+))", QV, "public-key", "RSA", "RSA keys", "Plan ML-DSA/ML-KEM (OpenSSL 3.5+) or hybrid", fam="classical")
@@ -448,8 +449,8 @@ R("RB-TLS-LEGACY", "ruby", RB, r"ssl_version\s*=\s*:?['\"]?(SSLv\w+|TLSv1|TLSv1_
 # ================================================================ Swift / Objective-C / iOS
 R("SW-HASH-WEAK", "swift", SW, r"(Insecure\.(MD5|SHA1)|CC_MD5\(|CC_SHA1\(|CC_SHA1_\w+)", WEAK, "hash", "MD5/SHA-1", "Broken hash", "Use SHA256 from CryptoKit")
 R("SW-CIPHER-WEAK", "swift", SW, r"(kCCAlgorithmRC4|kCCOptionECBMode|kCCAlgorithmDES)", WEAK, "symmetric", "DES/RC4/ECB (CommonCrypto)", "Weak cipher or mode", "Use AES.GCM or ChaChaPoly from CryptoKit", fam="sym-weak", cat="sym")
-R("SW-CRYPTOKIT-PK", "swift", SW, r"(Curve25519\.(KeyAgreement|Signing)|P256\.(KeyAgreement|Signing)|P384\.(KeyAgreement|Signing)|P521\.(KeyAgreement|Signing))", QV, "public-key", "Curve25519/P-256/P-384/P-521", "Elliptic curve keys", "Plan MLKEM/MLDSA from CryptoKit (OS version needed: VERIFY)", fam="classical")
-R("SW-SECKEY", "swift", SW, r"(kSecAttrKeyTypeRSA|kSecAttrKeyTypeEC\w*|SecKeyCreateRandomKey)", QV, "public-key", "RSA/EC (Security framework)", "Classical Keychain keys", "Plan migration when the OS supports PQ keys (VERIFY)", conf="Medium", fam="classical")
+R("SW-CRYPTOKIT-PK", "swift", SW, r"(Curve25519\.(KeyAgreement|Signing)|P256\.(KeyAgreement|Signing)|P384\.(KeyAgreement|Signing)|P521\.(KeyAgreement|Signing))", QV, "public-key", "Curve25519/P-256/P-384/P-521", "Elliptic curve keys", "Plan MLKEM/MLDSA from CryptoKit (check the minimum OS version)", fam="classical")
+R("SW-SECKEY", "swift", SW, r"(kSecAttrKeyTypeRSA|kSecAttrKeyTypeEC\w*|SecKeyCreateRandomKey)", QV, "public-key", "RSA/EC (Security framework)", "Classical Keychain keys", "Plan migration when the OS offers post-quantum keys", conf="Medium", fam="classical")
 R("SW-AEAD", "swift", SW, r"(AES\.GCM|ChaChaPoly)\b", SAFE, "symmetric", "AES-GCM / ChaChaPoly", "Authenticated encryption", "Keep", fam="sym-aead", cat="sym")
 R("SW-KEYCHAIN-ALWAYS", "swift", SW, r"kSecAttrAccessibleAlways\w*", WEAK, "key-material", "Keychain item readable when locked", "Data protection is weak for this item", "Use kSecAttrAccessibleWhenUnlockedThisDeviceOnly", conf="Medium")
 R("SW-ATS-OFF", "swift", ("info.plist",), r"NSAllowsArbitraryLoads", WEAK, "tls-config", "App Transport Security off", "Allows plain HTTP connections", "Remove it and use HTTPS only", conf="Medium", fam="tls-legacy", cat="tls")
@@ -501,10 +502,10 @@ R("IAC-RSA-BITS", I, IACF, r"(?i)\b(rsa_?bits|key_?size)[\"']?\s*[:=]\s*[\"']?(?
 R("IAC-ACM-KEYALG", I, IACF, r"(?i)\bkey_algorithm[\"']?\s*[:=]\s*[\"']?(?P<spec>RSA_\d+|EC_\w+)", QV, "public-key", "ACM certificate key algorithm", "Certificate key algorithm", "Plan hybrid or ML-DSA certificates when the CA supports them",
   mapper=m_acm, fam="classical")
 R("IAC-TLS-POLICY-LEGACY", I, IACF, r"(?i)ELBSecurityPolicy-(?:2016-08|TLS-1-0-\d{4}-\d{2}|TLS-1-1-\d{4}-\d{2}|FS-2018-06|FS-1-1-2019-08)\b", WEAK, "tls-config", "Legacy load balancer TLS policy",
-  "Policy allows TLS 1.0 or 1.1", "Use a TLS 1.2+ policy, or a PQ policy (VERIFY name)", fam="tls-legacy", cat="tls")
-R("IAC-TLS-POLICY-PQ", I, IACF, r"ELBSecurityPolicy-\S*PQ\S*", PQ, "key-exchange", "Load balancer PQ TLS policy", "Policy that offers hybrid post-quantum key exchange", "Keep. Check that clients negotiate it (VERIFY policy name)", conf="Medium", fam="pq", cat="pq")
+  "Policy allows TLS 1.0 or 1.1", "Use a TLS 1.2+ policy, or a policy with PQ in its name (for example ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09)", fam="tls-legacy", cat="tls")
+R("IAC-TLS-POLICY-PQ", I, IACF, r"ELBSecurityPolicy-\S*PQ\S*", PQ, "key-exchange", "Load balancer PQ TLS policy", "Policy that offers hybrid post-quantum key exchange", "Keep. Check that clients negotiate it", conf="Medium", fam="pq", cat="pq")
 R("IAC-TLS-POLICY-MODERN", I, IACF, r"ELBSecurityPolicy-(?!\S*PQ)(?:TLS13|TLS-1-2|FS-1-2)\S*", QV, "key-exchange", "Load balancer TLS policy (classical)", "TLS 1.2 or 1.3 policy without post-quantum groups",
-  "Switch to a hybrid PQ policy where the vendor offers one (VERIFY)", fam="tls-modern", cat="tls")
+  "Switch to a policy with PQ in its name where your vendor offers one", fam="tls-modern", cat="tls")
 R("IAC-CF-MINTLS", I, IACF, r"(?i)\bminimum_?protocol_?version[\"']?\s*[:=]\s*[\"']?(?P<v>SSLv3|TLSv1(?:_2016|\.1_2016)?)\b", WEAK, "tls-config", "CloudFront minimum TLS", "Viewer TLS minimum allows old versions",
   "Use TLSv1.2_2021 or newer", fam="tls-legacy", cat="tls")
 R("IAC-CDK-CF-TLS", I, ALLCODE, r"SecurityPolicyProtocol\.(SSL_V3|TLS_V1\b|TLS_V1_2016|TLS_V1_1_2016)", WEAK, "tls-config", "CDK CloudFront legacy TLS", "Viewer TLS minimum allows old versions",
@@ -514,26 +515,26 @@ R("K8S-MTLS-OFF", "k8s-mesh", YAML, r"^\s*mode:\s*DISABLE\s*$", WEAK, "tls-confi
   ctx_file=r"istio\.io", fam="tls-legacy", cat="tls")
 R("K8S-MTLS-PERMISSIVE", "k8s-mesh", YAML, r"^\s*mode:\s*PERMISSIVE\s*$", UNK, "tls-config", "Mesh mTLS permissive", "Mesh accepts plain-text traffic as well as mTLS", "Move to STRICT once all workloads have sidecars",
   ctx_file=r"istio\.io", conf="Medium")
-R("K8S-MTLS-ON", "k8s-mesh", YAML, r"^\s*mode:\s*(STRICT|ISTIO_MUTUAL|MUTUAL)\s*$", QV, "tls-config", "Mesh mTLS on", "Mesh traffic uses mTLS with classical certificates", "Plan PQ-capable mesh certificates and groups when your mesh supports them (VERIFY)",
+R("K8S-MTLS-ON", "k8s-mesh", YAML, r"^\s*mode:\s*(STRICT|ISTIO_MUTUAL|MUTUAL)\s*$", QV, "tls-config", "Mesh mTLS on", "Mesh traffic uses mTLS with classical certificates", "Plan PQ-capable mesh certificates and groups when your mesh supports them",
   ctx_file=r"istio\.io", conf="Medium", life="long", fam="classical")
-R("K8S-LINKERD-INJECT", "k8s-mesh", YAML, r"linkerd\.io/inject:\s*[\"']?enabled", QV, "tls-config", "Linkerd mTLS", "Linkerd adds mTLS (classical identity certificates by default: VERIFY)", "Check the trust anchor lifetime and algorithm", conf="Low", fam="classical")
+R("K8S-LINKERD-INJECT", "k8s-mesh", YAML, r"linkerd\.io/inject:\s*[\"']?enabled", QV, "tls-config", "Linkerd mTLS", "Linkerd adds mTLS (check the algorithm of its identity certificates)", "Check the trust anchor lifetime and algorithm", conf="Low", fam="classical")
 R("K8S-CM-SIZE", "k8s-mesh", YAML, r"^\s*size:\s*(?P<bits>512|768|1024)\s*$", WEAK, "public-key", "cert-manager RSA key size", "RSA key under 2048 bits", "Use 3072 or ECDSA P-256", ctx_file=r"cert-manager\.io|kind:\s*Certificate")
 R("K8S-INGRESS-PROTOCOLS", "k8s-mesh", YAML, r"(?i)ssl-protocols[\"']?\s*:\s*[\"']?(?P<list>[A-Za-z0-9. ]+)", WEAK, "tls-config", "Ingress TLS protocols", "TLS versions the ingress accepts", "Use TLSv1.2 TLSv1.3", mapper=m_tls_list, cat="tls")
 
 # ================================================================ Cloud KMS, HSM, CDN, load balancers
 K = "cloud-kms-cdn-lb"
-R("KMS-AWS-KEYSPEC", K, IACF + ALLCODE, r"(?i)(?:key_spec|customer_master_key_spec|KeySpec|KeySpec\.)[\"']?\s*[:=]?\s*[\"']?(?P<spec>RSA_\d+|ECC_\w+|SYMMETRIC_DEFAULT|HMAC_\d+|ML_DSA_\d+)\b", QV, "public-key", "AWS KMS key spec", "KMS key type", "Plan ML-DSA keys (KMS supports them: VERIFY) for new signing keys",
+R("KMS-AWS-KEYSPEC", K, IACF + ALLCODE, r"(?i)(?:key_spec|customer_master_key_spec|KeySpec|KeySpec\.)[\"']?\s*[:=]?\s*[\"']?(?P<spec>RSA_\d+|ECC_\w+|SYMMETRIC_DEFAULT|HMAC_\d+|ML_DSA_\d+)\b", QV, "public-key", "AWS KMS key spec", "KMS key type", "Plan ML-DSA keys (AWS KMS supports ML-DSA keys) for new signing keys",
   mapper=m_kms_spec, fam="classical")
-R("KMS-GCP-ALGORITHM", K, IACF, r"(?i)\balgorithm[\"']?\s*[:=]\s*[\"'](?P<spec>(?:RSA_SIGN|RSA_DECRYPT|EC_SIGN|GOOGLE_SYMMETRIC|PQ_SIGN|ML_KEM|KEM_XWING|HMAC_)\w*)[\"']", QV, "public-key", "GCP KMS algorithm", "KMS key type (names: VERIFY)",
-  "Plan ML-DSA/ML-KEM keys (Cloud KMS reports support: VERIFY)", mapper=m_gcp_kms, fam="classical")
-R("KMS-AZURE-KEYTYPE", K, IACF, r"\bkey_type[\"']?\s*[:=]\s*[\"'](RSA|RSA-HSM|EC|EC-HSM)[\"']", QV, "public-key", "Azure Key Vault key type", "Classical Key Vault key", "Check Azure PQ support (VERIFY) before choosing a replacement", conf="Medium", fam="classical")
+R("KMS-GCP-ALGORITHM", K, IACF, r"(?i)\balgorithm[\"']?\s*[:=]\s*[\"'](?P<spec>(?:RSA_SIGN|RSA_DECRYPT|EC_SIGN|GOOGLE_SYMMETRIC|PQ_SIGN|ML_KEM|KEM_XWING|HMAC_)\w*)[\"']", QV, "public-key", "GCP KMS algorithm", "KMS key type (names come from Google docs and change)",
+  "Plan ML-DSA/ML-KEM keys (Google Cloud KMS lists ML-KEM, ML-DSA and SLH-DSA keys)", mapper=m_gcp_kms, fam="classical")
+R("KMS-AZURE-KEYTYPE", K, IACF, r"\bkey_type[\"']?\s*[:=]\s*[\"'](RSA|RSA-HSM|EC|EC-HSM)[\"']", QV, "public-key", "Azure Key Vault key type", "Classical Key Vault key", "Check Azure's current post-quantum support before choosing a replacement", conf="Medium", fam="classical")
 R("CDN-MIN-TLS", K, IACF, r"(?i)\b(?:min_tls_version|minimum_tls_version|minTlsVersion|minimumTlsVersion)[\"']?\s*[:=]\s*[\"']?(?P<ver>[A-Za-z_.0-9]+)", WEAK, "tls-config", "CDN / cloud TLS minimum", "Lowest TLS version the service accepts",
   "Set the minimum to TLS 1.2 or higher", mapper=m_tls_version, cat="tls")
 
 # ================================================================ Secret managers
 S = "secret-managers"
 R("SM-VAULT-TRANSIT-SYM", S, IACF + ("*.sh",), r"(?i)\btype\s*[=:]\s*[\"']?(aes128-gcm96|aes256-gcm96|chacha20-poly1305)\b", SAFE, "symmetric", "Vault Transit symmetric key", "Authenticated symmetric key", "Keep", fam="sym-aead", cat="sym")
-R("SM-VAULT-TRANSIT-ASYM", S, IACF + ("*.sh",), r"(?i)\btype\s*[=:]\s*[\"']?(rsa-2048|rsa-3072|rsa-4096|ecdsa-p256|ecdsa-p384|ecdsa-p521|ed25519)\b", QV, "public-key", "Vault Transit asymmetric key", "Classical Transit key", "Plan PQ key types when Vault offers them (VERIFY)", fam="classical")
+R("SM-VAULT-TRANSIT-ASYM", S, IACF + ("*.sh",), r"(?i)\btype\s*[=:]\s*[\"']?(rsa-2048|rsa-3072|rsa-4096|ecdsa-p256|ecdsa-p384|ecdsa-p521|ed25519)\b", QV, "public-key", "Vault Transit asymmetric key", "Classical Transit key", "Plan PQ key types when Vault offers them", fam="classical")
 R("SM-VAULT-PKI-KEYBITS", S, IACF + ("*.sh",), r"(?i)\bkey_bits\s*[=:]\s*[\"']?(?P<bits>\d{3,5})\b", QV, "public-key", "Vault PKI key_bits", "Key size for issued certificates", "Use RSA 3072+ or EC P-256 for now", conf="Medium", fam="classical")
 R("SM-VAULT-SEAL", S, IACF, r"^\s*seal\s+[\"'](awskms|gcpckms|azurekeyvault|transit|pkcs11|ocikms|alicloudkms)[\"']", UNK, "key-material", "Vault seal", "Vault auto-unseal with an external key", "Record the key type of the seal key (see the KMS rules)", conf="Medium")
 R("SM-CLOUD-SECRET-STORE", S, IACF, r"\b(aws_secretsmanager_secret|aws_ssm_parameter|azurerm_key_vault_secret|google_secret_manager_secret|AWS::SecretsManager::Secret)\b", UNK, "key-material", "Cloud secret store", "A secret store is defined. Contents are not read", "Check the KMS key that encrypts it and the rotation settings", conf="Medium")
@@ -550,7 +551,7 @@ R("KEY-SSH-PUB-DSS", KC, ("*.pub", "authorized_keys", "known_hosts"), r"^(?:[^#\
 R("KEY-SSH-PUB-EC", KC, ("*.pub", "authorized_keys", "known_hosts"), r"^(?:[^#\n]*\s)?(?:ecdsa-sha2-nistp\d+|ssh-ed25519|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com)\s+[A-Za-z0-9+/=]+", QV, "signature", "SSH EC/Ed25519 public key", "Elliptic curve SSH key",
   "Keep for now. Plan PQ SSH when keys support it", life="long", fam="classical")
 R("KEY-SSH-CONFIG", KC, ("sshd_config", "ssh_config", "*.conf", "config"), r"(?i)^\s*(?P<dir>Ciphers|MACs|KexAlgorithms|HostKeyAlgorithms|PubkeyAcceptedAlgorithms|PubkeyAcceptedKeyTypes)\s+(?P<list>\S+)", WEAK, "tls-config", "SSH algorithm list",
-  "Algorithms the SSH client or server accepts", "Remove CBC, 3DES, SHA-1 and DSA. Add mlkem768x25519-sha256 on OpenSSH 10+ (VERIFY)", mapper=m_ssh_algos)
+  "Algorithms the SSH client or server accepts", "Remove CBC, 3DES, SHA-1 and DSA. Add mlkem768x25519-sha256 (the default since OpenSSH 10.0)", mapper=m_ssh_algos)
 R("KEY-PGP-PUBLIC", KC, ALLTEXT, r"-----BEGIN PGP PUBLIC KEY BLOCK-----", QV, "public-key", "PGP public key", "PGP public key (algorithm not read)", "Check the key type. Plan a PQ OpenPGP key when your tools support it", conf="Low", life="long", fam="classical")
 R("KEY-KEYSTORE-FILE", KC, ("__file_only__",), r"(?!)", UNK, "key-material", "Keystore file", "A keystore (PKCS#12 or JKS) is stored in the repository. It may hold private keys",
   "Check whether it holds private keys. If so, treat as exposed and rotate", conf="Medium", flags=("possible-incident",))
@@ -576,10 +577,10 @@ R("ID-COOKIE-INSECURE", ID, ALLCODE + CONF, r"(?i)(SESSION_COOKIE_SECURE\s*[:=]\
 # ================================================================ Supply chain
 SC = "supply-chain"
 R("SC-OPENSSL-VERSION", SC, ("dockerfile", "*.dockerfile", "*.yml", "*.yaml", "*.sh", "*.env", "makefile"), r"(?i)\bOPENSSL_VERSION[\"']?\s*[:=]\s*[\"']?(?P<ver>\d+\.\d+(?:\.\d+)?\w*)", QV, "tls-config", "OpenSSL version",
-  "The OpenSSL version this build declares", "Move to OpenSSL 3.5+ for default hybrid ML-KEM (VERIFY LTS)", mapper=m_openssl_ver, conf="Medium")
+  "The OpenSSL version this build declares", "Move to OpenSSL 3.5 or later (LTS, supported until 2030-04-08) for default hybrid ML-KEM", mapper=m_openssl_ver, conf="Medium")
 R("SC-IMAGE-UNPINNED", SC, ("dockerfile", "*.dockerfile"), r"^FROM\s+(?!scratch\b)(?!\S*@sha256:)(?!\$)\S+", UNK, "other", "Container image not pinned by digest", "Base image can change without notice", "Pin the image by @sha256 digest", conf="Medium")
 R("SC-ACTION-UNPINNED", SC, YAML, r"^\s*-?\s*uses:\s*[\w./-]+@(?![0-9a-f]{40}\b)\S+", UNK, "other", "CI action not pinned to a commit", "A CI step can change without notice", "Pin the action to a full commit hash", conf="Medium", ctx_file=r"(?m)^\s*(jobs|steps):")
-R("SC-CI-SIGSTORE", SC, YAML + ("makefile", "*.sh"), r"(?i)(\bcosign\b|sigstore/|actions/attest|slsa-framework)", QV, "signature", "Sigstore / attestations", "Artifact signing with Sigstore (classical keys by default: VERIFY)", "Track Sigstore PQ plans. Keep verification policies strict", conf="Medium", life="long", fam="classical")
+R("SC-CI-SIGSTORE", SC, YAML + ("makefile", "*.sh"), r"(?i)(\bcosign\b|sigstore/|actions/attest|slsa-framework)", QV, "signature", "Sigstore / attestations", "Artifact signing with Sigstore (check which key type your setup uses)", "Track Sigstore PQ plans. Keep verification policies strict", conf="Medium", life="long", fam="classical")
 R("SC-CI-GPG", SC, YAML + ("makefile", "*.sh"), r"(?i)(\bgpg2?\b\s+(--)?(sign|armor|detach-sign|import|verify|-s\b)|ghaction-import-gpg|gpgsign|--gpg-sign)", QV, "signature", "GPG signing", "Artifact or commit signing with GPG", "Plan PQ OpenPGP when tools support it", conf="Medium", life="long", fam="classical")
 R("SC-CI-OIDC", SC, YAML, r"(id-token:\s*write|token\.actions\.githubusercontent\.com|role-to-assume|workload_identity_provider|azure/login)", UNK, "token", "CI OIDC trust", "CI jobs get cloud access with short-lived OIDC tokens",
   "Check the subject and audience conditions on the cloud side", conf="Medium")
@@ -600,11 +601,17 @@ RULE_BY_ID = {r.id: r for r in RULES}
 assert len(RULE_BY_ID) == len(RULES), "duplicate rule id"
 
 
+# Release notes and change logs describe the past ("we moved from MD5 to SHA-256"). They are not claims about today.
+CHANGELOG_GLOBS = ("changelog*", "changes*", "history*", "news*", "release-notes*", "releases*")
+for _r in RULES:
+    if _r.eco == "docs":
+        _r.excl = CHANGELOG_GLOBS
+
 # ---- derived rules (made by scan, not by a line regex) ----
 def _add_derived():
     for rid, eco, cls, algo, purpose, fix, conf in (
         ("SC-LIB", "supply-chain", UNK, "Crypto library", "A crypto library is in a lockfile or manifest. Its version is recorded", "Keep libraries current. Check that algorithms are named in code findings", "High"),
-        ("SC-LIB-WEAK", "supply-chain", WEAK, "Crypto library (known-weak version)", "A crypto library version with known problems (VERIFY each advisory)", "Upgrade with the package manager (ask before running it)", "Medium"),
+        ("SC-LIB-WEAK", "supply-chain", WEAK, "Crypto library (known-weak version)", "A crypto library version with published security advisories (see references/detection/supply-chain.md)", "Upgrade with the package manager (ask before running it)", "Medium"),
         ("SC-NOHASH", "supply-chain", UNK, "Dependencies without hash pins", "Python requirements are not pinned with hashes", "Use pip-compile --generate-hashes or a lockfile with hashes", "Medium"),
     ):
         RULES.append(Rule(rid, eco, ("__derived__",), r"(?!)", cls, "other", algo, purpose, fix, conf=conf,

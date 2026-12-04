@@ -358,7 +358,8 @@
               "possible-incident",
               "needs-openssl",
               "doc-claim",
-              "doc-mismatch"
+              "doc-mismatch",
+              "test-code"
             ]
           }
         },

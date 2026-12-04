@@ -18,7 +18,7 @@ Hard rules: no homemade token formats. Use a maintained JWT or JOSE library. Pin
    4. Wait longer than the longest token lifetime.
    5. Remove key A from the JWKS.
 5. **Keep tokens short-lived** (minutes to an hour) with refresh tokens. This keeps tokens at P4 priority.
-6. **Prepare for a new algorithm.** The same overlap method works for adding a PQ or hybrid JOSE algorithm later (the IETF JOSE work on ML-DSA is not final: VERIFY before adopting).
+6. **Prepare for a new algorithm.** The same overlap method works for adding a PQ or hybrid JOSE algorithm later (check the status of the IETF JOSE work on ML-DSA before adopting).
 
 ### Code patterns
 

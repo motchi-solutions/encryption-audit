@@ -65,6 +65,12 @@
    2,
    "SC-LIB",
    "UNKNOWN"
+  ],
+  [
+   "sub/package-lock.json",
+   6,
+   "SC-LIB-WEAK",
+   "WEAK"
   ]
  ],
  "third_parties": []
