@@ -949,6 +949,38 @@ def test_samples_current():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+# ------------------------------------------------------------------ self-scan (dogfood)
+def test_self_scan():
+    print("self-scan")
+    import datetime
+    ig = json.loads(read(os.path.join(ROOT, ".encryption-audit-ignore")))
+    owner = read(os.path.join(ROOT, ".github", "CODEOWNERS")).split()[-1]
+    today = datetime.date.today()
+    limit = today + datetime.timedelta(days=366)
+    problems = []
+    for e in ig["entries"]:
+        exp = datetime.date.fromisoformat(e["expires"])
+        if e["owner"] != owner:
+            problems.append("owner %s is not the CODEOWNERS team %s" % (e["owner"], owner))
+        if exp < today:
+            problems.append("entry expired on %s: renew it or fix the finding" % e["expires"])
+        if exp > limit:
+            problems.append("expiry %s is more than a year away" % e["expires"])
+        if "id" not in e and not e.get("pattern", {}).get("file"):
+            problems.append("a pattern entry must name a file glob, not only a rule")
+        if len(e["reason"]) < 30:
+            problems.append("reason is too short")
+    check(not problems, "the repo's ignore file has a real reason, the CODEOWNERS team as owner and an expiry under a year", "; ".join(problems))
+    tmp = mktmp()
+    try:
+        r = script("scan", ROOT, "--out", os.path.join(tmp, "o"), "--ci")
+        check(r.returncode == 0, "this repo passes its own scanner in --ci (accepted items listed in .encryption-audit-ignore)", "self-scan failed:\n" + r.stdout.decode()[-600:])
+        d = json.loads(read(os.path.join(tmp, "o", "findings.json")))
+        check(d["summary"]["ignore_expired"] == 0, "no expired ignore entries in the self-scan", "expired ignore entries: %d" % d["summary"]["ignore_expired"])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 # ------------------------------------------------------------------ skill, evals, docs, github files
 TRIGGER_WORDS = re.compile(r"(?i)(encrypt|cryptograph|crypto|\bRSA\b|\bECC\b|ECDSA|ML-KEM|ML-DSA|\bMD5\b|SHA-1|\bTLS\b|quantum|CBOM|\bJWT\b|\bIV\b|AES|signature|encryption keys)")
 
@@ -1255,6 +1287,7 @@ def main():
     test_full_audit()
     test_recall()
     test_samples_current()
+    test_self_scan()
     test_loopback_handshake()
     test_skill()
     test_repo_files()

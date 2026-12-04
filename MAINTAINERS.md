@@ -21,6 +21,10 @@ Owner team: `@motchi-solutions/pqc-skill-admin`.
 3. Run `python3 tests/run-tests` and `python3 skills/encryption-audit/scripts/check-staleness`.
 4. Tag from `main`: `git tag vX.Y.Z` then `git push origin vX.Y.Z`. The `release` workflow runs the tests, takes the notes from the changelog and publishes a zip of `skills/encryption-audit`.
 
+## Self-scan and the ignore file
+
+CI scans this repository with its own scanner (`--ci`). The only accepted items are in `.encryption-audit-ignore`: the generated samples in `examples/`, which quote the weak test fixtures. The skill's own folder is skipped by the scanner. The entry's owner is the CODEOWNERS team and it expires within a year. **When it expires, CI fails on purpose**: re-check the reason and renew the date (keep it to about 6 months), or fix the finding. Never add an entry for production code without a real reason and a named owner.
+
 ## Vendor and standards facts
 
 The owner of the facts in `references/standards-and-vendors.md` and `references/compliance-mapping.md` is `@motchi-solutions/pqc-skill-admin`. The `stale-facts` workflow opens an issue every month when a fact is older than 180 days or has no date. Re-check the source, update the row and its date, and close the issue.

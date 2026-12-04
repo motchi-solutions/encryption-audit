@@ -15,5 +15,7 @@ jobs:
           persist-credentials: false
       - name: Tests (fixtures, schemas, secret scan, git-safety, evals)
         run: python3 tests/run-tests
+      - name: Self-scan (this repo must pass its own scanner)
+        run: python3 skills/encryption-audit/scripts/scan . --out "$RUNNER_TEMP/self-scan" --ci
       - name: Facts are fresh
         run: python3 skills/encryption-audit/scripts/check-staleness
