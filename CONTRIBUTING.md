@@ -24,7 +24,7 @@ Edit `skills/encryption-audit/references/standards-and-vendors.md` (or `complian
 python3 tests/run-tests
 ```
 
-Python 3.7 or newer. Nothing to install. The runner covers the fixtures, schemas, features, git rules in every mode, and the trigger evals in `tests/evals/` (24 lines that must trigger the skill and 24 that must not). The trigger check is a simple word match. Please also try new lines in a real agent.
+Python 3.7 or newer. Nothing to install. The runner covers the fixtures, schemas, features, git rules in every mode, and the trigger evals in `tests/evals/` (29 lines that must trigger the skill and 28 that must not). The trigger check is a simple word match. Please also try new lines in a real agent.
 
 ## Regenerate the samples
 

@@ -16,7 +16,7 @@ All notable changes to this project are written here. The format follows [Keep a
 - **Full audit mode (`--audit`)** with `--profile quick|standard|deep` and `--budget`. Method in `references/full-audit/`: guidance versus full mode, reconnaissance, a deterministic coverage ledger, hunting over 19 crypto attack classes (`C-00` to `C-18`, with severity anchors), a candidate gate, a fresh verifier per candidate, a final re-check, and a report. Only `confirmed` records carry a severity; `needs_validation` names the missing fact and an owner-observed plan.
 - Scripts (standard library only): `seed-ledger`, `apply-hunter-result` (the parent's validated way to write evidence into the ledger), `check-trace` (shows the real source line behind every trace step), `validate-coverage-ledger` (with `--require-complete`), `validate-audit-findings`, `check-out-dir`. Schemas `coverage-ledger.schema.json` and `audit-findings.schema.json`. Samples in `examples/full-audit/`.
 - Rules: `JS-CREATECIPHER`, `JAVA-TRUSTALL-MANAGER`, `ID-DJANGO-WEAK-HASHER`, `RNG-GO-MATHRAND-CALL`. `package.json` is read for crypto libraries and known-weak versions.
-- A labeled recall corpus (`tests/recall/`, 52 weak or quantum-vulnerable cases and 20 safe look-alikes) with recall and precision checks.
+- A labeled recall corpus (`tests/recall/`, 53 weak or quantum-vulnerable cases and 20 safe look-alikes) with recall and precision checks.
 - A loopback test of the documented `openssl s_client` live-check commands, including the hybrid group `X25519MLKEM768` (runs when OpenSSL 3.5 or newer is installed).
 - Credits section in the README: the full-audit design is inspired by Cloudflare's security-audit-skill (MIT). No text or code was copied.
 - Plugin icon. Trigger evals for audit requests.
