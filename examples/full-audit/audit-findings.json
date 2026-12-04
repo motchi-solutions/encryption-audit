@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0",
+  "run": {
+    "run_id": "example-0001",
+    "commit": null,
+    "profile": "standard",
+    "scope_paths": [
+      "services",
+      "infra"
+    ],
+    "budget": null,
+    "run_status": "incomplete",
+    "incomplete_reason": "one unit is blocked and one is deferred (example)",
+    "independence_reduced": false
+  },
+  "records": [
+    {
+      "verdict": "confirmed",
+      "fingerprint": "jwt-alg-from-header",
+      "title": "Token algorithm is taken from the token header",
+      "description": "The login check reads the signing algorithm from the unverified token header, so an attacker can choose none.",
+      "attack_class": "C-04",
+      "trace": [
+        {
+          "role": "entrypoint",
+          "path": "auth/jwt.py",
+          "line": 18,
+          "note": "bearer token read from the request"
+        },
+        {
+          "role": "propagation",
+          "path": "auth/jwt.py",
+          "line": 22,
+          "note": "algorithm taken from the header"
+        },
+        {
+          "role": "sink",
+          "path": "auth/jwt.py",
+          "line": 24,
+          "note": "signature check skipped for alg none"
+        }
+      ],
+      "evidence": "auth/jwt.py:22 alg = header['alg']",
+      "scan_fingerprints": [
+        "0123456789ab"
+      ],
+      "root_cause": "The verifier trusts a field the attacker controls.",
+      "intended_behavior": "Only the configured algorithm is accepted.",
+      "protected_asset": "Identity of every account",
+      "attacker": "Anyone who can send a request",
+      "conditions": [
+        "The endpoint is reachable without a prior login"
+      ],
+      "execution": {
+        "method": "local",
+        "description": "Build a token with alg none and a test user id, call verify() in the sandbox",
+        "agent_id": "hunter-1",
+        "artifact": "agents/hunter-1/artifacts/forge-none.txt"
+      },
+      "observed_result": "verify() returned the test user for the unsigned token",
+      "severity": {
+        "likelihood": "high",
+        "impact": "high",
+        "overall": "critical"
+      },
+      "remediation": "Pass a fixed algorithms list to the decoder, reject none, and add a test that an unsigned token fails.",
+      "confidence": "High"
+    },
+    {
+      "verdict": "needs_validation",
+      "fingerprint": "kms-wildcard-decrypt",
+      "title": "Key policy lets any principal decrypt",
+      "description": "The key policy in the Terraform file allows decrypt for a wildcard principal.",
+      "attack_class": "C-15",
+      "trace": [
+        {
+          "role": "entrypoint",
+          "path": "infra/kms.tf",
+          "line": 10,
+          "note": "key policy defined"
+        },
+        {
+          "role": "sink",
+          "path": "infra/kms.tf",
+          "line": 14,
+          "note": "decrypt allowed for *"
+        }
+      ],
+      "evidence": "infra/kms.tf:14 Principal = \"*\"",
+      "claimed_root_cause": "The wildcard principal is not narrowed by a condition in this file.",
+      "blockers": [
+        "An organization policy outside the repo may deny decrypt outside the account"
+      ],
+      "validation_plan": {
+        "deployment": "Owner: read the effective key policy and the organization policies for this key in the cloud console and confirm who can call decrypt."
+      }
+    },
+    {
+      "verdict": "rejected",
+      "fingerprint": "md5-cache-key",
+      "title": "MD5 used in the cache layer",
+      "description": "MD5 names cache entries.",
+      "attack_class": "C-01",
+      "trace": [
+        {
+          "role": "sink",
+          "path": "cache/keys.py",
+          "line": 7,
+          "note": "md5 of the URL is a cache file name"
+        }
+      ],
+      "evidence": "cache/keys.py:7 md5(url)",
+      "claimed_root_cause": "A broken hash protects cache integrity.",
+      "reason": "The hash is only a file name. No attacker gain is possible, and entries are not trusted for security."
+    },
+    {
+      "verdict": "confirmed",
+      "fingerprint": "pw-fast-hash",
+      "title": "Passwords stored as a bare SHA-256",
+      "description": "Passwords are hashed once with SHA-256 and no salt.",
+      "attack_class": "C-08",
+      "trace": [
+        {
+          "role": "entrypoint",
+          "path": "auth/store.py",
+          "line": 5,
+          "note": "register() receives the password"
+        },
+        {
+          "role": "sink",
+          "path": "auth/store.py",
+          "line": 9,
+          "note": "sha256(password) is stored"
+        }
+      ],
+      "evidence": "auth/store.py:9 hashlib.sha256(pw)",
+      "root_cause": "A fast unsalted hash is used for passwords.",
+      "intended_behavior": "A slow salted password hash (Argon2id).",
+      "protected_asset": "User passwords",
+      "attacker": "Someone holding a copy of the user table",
+      "conditions": [
+        "The attacker obtains the table (backup, SQL injection, insider)"
+      ],
+      "execution": {
+        "method": "source",
+        "description": "The call and its parameters are read at line 9; no other hash is used"
+      },
+      "observed_result": "Equal passwords give equal stored values, and each guess costs one SHA-256",
+      "severity": {
+        "likelihood": "medium",
+        "impact": "high",
+        "overall": "high"
+      },
+      "remediation": "Use Argon2id with a per-user salt, and rehash on next login.",
+      "confidence": "High"
+    }
+  ]
+}
