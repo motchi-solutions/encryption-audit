@@ -4,9 +4,10 @@
 
 An agent skill that audits the encryption in your code and systems. It finds every use of cryptography and classes it as weak, quantum-vulnerable, safe or post-quantum-ready.
 It explains what each finding means for your setup, tests it, and can migrate it step by step to current and post-quantum-safe standards.
+With `--audit` it goes further than inventory: it hunts for crypto **misuse** (nonce reuse, JWT algorithm confusion, skipped verification, weak randomness, key handling, padding oracles and more), has every claim checked by a fresh reviewer, and keeps a coverage ledger so a report never says "covered" without evidence.
 It works with any AI coding agent that reads Agent Skills, and it has a read-only mode (`--ci`) that runs in a pipeline without any agent.
 
-License: [AGPL-3.0](LICENSE). Changes: [CHANGELOG.md](CHANGELOG.md). Status: version 0.1.0, an early release. Please read the [limits](#limits) before you rely on it.
+License: [AGPL-3.0](LICENSE). Changes: [CHANGELOG.md](CHANGELOG.md). Status: version 0.2.0, an early release. Please read the [limits](#limits) before you rely on it.
 
 ## Install
 
@@ -69,15 +70,20 @@ python3 skills/encryption-audit/scripts/render-report .encryption-audit/findings
 | `--migrate --guided` | Applies each diff only after you approve it | Yes, on a new branch |
 | `--migrate --auto` | Applies code, config and test changes by itself. Live actions become steps for you | Yes, on a new branch |
 | `--migrate --live` (**experimental**) | `--auto` plus live actions, each one confirmed by you. Not yet tested against real systems | Yes, plus live systems |
+| `--audit` | Full crypto-misuse audit: reconnaissance, hunting by attack class, independent verification, coverage ledger ([method](skills/encryption-audit/references/full-audit/README.md)) | No |
 | `--ci` | Non-interactive, read-only scan for pipelines. Exit 0 pass, 1 findings, 2 error | No |
 
-Modifiers: `--path <dir>`, `--out <dir>` (default `.encryption-audit/`), `--hosts <file>` (the only hosts live tests may touch), `--since <git-ref>`, `--resume`, `--baseline <file>`, `--fail-on <weak|new-qv|qv>`.
+Modifiers: `--profile quick|standard|deep` and `--budget <n>` (with `--audit`), `--path <dir>`, `--out <dir>` (default `.encryption-audit/`), `--hosts <file>` (the only hosts live tests may touch), `--since <git-ref>`, `--resume`, `--baseline <file>`, `--fail-on <weak|new-qv|qv>`.
 
 More: [options](skills/encryption-audit/references/options.md), [CI mode](skills/encryption-audit/references/ci-mode.md), [ignore file](skills/encryption-audit/references/ignore-file.md), [large repos](skills/encryption-audit/references/large-repos.md).
 
 ## What it checks
 
 JavaScript/TypeScript, Python, Go, Java/Kotlin, C#/.NET, Rust, C/C++, PHP, Ruby, Swift/Obj-C, Android and Dart/Flutter. Terraform, CloudFormation, CDK, Pulumi, Bicep/ARM, Kubernetes, Helm, cert-manager, Istio, Linkerd, nginx, Apache, HAProxy, Envoy, Traefik, Caddy, database TLS settings, cloud KMS, CDN and load-balancer policies, Vault and cloud secret stores. Keys and certificates in the repo (private keys are reported by path and type only), JWT/JWKS, OAuth/OIDC, SAML, WebAuthn, webhooks, cookies, password hashing, random numbers, lockfiles, container images, CI signing, and the crypto your docs claim (compared with the code). Every external service the code talks to is listed. One detection file per area: [references/detection/](skills/encryption-audit/references/detection/).
+
+## Full audit (`--audit`)
+
+The scanner shows where crypto is. The audit decides whether it can be attacked. It runs six phases: reconnaissance (assets, attackers, key lifecycle), a deterministic **coverage ledger**, hunting across 19 crypto attack classes, a fresh verifier for every candidate, structured records, and a final re-check. Only `confirmed` findings get a severity. Anything that depends on a setting outside the files is `needs_validation`, with the missing fact named. Two stdlib scripts validate the results: `validate-coverage-ledger` (and `--require-complete`, which refuses a "complete" claim while units are still open) and `validate-audit-findings`. Target code runs only in an enforced sandbox, and the output folder must be outside the repo or git-ignored. Samples: [examples/full-audit/](examples/full-audit/). It was designed after reading Cloudflare's [security-audit skill](https://github.com/cloudflare/security-audit-skill) (MIT) and keeps its main ideas (guidance versus full mode, coverage ledger, candidate gate, independent verification, sandboxed local checks) with a crypto focus. Nothing was copied from it.
 
 ## Sample outputs
 
@@ -95,10 +101,11 @@ This skill helps you find and fix crypto problems. It does **not** guarantee sec
 
 - The scanner matches patterns. It does not run your code, follow variables or resolve templates. It can miss things and can report names found in comments.
 - It cannot see vendor defaults, cloud-console settings, or runtime settings. Those show as UNKNOWN, with what would settle them.
-- Vendor and standards facts are date-stamped, with a source, and re-checked against primary sources on 2026-12-03: [standards-and-vendors.md](skills/encryption-audit/references/standards-and-vendors.md). A monthly job opens an issue when a fact is older than 180 days. **These facts are still marked VERIFY** because a primary source could not be read: FIPS 206 (FN-DSA) status, HQC status, the EU roadmap milestones, post-quantum support in Azure Key Vault, Managed HSM and Application Gateway, and post-quantum support in Oracle Cloud (OCI) services. In [compliance-mapping.md](skills/encryption-audit/references/compliance-mapping.md): PCI DSS 4.2.1, 3.5.1, 3.6/3.7 and 12.3.3, GDPR Article 32, and Quebec Law 25 section 10.
-- `--migrate --live` is **experimental**. It and live handshake tests were not exercised against real systems.
+- Vendor and standards facts are date-stamped, with a source, and were re-checked against primary sources on 2026-12-04: [standards-and-vendors.md](skills/encryption-audit/references/standards-and-vendors.md). A monthly job opens an issue when a fact is older than 180 days. The few facts that could not be settled are in **one list** at the end of that file ([open VERIFY items](skills/encryption-audit/references/standards-and-vendors.md#open-verify-items-one-list)): the EU roadmap milestones, Azure Application Gateway, four PCI DSS rows and Quebec Law 25 section 10.
+- `--migrate --live` is **experimental** and was not exercised against real systems. The documented `openssl s_client` live-check commands are tested against a throwaway server on `127.0.0.1` only (OpenSSL 3.5 or newer), not against real hosts, CDNs or load balancers.
 - In `--ci`, findings in test code and claims in docs are reported but do not fail the build (use `--include-tests` for test code).
-- Each rule has about one fixture line, so false-positive and miss rates on real code are not measured.
+- Measured so far: 52 of 52 misuse cases found and 0 of 20 safe look-alikes flagged in the repo's own labeled corpus ([tests/recall/](tests/recall/)). That corpus is small and was used to tune the rules, so treat it as a regression guard, not a promise. Out-of-sample, the scanner was run on three public intentionally vulnerable apps (NodeGoat, a vulnerable Flask app, WebGoat) and its findings were read by hand, without a full count of misses. Recall on large real codebases is still unmeasured.
+- The audit method (`--audit`) depends on an agent reading code. It is as good as the agent and the evidence it records, and `--profile quick` or `--path` runs are partial coverage by design.
 
 ## Safety
 

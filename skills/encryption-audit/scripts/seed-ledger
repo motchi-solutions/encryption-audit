@@ -29,7 +29,9 @@ KIND_CLASSES = {
 }
 ECO_CLASSES = {"iac": ("C-15",), "cloud-kms-cdn-lb": ("C-15",), "secret-managers": ("C-15", "C-07"), "k8s-mesh": ("C-10", "C-15"),
                "supply-chain": ("C-16",), "docs": ("C-17",)}
-ALWAYS = ("C-00", "C-06", "C-07")
+SRC_EXT = {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".go", ".java", ".kt", ".kts", ".cs", ".rs", ".c", ".h", ".cc", ".cpp",
+           ".hpp", ".php", ".rb", ".swift", ".dart", ".scala"}
+ALWAYS = ("C-06", "C-07")  # only for subsystems that hold source code, because only code can create or use keys
 
 
 def subsystem(path):
@@ -93,6 +95,7 @@ def main(argv):
     # (subsystem, class) -> set of starting paths
     want = {}
     subs = set()
+    src_subs = set()
 
     def need(sub, cls, path):
         want.setdefault((sub, cls), set()).add(path)
@@ -117,13 +120,17 @@ def main(argv):
                 rel = os.path.relpath(os.path.join(d, n), repo).replace(os.sep, "/")
                 sub = subsystem(rel)
                 subs.add(sub)
+                if os.path.splitext(n)[1].lower() in SRC_EXT:
+                    src_subs.add(sub)
                 if len(want.setdefault((sub, "C-00"), set())) < 25:
                     want[(sub, "C-00")].add(rel)
-    for sub in subs:
+    for sub in sorted(src_subs):
         for c in ALWAYS:
             want.setdefault((sub, c), set())
             if not want[(sub, c)]:
                 want[(sub, c)].update(sorted(want.get((sub, "C-00"), set()))[:10])
+    for key in [k for k, v in want.items() if not v]:
+        del want[key]  # a unit with nothing to read would only be noise
     units = {}
     for (sub, cls), paths in want.items():
         keys = [sub]
