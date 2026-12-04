@@ -344,7 +344,7 @@ R("PY-HASH-SHA1", "python", PY, r"(hashlib\.sha1\(|hashlib\.new\(\s*['\"]sha1|SH
 R("PY-SSL-LEGACY", "python", PY, r"ssl\.PROTOCOL_(SSLv2|SSLv3|SSLv23|TLSv1|TLSv1_1)\b", WEAK, "tls-config", "Legacy TLS method", "Forces or allows an old TLS version",
   "Use ssl.create_default_context() and set minimum_version to TLSv1_2 or higher", fam="tls-legacy", cat="tls")
 R("PY-TLS-VERIFY-OFF", "python", PY, r"(ssl\._create_unverified_context|\bverify\s*=\s*False|CERT_NONE|check_hostname\s*=\s*False)", WEAK, "tls-config", "TLS certificate checks off",
-  "Server certificate checking is turned off", "Remove it. Trust a private CA with a CA bundle instead", neg=r"\.decode\(")
+  "Server certificate checking is turned off", "Remove it. Trust a private CA with a CA bundle instead", neg=r"jwt\.decode\(|\bdecode\([^)]*\bverify\s*=")
 R("PY-PARAMIKO", "python", PY, r"paramiko\.(RSAKey|DSSKey|ECDSAKey|Ed25519Key)", QV, "signature", "SSH key (paramiko)", "SSH key use",
   "Use Ed25519 now. Plan hybrid PQ SSH key exchange on the server side", conf="Medium", fam="classical")
 R("PY-PARAMIKO-AUTOADD", "python", PY, r"AutoAddPolicy\(\)", WEAK, "tls-config", "SSH host keys not checked", "Accepts any SSH host key", "Use RejectPolicy and a known_hosts file")

@@ -462,5 +462,12 @@
    "WEAK"
   ],
   "why": "jwt verify off (spaced)"
+ },
+ {
+  "path": "pos/py_verify_false_decode.py",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "tls off on a line that also calls decode()"
  }
 ]

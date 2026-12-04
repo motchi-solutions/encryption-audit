@@ -8,7 +8,7 @@ Hard rules: no homemade crypto. Use the maintained library already in the projec
 
 1. Group the WEAK findings by fix type: hashes, ciphers and modes, IV/nonce, random numbers, TLS minimums and verification, hardcoded keys.
 2. One commit per fix type (see [git-safety.md](../git-safety.md)).
-3. For each fix: change the code, add or update a test, run the project's tests.
+3. For each fix: change the code, add or update a test, run the project's tests **only inside an enforced sandbox** (see [full-audit/README.md](../full-audit/README.md)). If you cannot sandbox, tell the user the exact command and let them run it.
 4. For data already stored with the weak algorithm, add a read path for old data and a re-write path (see the "old data" notes).
 
 ## Hashes (MD5, SHA-1)

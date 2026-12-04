@@ -95,18 +95,18 @@
       "attack_class": "C-04"
     },
     "starting_paths": [
-      "auth/jwt.py"
+      "services/auth/jwt.py"
     ],
     "status": "candidate",
     "agent_id": "hunter-1",
     "reviewed_paths": [
-      "auth/jwt.py"
+      "services/auth/jwt.py"
     ],
     "checks": [
       {
         "agent_id": "hunter-1",
         "reviewed_paths": [
-          "auth/jwt.py"
+          "services/auth/jwt.py"
         ],
         "invariant": "the token algorithm comes from server config, never from the token header",
         "method": "local",
@@ -129,18 +129,18 @@
       "attack_class": "C-06"
     },
     "starting_paths": [
-      "auth/jwt.py"
+      "services/auth/jwt.py"
     ],
     "status": "covered",
     "agent_id": "hunter-1",
     "reviewed_paths": [
-      "auth/jwt.py"
+      "services/auth/jwt.py"
     ],
     "checks": [
       {
         "agent_id": "hunter-1",
         "reviewed_paths": [
-          "auth/jwt.py"
+          "services/auth/jwt.py"
         ],
         "invariant": "reset codes come from a CSPRNG",
         "method": "source",
@@ -161,18 +161,18 @@
       "attack_class": "C-08"
     },
     "starting_paths": [
-      "auth/store.py"
+      "services/auth/store.py"
     ],
     "status": "candidate",
     "agent_id": "hunter-1",
     "reviewed_paths": [
-      "auth/store.py"
+      "services/auth/store.py"
     ],
     "checks": [
       {
         "agent_id": "hunter-1",
         "reviewed_paths": [
-          "auth/store.py"
+          "services/auth/store.py"
         ],
         "invariant": "stored passwords use a slow salted hash",
         "method": "source",
@@ -195,7 +195,7 @@
       "attack_class": "C-14"
     },
     "starting_paths": [
-      "auth/jwt.py"
+      "services/auth/jwt.py"
     ],
     "status": "deferred",
     "agent_id": null,
