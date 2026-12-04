@@ -34,7 +34,12 @@ SKILL_VERSION = "0.2.0"
 SKIP_DIRS = {".git", "__pycache__", ".encryption-audit", ".tox", ".mypy_cache"}
 # Skipped by default, and listed in the report: vendored or generated folders.
 VENDORED_DIRS = {"node_modules", "vendor", "third_party", "third-party", "bower_components", "dist", "build", "target",
-                 ".venv", "venv", "Pods", ".gradle"}
+                 ".venv", "venv", "Pods", ".gradle",
+                 # build output of common frameworks: compiled copies of dependencies, not the project's own code
+                 ".next", ".nuxt", ".svelte-kit", ".turbo", ".vercel", ".angular", ".parcel-cache", ".output"}
+# Folders where coding agents keep installed skills and rules. Their reference text talks about cryptography
+# but is not code the project ships, so scanning it only adds documentation noise.
+AGENT_TOOL_DIRS = {".agents", ".cursor", ".codex", ".gemini", ".windsurf"}
 GENERATED_NAME = re.compile(r"(?i)(\.min\.(js|css)$|_pb2(_grpc)?\.py$|\.pb\.go$|\.generated\.|\.g\.dart$|\.designer\.cs$)")
 GENERATED_HEAD = re.compile(r"(?i)(do not edit|code generated|@generated)")
 # A security word in a function signature a few lines above counts as context for a context-bound rule.
@@ -87,7 +92,7 @@ DATA_BY_KIND = {
     "config": "Sessions or traffic",
     "other": "unknown",
 }
-TEST_PATH = re.compile(r"(?i)((^|/)(tests?|__tests__|testdata|spec|specs)/|_test\.(go|py|rb|js|ts|java|rs)$|(^|/)test_[^/]*\.py$|\.(test|spec)\.(js|jsx|ts|tsx)$|[A-Za-z]Tests?\.(java|cs|kt)$)")
+TEST_PATH = re.compile(r"(?i)((^|/)(tests?|__tests__|testdata|spec|specs)/|_test\.(go|py|rb|js|ts|java|rs)$|(^|/)test_[^/]*\.py$|\.(test|spec)\.(js|jsx|ts|tsx|mjs|cjs|mts|cts)$|[A-Za-z]Tests?\.(java|cs|kt)$|\.tftest\.(hcl|json)$|(^|/)(e2e|cypress|__mocks__)/|(^|/)(playwright|vitest|jest|cypress)\.config\.[a-z]+$)")
 GENERIC_ECOS = ("common", "tls-config")
 LIFE_PRIORITY_KINDS = ("key-exchange", "public-key", "tls-config", "protocol")
 
@@ -210,6 +215,9 @@ class Scanner(object):
                     continue
                 if x in VENDORED_DIRS:
                     self.skip(self.rel(full) + "/", "vendored or generated folder")
+                    continue
+                if x in AGENT_TOOL_DIRS or (x == "skills" and os.path.basename(d) == ".claude"):
+                    self.skip(self.rel(full) + "/", "coding-agent skills and rules folder (not project code)")
                     continue
                 keep.append(x)
             dirs[:] = keep
