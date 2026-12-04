@@ -17,6 +17,7 @@ Covers the JCA/JCE (`Cipher.getInstance`, `KeyPairGenerator`, `Signature`, `KeyA
 | `JAVA-MD-WEAK` | WEAK | MD5/SHA-1. Broken hash | Use SHA-256 (or SHA-3) |
 | `JAVA-TLS-LEGACY` | WEAK | Legacy TLS version. Allows an old TLS version | Use TLSv1.3 (or TLSv1.2 as a minimum) |
 | `JAVA-TLS-VERIFY-OFF` | WEAK | TLS certificate checks off. Certificate or hostname checks are turned off | Remove it. Trust a private CA in a trust store instead |
+| `JAVA-TRUSTALL-MANAGER` | WEAK | Trust-all TLS manager. A trust manager that accepts every certificate | Remove it. Trust a private CA in the trust store instead |
 | `JAVA-SPRING-PW-SAFE` | SAFE | Spring password encoder. Strong password hashing | Keep. Plan Argon2id |
 | `JAVA-SPRING-PW-WEAK` | WEAK | Weak Spring password encoder. Weak or plain password storage | Move to Argon2id with rehash-on-login |
 | `JAVA-SPRING-TLS-PROPS` | WEAK | Spring TLS protocols. Spring Boot TLS protocol list | Allow only TLSv1.2 and TLSv1.3 |

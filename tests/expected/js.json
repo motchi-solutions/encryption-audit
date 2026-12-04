@@ -113,6 +113,18 @@
    11,
    "JS-COOKIE-INSECURE",
    "WEAK"
+  ],
+  [
+   "more.js",
+   12,
+   "COM-CBC",
+   "UNKNOWN"
+  ],
+  [
+   "more.js",
+   12,
+   "JS-CREATECIPHER",
+   "WEAK"
   ]
  ],
  "third_parties": []

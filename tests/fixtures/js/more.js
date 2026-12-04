@@ -9,3 +9,4 @@ const pb = crypto.pbkdf2Sync(pw, salt, 600000, 32, 'sha256');
 const a2 = require('argon2');
 const req = https.request({ secureProtocol: 'TLSv1_method' });
 app.use(session({ cookie: { secure: false } }));
+const legacyCipher = require("crypto").createCipher("aes-192-cbc", passphrase);

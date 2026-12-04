@@ -36,12 +36,17 @@ VENDORED_DIRS = {"node_modules", "vendor", "third_party", "third-party", "bower_
                  ".venv", "venv", "Pods", ".gradle"}
 GENERATED_NAME = re.compile(r"(?i)(\.min\.(js|css)$|_pb2(_grpc)?\.py$|\.pb\.go$|\.generated\.|\.g\.dart$|\.designer\.cs$)")
 GENERATED_HEAD = re.compile(r"(?i)(do not edit|code generated|@generated)")
+# A security word in a function signature a few lines above counts as context for a context-bound rule.
+DECL = re.compile(r"(?i)^\s*((export|async|public|private|protected|static|internal)\s+)*(def|function|func|fn|sub)\b|^\s*(public|private|protected|static|internal)\b[^=]*\(")
+# A line that is only a comment in a code file. Rules for keys still read comments, because a key in a comment is a leak.
+COMMENT_LINE = re.compile(r"^\s*(//|/\*|\*(\s|$)|#(?!\s*(include|import|define|if|ifdef|ifndef|pragma|endif|else|elif|undef)\b|!)|--\s)")
+CODE_EXTS = {g[1:] for g in RL.ALLCODE}
 SKIPPED_CAP = 300
 MAX_BYTES = 2 * 1024 * 1024
 SECRET_FILE_NAMES = {".pgpass", ".netrc", ".git-credentials", "secrets.yml", "secrets.yaml", "secrets.json",
                      "secrets.properties", "secrets.toml", "terraform.tfstate", "terraform.tfstate.backup"}
 KEYSTORE_EXT = {".p12", ".pfx", ".jks", ".jceks", ".keystore", ".bks"}
-LOCKFILES = {"package-lock.json", "composer.lock", "poetry.lock", "cargo.lock", "go.mod", "gemfile.lock", "pom.xml"}
+LOCKFILES = {"package.json", "package-lock.json", "composer.lock", "poetry.lock", "cargo.lock", "go.mod", "gemfile.lock", "pom.xml"}
 URL_SKIP_NAMES = {"package-lock.json", "yarn.lock", "composer.lock", "poetry.lock", "cargo.lock", "go.sum",
                   "gemfile.lock", "pnpm-lock.yaml", "pom.xml"}
 URL_RX = re.compile(r"(?:https?|wss?|grpcs?|postgres(?:ql)?|mysql|mongodb(?:\+srv)?|rediss?|amqps?|mqtts?|ldaps?|ftps?|sftp|smtps?)://(?:[^\s/@\"']*@)?(?P<host>[A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z]{2,})(?::\d+)?")
@@ -341,16 +346,22 @@ class Scanner(object):
         for r in applicable:
             if r.ctx_file is not None:
                 ctx_cache[r.id] = bool(r.ctx_file.search(text))
+        is_code = ext in CODE_EXTS
         for i, ln in enumerate(lines, 1):
             if len(ln) > 2000:
                 continue
+            comment = is_code and bool(COMMENT_LINE.match(ln))
             for r in applicable:
+                if comment and not r.sens and r.kind != "key-material" and r.eco not in ("keys-certs", "secret-managers"):
+                    continue
                 if r.ctx_file is not None and not ctx_cache.get(r.id):
                     continue
                 m = r.rx.search(ln)
                 if not m:
                     continue
-                if r.ctx is not None and not r.ctx.search(ln):
+                if r.neg is not None and r.neg.search(ln):
+                    continue
+                if r.ctx is not None and not r.ctx.search(ln) and not r.ctx.search("\n".join(x for x in lines[max(0, i - 4):i - 1] if DECL.search(x))):
                     continue
                 over = {}
                 gd = m.groupdict()
@@ -520,7 +531,13 @@ class Scanner(object):
                     return i
             return 1
         try:
-            if base == "package-lock.json":
+            if base == "package.json":
+                j = json.loads(text)
+                for sect in ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies"):
+                    for n, spec in sorted((j.get(sect) or {}).items()):
+                        mm = re.match(r"^[\^~>=<v\s]*([0-9]+(?:\.[0-9]+){0,2})", spec if isinstance(spec, str) else "")
+                        self.lib_entry(rel, "npm", n, mm.group(1) if mm else None, find('"' + n + '"'))
+            elif base == "package-lock.json":
                 j = json.loads(text)
                 seen = {}
                 for k, v in (j.get("packages") or {}).items():

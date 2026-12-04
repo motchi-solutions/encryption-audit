@@ -1,0 +1,459 @@
+[
+ {
+  "path": "pos/py_md5_password.py",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "md5 password"
+ },
+ {
+  "path": "pos/py_sha1_sign.py",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "sha1"
+ },
+ {
+  "path": "pos/py_ecb.py",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "ecb"
+ },
+ {
+  "path": "pos/py_des.py",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "des"
+ },
+ {
+  "path": "pos/py_verify_false.py",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "tls verify off"
+ },
+ {
+  "path": "pos/py_random_token.py",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "insecure random token"
+ },
+ {
+  "path": "pos/py_jwt_none.py",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "jwt no verify"
+ },
+ {
+  "path": "pos/py_rsa1024.py",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "rsa 1024"
+ },
+ {
+  "path": "pos/py_static_iv.py",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "static iv"
+ },
+ {
+  "path": "pos/py_hardcoded_key.py",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "hardcoded key"
+ },
+ {
+  "path": "pos/js_md5.js",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "md5"
+ },
+ {
+  "path": "pos/js_reject_unauthorized.js",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "tls off"
+ },
+ {
+  "path": "pos/js_math_random.js",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "math random session"
+ },
+ {
+  "path": "pos/js_jwt_none.js",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "jwt none"
+ },
+ {
+  "path": "pos/js_createcipher.js",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "createCipher"
+ },
+ {
+  "path": "pos/js_ecb.js",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "ecb"
+ },
+ {
+  "path": "pos/go_md5.go",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "md5"
+ },
+ {
+  "path": "pos/go_skipverify.go",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "skipverify"
+ },
+ {
+  "path": "pos/go_math_rand.go",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "math/rand token"
+ },
+ {
+  "path": "pos/go_rc4.go",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "rc4"
+ },
+ {
+  "path": "pos/go_tls10.go",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "tls1.0"
+ },
+ {
+  "path": "pos/java_ecb.java",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "ecb"
+ },
+ {
+  "path": "pos/java_des.java",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "des"
+ },
+ {
+  "path": "pos/java_md5.java",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "md5"
+ },
+ {
+  "path": "pos/java_trustall.java",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "trust all"
+ },
+ {
+  "path": "pos/java_random.java",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "java.util.Random token"
+ },
+ {
+  "path": "pos/php_md5.php",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "md5"
+ },
+ {
+  "path": "pos/php_mtrand.php",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "mt_rand"
+ },
+ {
+  "path": "pos/php_curl_noverify.php",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "curl verify off"
+ },
+ {
+  "path": "pos/rb_md5.rb",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "md5"
+ },
+ {
+  "path": "pos/rb_verify_none.rb",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "verify none"
+ },
+ {
+  "path": "pos/cs_md5.cs",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "md5"
+ },
+ {
+  "path": "pos/cs_des.cs",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "des"
+ },
+ {
+  "path": "pos/cs_cbvalidate.cs",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "validation callback true"
+ },
+ {
+  "path": "pos/rs_md5.rs",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "md5"
+ },
+ {
+  "path": "pos/c_md5.c",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "md5"
+ },
+ {
+  "path": "pos/c_rand.c",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "rand"
+ },
+ {
+  "path": "pos/c_des.c",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "des"
+ },
+ {
+  "path": "pos/swift_md5.swift",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "md5"
+ },
+ {
+  "path": "pos/kt_ecb.kt",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "ecb"
+ },
+ {
+  "path": "pos/dart_md5.dart",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "md5"
+ },
+ {
+  "path": "pos/nginx_tls10.conf",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "nginx old tls"
+ },
+ {
+  "path": "pos/tf_s3_nosse.tf",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "old lb policy"
+ },
+ {
+  "path": "pos/sshd_config",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "ssh weak ciphers"
+ },
+ {
+  "path": "pos/settings.py",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "django md5 hasher"
+ },
+ {
+  "path": "pos/package.json",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "old crypto-js"
+ },
+ {
+  "path": "qv/py_rsa.py",
+  "expect_class": [
+   "QUANTUM-VULNERABLE"
+  ],
+  "why": "rsa2048"
+ },
+ {
+  "path": "qv/go_ecdsa.go",
+  "expect_class": [
+   "QUANTUM-VULNERABLE"
+  ],
+  "why": "ecdsa"
+ },
+ {
+  "path": "qv/js_x25519.js",
+  "expect_class": [
+   "QUANTUM-VULNERABLE"
+  ],
+  "why": "x25519"
+ },
+ {
+  "path": "qv/java_ec.java",
+  "expect_class": [
+   "QUANTUM-VULNERABLE"
+  ],
+  "why": "ec"
+ },
+ {
+  "path": "qv/rs_ed25519.rs",
+  "expect_class": [
+   "QUANTUM-VULNERABLE"
+  ],
+  "why": "ed25519"
+ },
+ {
+  "path": "neg/py_sha256.py",
+  "expect_class": [],
+  "why": "sha256"
+ },
+ {
+  "path": "neg/py_gcm.py",
+  "expect_class": [],
+  "why": "aesgcm"
+ },
+ {
+  "path": "neg/py_secrets.py",
+  "expect_class": [],
+  "why": "secrets"
+ },
+ {
+  "path": "neg/py_argon2.py",
+  "expect_class": [],
+  "why": "argon2"
+ },
+ {
+  "path": "neg/py_random_ui.py",
+  "expect_class": [],
+  "why": "non-secret random"
+ },
+ {
+  "path": "neg/py_md5_word.py",
+  "expect_class": [],
+  "why": "md5 in comment"
+ },
+ {
+  "path": "neg/js_sha256.js",
+  "expect_class": [],
+  "why": "sha256"
+ },
+ {
+  "path": "neg/js_randombytes.js",
+  "expect_class": [],
+  "why": "randomBytes"
+ },
+ {
+  "path": "neg/js_verify_ok.js",
+  "expect_class": [],
+  "why": "jwt fixed alg"
+ },
+ {
+  "path": "neg/go_sha256.go",
+  "expect_class": [],
+  "why": "sha256"
+ },
+ {
+  "path": "neg/go_tls13.go",
+  "expect_class": [],
+  "why": "tls1.3"
+ },
+ {
+  "path": "neg/java_gcm.java",
+  "expect_class": [],
+  "why": "gcm"
+ },
+ {
+  "path": "neg/java_sha256.java",
+  "expect_class": [],
+  "why": "sha-256"
+ },
+ {
+  "path": "neg/rb_securerandom.rb",
+  "expect_class": [],
+  "why": "securerandom"
+ },
+ {
+  "path": "neg/cs_aesgcm.cs",
+  "expect_class": [],
+  "why": "aesgcm"
+ },
+ {
+  "path": "neg/rs_sha2.rs",
+  "expect_class": [],
+  "why": "sha2"
+ },
+ {
+  "path": "neg/nginx_tls13.conf",
+  "expect_class": [],
+  "why": "modern nginx"
+ },
+ {
+  "path": "neg/README.md",
+  "expect_class": [],
+  "why": "doc about past md5"
+ },
+ {
+  "path": "neg/test_server_test.go",
+  "expect_class": [],
+  "why": "test code (flagged test-code; WEAK allowed only if flagged)"
+ },
+ {
+  "path": "neg/py_comment.py",
+  "expect_class": [],
+  "why": "weak calls named only in comments"
+ }
+]

@@ -103,6 +103,12 @@
    "WEAK"
   ],
   [
+   "More.java",
+   15,
+   "JAVA-TRUSTALL-MANAGER",
+   "WEAK"
+  ],
+  [
    "application.properties",
    1,
    "JAVA-SPRING-TLS-PROPS",

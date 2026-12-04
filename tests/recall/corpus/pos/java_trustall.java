@@ -1,0 +1,1 @@
+class T implements javax.net.ssl.X509TrustManager { public void checkServerTrusted(java.security.cert.X509Certificate[] c, String a) {} public java.security.cert.X509Certificate[] getAcceptedIssuers(){return null;} }

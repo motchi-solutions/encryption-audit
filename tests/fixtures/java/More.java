@@ -12,4 +12,5 @@ class More {
         Security.addProvider(new BouncyCastleProvider());
         long sessionToken = new Random().nextLong();
     }
+    class TrustEverything implements javax.net.ssl.X509TrustManager { public void checkServerTrusted(java.security.cert.X509Certificate[] chain, String type) {} }
 }
