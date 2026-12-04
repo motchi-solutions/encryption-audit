@@ -33,10 +33,10 @@ Add `--agent claude-code`, `--agent codex` or `--agent cursor` to choose where i
 **GitHub CLI** (`gh skill` is a **preview** feature and may change; tested with gh 2.104.0)
 
 ```
-gh skill install motchi-solutions/encryption-audit encryption-audit@v0.1.0
+gh skill install motchi-solutions/encryption-audit encryption-audit@v0.2.0
 ```
 
-Change `v0.1.0` to the release you want. It installs for the agent you choose with `--agent`, at project or user scope (`--scope`).
+Change `v0.2.0` to the release you want. It installs for the agent you choose with `--agent`, at project or user scope (`--scope`).
 
 **By hand, from a release** (tested)
 
@@ -109,10 +109,10 @@ This skill helps you find and fix crypto problems. It does **not** guarantee sec
 
 - The scanner matches patterns. It does not run your code, follow variables or resolve templates. It can miss things and can report names found in comments.
 - It cannot see vendor defaults, cloud-console settings, or runtime settings. Those show as UNKNOWN, with what would settle them.
-- Vendor and standards facts are date-stamped, with a source, and were re-checked against primary sources on 2026-12-04: [standards-and-vendors.md](skills/encryption-audit/references/standards-and-vendors.md). A monthly job opens an issue when a fact is older than 180 days. No fact is currently open: the list of [open VERIFY items](skills/encryption-audit/references/standards-and-vendors.md#open-verify-items-one-list) is empty. Two caveats are written in their rows: the CNSA 2.0 dates come from secondary sources, and the Quebec Law 25 section 10 quote should be spot-checked against the PDF.
+- Vendor and standards facts are date-stamped, with a source, and were re-checked against primary sources on 2026-12-04: [standards-and-vendors.md](skills/encryption-audit/references/standards-and-vendors.md). A monthly job opens an issue when a fact is older than 180 days. No fact is currently open: the list of [open VERIFY items](skills/encryption-audit/references/standards-and-vendors.md#open-verify-items-one-list) is empty. One caveat is written in its row: the CNSA 2.0 dates come from secondary sources.
 - `--migrate --live` is **experimental** and was not exercised against real systems. The documented `openssl s_client` live-check commands are tested against a throwaway server on `127.0.0.1` only (OpenSSL 3.5 or newer), not against real hosts, CDNs or load balancers.
 - In `--ci`, findings in test code and claims in docs are reported but do not fail the build (use `--include-tests` for test code).
-- Measured so far: 52 of 52 misuse cases found and 0 of 20 safe look-alikes flagged in the repo's own labeled corpus ([tests/recall/](tests/recall/)). That corpus is small and was used to tune the rules, so treat it as a regression guard, not a promise. Out-of-sample, the scanner was run on three public intentionally vulnerable apps (NodeGoat, a vulnerable Flask app, WebGoat) and its findings were read by hand, without a full count of misses. Recall on large real codebases is still unmeasured.
+- Measured so far: 53 of 53 misuse cases found and 0 of 20 safe look-alikes flagged in the repo's own labeled corpus ([tests/recall/](tests/recall/)). That corpus is small and was used to tune the rules, so treat it as a regression guard, not a promise. Out-of-sample, the scanner was run on three public intentionally vulnerable apps (NodeGoat, a vulnerable Flask app, WebGoat) and its findings were read by hand, without a full count of misses. Recall on large real codebases is still unmeasured.
 - The audit method (`--audit`) depends on an agent reading code. It is as good as the agent and the evidence it records, and `--profile quick` or `--path` runs are partial coverage by design.
 
 ## Safety
