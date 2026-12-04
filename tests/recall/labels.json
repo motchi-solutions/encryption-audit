@@ -455,5 +455,12 @@
   "path": "neg/py_comment.py",
   "expect_class": [],
   "why": "weak calls named only in comments"
+ },
+ {
+  "path": "pos/py_jwt_verify_false_spaced.py",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "jwt verify off (spaced)"
  }
 ]
