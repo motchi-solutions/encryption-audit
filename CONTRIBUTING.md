@@ -26,6 +26,10 @@ python3 tests/run-tests
 
 Python 3.7 or newer. Nothing to install. The runner covers the fixtures, schemas, features, git rules in every mode, and the trigger evals in `tests/evals/` (24 lines that must trigger the skill and 24 that must not). The trigger check is a simple word match. Please also try new lines in a real agent.
 
+## Regenerate the samples
+
+`examples/sample-*` must equal a fresh scan of `tests/fixtures`. Copy the fixtures **outside** the git repo (so the commit line reads `none`), let `make_generated` in `tests/run-tests` add the generated files, scan the copy, run `render-report`, and copy the four outputs back. `python3 tests/run-tests` fails if they are stale.
+
 ## Pull request checklist
 
 - [ ] `python3 tests/run-tests` passes

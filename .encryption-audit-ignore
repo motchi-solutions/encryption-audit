@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "pattern": { "file": "examples/sample*" },
+      "reason": "Generated sample output. Its evidence text quotes the test fixtures, which hold weak crypto on purpose. No production code.",
+      "owner": "@motchi-solutions/pqc-skill-admin",
+      "expires": "2027-06-04"
+    }
+  ]
+}
