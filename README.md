@@ -83,7 +83,15 @@ JavaScript/TypeScript, Python, Go, Java/Kotlin, C#/.NET, Rust, C/C++, PHP, Ruby,
 
 ## Full audit (`--audit`)
 
-The scanner shows where crypto is. The audit decides whether it can be attacked. It runs six phases: reconnaissance (assets, attackers, key lifecycle), a deterministic **coverage ledger**, hunting across 19 crypto attack classes, a fresh verifier for every candidate, structured records, and a final re-check. Only `confirmed` findings get a severity. Anything that depends on a setting outside the files is `needs_validation`, with the missing fact named. Two stdlib scripts validate the results: `validate-coverage-ledger` (and `--require-complete`, which refuses a "complete" claim while units are still open) and `validate-audit-findings`. Target code runs only in an enforced sandbox, and the output folder must be outside the repo or git-ignored. Samples: [examples/full-audit/](examples/full-audit/). It was designed after reading Cloudflare's [security-audit skill](https://github.com/cloudflare/security-audit-skill) (MIT) and keeps its main ideas (guidance versus full mode, coverage ledger, candidate gate, independent verification, sandboxed local checks) with a crypto focus. The structure is adapted and the text and scripts are written fresh (the scripts are Python, not Node).
+The scanner shows where crypto is. The audit decides whether it can be attacked. It runs six phases: reconnaissance (assets, attackers, key lifecycle), a deterministic **coverage ledger**, hunting across 19 crypto attack classes, a fresh verifier for every candidate, structured records, and a final re-check. Only `confirmed` findings get a severity. Anything that depends on a setting outside the files is `needs_validation`, with the missing fact named. Two stdlib scripts validate the results: `validate-coverage-ledger` (and `--require-complete`, which refuses a "complete" claim while units are still open) and `validate-audit-findings`. Target code runs only in an enforced sandbox, and the output folder must be outside the repo or git-ignored. Samples: [examples/full-audit/](examples/full-audit/). See [Credits and relationship](#credits-and-relationship) for where this design comes from.
+
+## Credits and relationship
+
+The full-audit workflow (the phases, the coverage ledger, the candidate gate, independent verification and the run profiles) is inspired by the design of Cloudflare's [security-audit-skill](https://github.com/cloudflare/security-audit-skill) (MIT license). No text or code was copied.
+
+This is a separate project with a different goal. It looks at cryptography only: weak or misused algorithms, key management, token and signature verification, TLS configuration, certificate lifecycle and post-quantum readiness. It adds things Cloudflare's skill does not have: a deterministic crypto scanner, CBOM and SARIF output, compliance mapping and migration playbooks.
+
+Cloudflare's skill covers general vulnerability classes such as injection, access control and memory safety. The two are complementary. This skill does not replace a general security audit.
 
 ## Sample outputs
 

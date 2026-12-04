@@ -12,6 +12,7 @@ All notable changes to this project are written here. The format follows [Keep a
 - Rules: `JS-CREATECIPHER`, `JAVA-TRUSTALL-MANAGER`, `ID-DJANGO-WEAK-HASHER`, `RNG-GO-MATHRAND-CALL`. `package.json` is read for crypto libraries and known-weak versions.
 - A labeled recall corpus (`tests/recall/`, 52 weak or quantum-vulnerable cases and 20 safe look-alikes) with recall and precision checks.
 - A loopback test of the documented `openssl s_client` live-check commands, including the hybrid group `X25519MLKEM768` (runs when OpenSSL 3.5 or newer is installed).
+- Credits section in the README: the full-audit design is inspired by Cloudflare's security-audit-skill (MIT). No text or code was copied.
 - Plugin icon. Trigger evals for audit requests.
 - Tests that reject any non-standard-library import, any GitHub Action not pinned to a commit SHA, symbolic-link following, and any rule that is slow on hostile input.
 
