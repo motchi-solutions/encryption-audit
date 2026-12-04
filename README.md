@@ -22,6 +22,8 @@ claude plugin install encryption-audit@encryption-audit-skill
 
 You can also type `/plugin marketplace add motchi-solutions/encryption-audit` and `/plugin install encryption-audit@encryption-audit-skill` inside Claude Code.
 
+This installs straight from this repository. A listing in Claude's own plugin directory is not live yet: the submission is in review and waiting on Anthropic's organization verification. Until it is approved, use this route or one of the routes below.
+
 **`npx skills`** (the open [skills](https://www.npmjs.com/package/skills) installer; needs Node.js 22.20 or newer; tested with Node 26.14 and skills 1.10.1)
 
 ```

@@ -6,6 +6,7 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ### Changed
 - The release workflow now also fails if the tagged commit is not on `main`, so a tag cannot point at an unmerged branch commit.
+- The README says that the Claude plugin directory listing is not live yet and is waiting on Anthropic's organization verification, and points to the install routes that work today.
 
 ### Added
 - A `sync-mirror` workflow copies the skill files of each release to a read-only SHA-1 mirror, `motchi-solutions/encryption-audit-sha1`, for tools that cannot read SHA-256 Git repositories (such as the Claude plugin directory). It needs the repository secret `MIRROR_DEPLOY_KEY`.
