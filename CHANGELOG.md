@@ -34,7 +34,7 @@ All notable changes to this project are written here. The format follows [Keep a
 - Description of the skill now covers when to trigger on audit, JWT, key-storage and crypto-agility requests, and says that a question gets an answer with no files written.
 
 ### Known gaps
-- Still VERIFY, in one list at the end of `standards-and-vendors.md`: four PCI DSS rows, Quebec Law 25 section 10.
+- PCI DSS 4.2.1, 3.5.1, 3.6/3.7 and 12.3.3 are settled from the v4.0.1 PDF (12.3.3 became required on 2025-03-31), and Quebec Law 25 section 10 from the official CQLR PDF. The open VERIFY list is now empty. Caveats: the CNSA 2.0 dates are secondary-source, the section 10 quote needs a spot-check, and the v4.0 to v4.0.1 summary of changes was not read.
 - `--migrate --live` is still untested against real systems. Live handshakes are tested on loopback only.
 - The recall corpus is small and was used to tune the rules, so it is a regression guard. On three public vulnerable apps the findings were read by hand without a full miss count. Recall on large real codebases is unmeasured.
 - The full-audit method was walked end to end once, by one agent playing every role in turn (so independence was reduced), with `--profile quick` on a public intentionally vulnerable Flask app: 13 ledger units, 4 confirmed, 1 needs_validation and 1 rejected records, both validators passing, and `--require-complete` correctly refusing because one unit was blocked. That run found three wrong trace line numbers (now caught by `check-trace`) and the missing ledger-writing step (now `apply-hunter-result`). It has not been run with separate agents, nor by a different model, nor on a large repository.
