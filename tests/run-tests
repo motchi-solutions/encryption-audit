@@ -932,6 +932,20 @@ def test_recall():
     check(pos >= 50 and neg >= 15, "corpus has %d weak or quantum-vulnerable cases and %d safe look-alikes" % (pos, neg), "corpus too small (%d, %d)" % (pos, neg))
     check(hits == pos, "recall %d/%d on the labeled corpus" % (hits, pos), "missed: %s" % misses)
     check(fa == 0, "precision: 0 false WEAK alarms on %d safe look-alikes" % neg, "false alarms: %s" % alarms)
+    # numbers quoted in the docs must match the real corpus and eval files
+    def eval_lines(name):
+        txt = read(os.path.join(HERE, "evals", name))
+        return len([x for x in txt.split("\n") if x.strip() and not x.lstrip().startswith("#")])
+    n_yes, n_no = eval_lines("trigger-should.txt"), eval_lines("trigger-should-not.txt")
+    check(("%d of %d misuse cases found and 0 of %d safe look-alikes" % (pos, pos, neg)) in read(os.path.join(ROOT, "README.md")),
+          "README quotes the real recall numbers (%d and %d)" % (pos, neg), "README recall numbers do not match the corpus (%d, %d)" % (pos, neg))
+    check(("%d weak or quantum-vulnerable cases and %d safe look-alikes" % (pos, neg)) in read(os.path.join(ROOT, "CHANGELOG.md")),
+          "CHANGELOG quotes the real corpus size", "CHANGELOG corpus size does not match (%d, %d)" % (pos, neg))
+    check(("(%d lines that must trigger the skill and %d that must not)" % (n_yes, n_no)) in read(os.path.join(ROOT, "CONTRIBUTING.md")),
+          "CONTRIBUTING quotes the real eval line counts (%d and %d)" % (n_yes, n_no), "CONTRIBUTING eval counts do not match (%d, %d)" % (n_yes, n_no))
+    plug = json.loads(read(os.path.join(ROOT, ".claude-plugin", "plugin.json")))
+    check(("encryption-audit@v%s" % plug["version"]) in read(os.path.join(ROOT, "README.md")),
+          "README install example uses the current version (v%s)" % plug["version"], "README install example is not v%s" % plug["version"])
 
 
 # ------------------------------------------------------------------ loopback handshake
