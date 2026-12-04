@@ -12,6 +12,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: The tagged commit must be on main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "tag $GITHUB_REF_NAME points at a commit that is not on main. Merge first, update main, then tag main." >&2
+            exit 1
+          fi
       - name: The tag must match the plugin version
         run: |
           want="${GITHUB_REF_NAME#v}"
