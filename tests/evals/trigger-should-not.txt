@@ -22,3 +22,7 @@ Draft a cover letter for a backend engineer role
 Set up a Terraform module for an S3 bucket
 Convert this CSV file to JSON
 Help me plan a sprint for next week
+Run a general security audit of this web app for SQL injection and XSS
+Explain how a hash table works for my exam
+Review our IAM policies for least privilege
+Add rate limiting to the login endpoint

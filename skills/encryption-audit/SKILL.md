@@ -1,6 +1,6 @@
 ---
 name: encryption-audit
-description: Audit the encryption and cryptography in code, config and infrastructure. Find RSA, ECC, TLS settings, weak hashes, hardcoded keys and certificates, classify each use, explain the impact, test it, and migrate it to current and post-quantum-safe standards (ML-KEM, ML-DSA, hybrid TLS). Use for crypto audits, crypto inventory, CBOM, post-quantum or quantum-safe readiness, crypto agility, and migration to ML-KEM or ML-DSA.
+description: Audit the encryption and cryptography in code, config and infrastructure. Scans for RSA, ECC, TLS settings, weak hashes, hardcoded keys and certificates, classifies each use, and runs a full crypto-misuse audit (nonce reuse, JWT algorithm confusion, skipped verification, weak randomness, key management, padding oracles) with independent verification and a coverage ledger. Also tests, reports and migrates to current and post-quantum-safe standards (ML-KEM, ML-DSA, hybrid TLS). Use this skill whenever the user mentions a crypto audit or review, crypto inventory, CBOM, encryption or TLS problems, weak hashing, JWT or token signing safety, key storage, post-quantum or quantum-safe readiness, crypto agility, or migrating to ML-KEM or ML-DSA, even if they do not say "audit". Answers focused crypto questions without writing files.
 license: AGPL-3.0-only
 ---
 
@@ -28,6 +28,11 @@ Paths below are relative to this skill's folder. Use `python3` or `python`, whic
 2. Run `python3 scripts/check-staleness`. If it lists facts older than 180 days (or undated), **warn the user**, and label those facts VERIFY in the report. Do not hide the warning.
 3. If web search is not available, use the stored facts and label every vendor or standard fact **"VERIFY (no search available)"**. If it is available, you may re-check a fact, but update its date only in the reference file, with a source.
 
+## Two ways to use it
+
+- **Guidance** (default for a question, or a look at one file or design): answer from the relevant parts of this skill, cite files and lines, write **no files**. Reason: a question should not leave artifacts in someone's repo.
+- **Run** (the options below): do the work and write to `--out`. Loading this skill does not authorize a run. If a request could mean either, ask one short question first.
+
 ## Options
 
 Full detail: [references/options.md](references/options.md). With no options, run `--scan --report`.
@@ -41,11 +46,22 @@ Full detail: [references/options.md](references/options.md). With no options, ru
 | `--migrate --guided` | Applies each diff only after the user approves it | Yes, on the audit branch |
 | `--migrate --auto` | Applies code, config and test changes by itself. Live actions become human steps | Yes, on the audit branch |
 | `--migrate --live` (**experimental**) | `--auto` plus live actions, each one confirmed | Yes, plus live systems |
+| `--audit` | Full crypto-misuse audit: scan, reconnaissance, hunting, independent verification, coverage ledger, report | No |
 | `--ci` | Non-interactive, read-only scan for pipelines | No |
 
-Modifiers: `--path <dir>`, `--out <dir>` (default `.encryption-audit/`), `--hosts <file>`, `--since <git-ref>`, `--resume`, `--baseline <file>`, `--fail-on <weak|new-qv|qv>`.
+Modifiers: `--profile quick|standard|deep` and `--budget <n>` (with `--audit`), `--path <dir>`, `--out <dir>` (default `.encryption-audit/`), `--hosts <file>`, `--since <git-ref>`, `--resume`, `--baseline <file>`, `--fail-on <weak|new-qv|qv>`.
 
 `--migrate` runs `--scan` first, unless a `findings.json` from the same commit exists in `--out`.
+
+## `--audit` (full audit)
+
+The scanner shows **where** crypto is. The audit decides **whether it can be attacked**, which needs reading code and checking each claim. Follow [references/full-audit/README.md](references/full-audit/README.md), which links the six phases: [reconnaissance](references/full-audit/reconnaissance.md) (assets, key lifecycle, coverage ledger), [hunting](references/full-audit/hunting.md) over the 19 [attack classes](references/full-audit/attack-classes.md), [verification and reporting](references/full-audit/validation.md). Things that hold for the whole audit:
+
+- Only `confirmed` records get a severity. A claim that depends on a fact outside the files is `needs_validation`, with the fact named. Best-practice gaps are hardening, not findings. This keeps a report short enough to act on.
+- A fresh verifier tries to disprove each candidate. If your platform cannot delegate, do the roles in turn and say independence was reduced.
+- Coverage is the ledger, checked by `scripts/validate-coverage-ledger`. Never say "complete" unless `--require-complete` passes. A `quick` or scoped run is partial.
+- **Target code runs only in an enforced sandbox** (no network, empty environment, read-only target, low limits). If you cannot enforce it, read only and use `needs_validation`.
+- `--out` must be outside the repo or git-ignored: run `scripts/check-out-dir <repo> <out>`.
 
 ## `--ci`
 
@@ -71,7 +87,7 @@ Then **review the findings yourself**:
 - Add who controls the crypto of each third party.
 - If `openssl` is missing, certificate details are UNKNOWN. Say so.
 
-Detection files, one per area: `common`, `rng`, `js`, `python`, `go`, `java`, `android`, `dotnet`, `rust`, `cpp`, `php`, `ruby`, `swift`, `dart`, `tls-config`, `web-servers`, `databases`, `iac`, `k8s-mesh`, `cloud-kms-cdn-lb`, `secret-managers`, `keys-certs`, `identity-tokens`, `supply-chain`, `docs`, `third-parties` (all in [references/detection/](references/detection/), e.g. [js.md](references/detection/js.md), [keys-certs.md](references/detection/keys-certs.md), [third-parties.md](references/detection/third-parties.md)). Open only the ones you need.
+Detection files, one per area (open only the ones you need): `common`, `rng`, `js`, `python`, `go`, `java`, `android`, `dotnet`, `rust`, `cpp`, `php`, `ruby`, `swift`, `dart`, `tls-config`, `web-servers`, `databases`, `iac`, `k8s-mesh`, `cloud-kms-cdn-lb`, `secret-managers`, `keys-certs`, `identity-tokens`, `supply-chain`, `docs`, `third-parties` (all in [references/detection/](references/detection/), e.g. [js.md](references/detection/js.md), [keys-certs.md](references/detection/keys-certs.md), [third-parties.md](references/detection/third-parties.md)). Open only the ones you need.
 
 ## Step 3. Report (`--report`)
 
