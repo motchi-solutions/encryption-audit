@@ -929,6 +929,26 @@ def test_loopback_handshake():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+# ------------------------------------------------------------------ samples are current
+def test_samples_current():
+    print("sample outputs")
+    tmp = tempfile.mkdtemp(prefix="t-samples-", dir=SYSTEM_TMP)  # outside the git repo, so the commit line reads none
+    try:
+        fx = os.path.join(tmp, "fixtures")
+        shutil.copytree(os.path.join(ROOT, "tests", "fixtures"), fx)
+        for name in os.listdir(fx):
+            make_generated(name, os.path.join(fx, name))
+        r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "scan"), "fixtures", "--out", "out"], cwd=tmp, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        fresh = json.loads(read(os.path.join(tmp, "out", "findings.json")))
+        shipped = json.loads(read(os.path.join(ROOT, "examples", "sample-findings.json")))
+        check(r.returncode == 0 and fresh == shipped, "examples/sample-findings.json equals a fresh scan of the fixtures (commit none)",
+              "examples/ are stale: regenerate them from a copy of tests/fixtures outside the git repo (see CONTRIBUTING.md)")
+        check(read(os.path.join(tmp, "out", "cbom.json")) == read(os.path.join(ROOT, "examples", "sample-cbom.json")), "examples/sample-cbom.json is current", "sample-cbom.json is stale")
+        check(read(os.path.join(tmp, "out", "results.sarif")) == read(os.path.join(ROOT, "examples", "sample.sarif")), "examples/sample.sarif is current", "sample.sarif is stale")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 # ------------------------------------------------------------------ skill, evals, docs, github files
 TRIGGER_WORDS = re.compile(r"(?i)(encrypt|cryptograph|crypto|\bRSA\b|\bECC\b|ECDSA|ML-KEM|ML-DSA|\bMD5\b|SHA-1|\bTLS\b|quantum|CBOM|\bJWT\b|\bIV\b|AES|signature|encryption keys)")
 
@@ -1234,6 +1254,7 @@ def main():
     test_hardening()
     test_full_audit()
     test_recall()
+    test_samples_current()
     test_loopback_handshake()
     test_skill()
     test_repo_files()
