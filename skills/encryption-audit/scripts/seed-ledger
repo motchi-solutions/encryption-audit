@@ -159,6 +159,8 @@ def main(argv):
                         u["unresolved"] = ["outside --scope: %s" % ", ".join(scope)]
                     else:
                         u["starting_paths"] = keep
+                        u["status"] = "planned"  # in quick, one unit holds many subsystems: any in-scope path makes it work to do
+                        u["unresolved"] = []
     for cid, u in units.items():
         hashes = {p: sha(repo, p) for p in u["starting_paths"][:200]}
         u["source_hashes"] = hashes

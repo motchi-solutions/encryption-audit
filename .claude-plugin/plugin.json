@@ -1,6 +1,6 @@
 {
   "name": "encryption-audit",
-  "description": "Audit the encryption in your code and systems, classify it, test it, and migrate to current and post-quantum-safe standards.",
+  "description": "Audit the encryption in your code and systems: inventory it, hunt for crypto misuse with independent verification, test it, and migrate to current and post-quantum-safe standards.",
   "version": "0.2.0",
   "icon": "./.claude-plugin/icon.png",
   "author": {

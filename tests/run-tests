@@ -621,6 +621,22 @@ def test_hardening():
             ok("symlink test skipped (this platform cannot make symlinks)")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    # 3b. the skill's own files are not scanned as the user's code when the skill is copied into a project
+    tmp = mktmp()
+    try:
+        proj = os.path.join(tmp, "proj")
+        shutil.copytree(SKILL, os.path.join(proj, ".claude", "skills", "encryption-audit"), ignore=shutil.ignore_patterns("__pycache__"))
+        with open(os.path.join(proj, "app.py"), "w") as fh:
+            fh.write("import hashlib\nh = hashlib.md5(b'x')\n")
+        d = run_scan(proj, os.path.join(tmp, "o"))
+        files = {f["file"] for f in d["findings"]}
+        sk = [s_ for s_ in d["skipped"] if "own files" in s_["reason"]]
+        check(files == {"app.py"} and sk, "a copy of this skill inside a project is skipped, only the project's own code is found",
+              "own-skill handling wrong: files=%s skipped=%s" % (sorted(files)[:3], sk))
+        r = script("scan", proj, "--out", os.path.join(tmp, "o2"), "--ci")
+        check(r.returncode == 1, "--ci in that project fails only because of the project's own weak line", "ci exit %d" % r.returncode)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
     # 4. no rule can be made to run slowly by a hostile line (scanned files are untrusted)
     import time
     probes = []
@@ -743,6 +759,11 @@ def test_full_audit():
         sc = json.loads(read(o3))
         check(any(u["status"] == "out_of_scope" for u in sc) and any(u["status"] == "planned" for u in sc) and script("validate-coverage-ledger", o3).returncode == 0,
               "a scoped ledger marks other code out_of_scope, never covered", "scope handling wrong")
+        o3q = os.path.join(tmp, "scoped-quick.json")
+        script("seed-ledger", fj, "--repo", fx, "--profile", "quick", "--scope", "python", "--out", o3q)
+        sq = json.loads(read(o3q))
+        bad_q = [u["coverage_id"] for u in sq if u["status"] == "out_of_scope" and u["starting_paths"] and all(p.startswith("python/") for p in u["starting_paths"])]
+        check(not bad_q and any(u["status"] == "planned" for u in sq), "quick profile with --scope keeps in-scope code as planned work", "in-scope code marked out_of_scope: %s" % bad_q)
         # prior ledger: unchanged vs changed
         o4 = os.path.join(tmp, "prior.json")
         script("seed-ledger", fj, "--repo", fx, "--prior", o2, "--out", o4)

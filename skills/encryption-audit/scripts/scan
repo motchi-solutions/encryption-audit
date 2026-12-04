@@ -91,6 +91,17 @@ GENERIC_ECOS = ("common", "tls-config")
 LIFE_PRIORITY_KINDS = ("key-exchange", "public-key", "tls-config", "protocol")
 
 
+def is_own_skill(folder):
+    """True for a folder that holds this skill's own SKILL.md. When the skill is copied into a project, its rule tables
+    and docs name every weak algorithm on purpose and must not be scanned as the project's code."""
+    try:
+        with open(os.path.join(folder, "SKILL.md"), encoding="utf-8", errors="replace") as fh:
+            head = fh.read(600)
+    except OSError:
+        return False
+    return bool(re.search(r"(?m)^name:\s*encryption-audit\s*$", head))
+
+
 def which_openssl(disabled):
     if disabled:
         return None
@@ -191,6 +202,9 @@ class Scanner(object):
                     self.skip(self.rel(full), "symbolic link (never followed)")
                     continue
                 if x in SKIP_DIRS or x in self.extra_skip or (self.out and os.path.abspath(full) == self.out):
+                    continue
+                if is_own_skill(full):
+                    self.skip(self.rel(full) + "/", "this skill's own files")
                     continue
                 if x in VENDORED_DIRS:
                     self.skip(self.rel(full) + "/", "vendored or generated folder")
