@@ -20,7 +20,7 @@ Include what you found, how to reproduce it with fake data, and what you think t
 
 ## What to expect
 
-Response target: **VERIFY with maintainers** (see [MAINTAINERS.md](MAINTAINERS.md)). No response time is promised until the maintainers confirm one.
+Response target: we aim to reply within **3-5 business days**. This is a goal, not a promise.
 
 ## Supported versions
 

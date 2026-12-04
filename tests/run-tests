@@ -51,7 +51,7 @@ SSC = load_script("staged-secret-check")
 
 LICENSE_SHA256 = "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"  # official AGPL-3.0, gnu.org, fetched 2026-12-03, LF line ends
 COC_SHA256 = "977d781349351fd7c1f076e4c7dc7de2a05b40e12c773542c3815dd4ce7f37ba"  # official Contributor Covenant 2.1 (contributor-covenant.org), fetched 2026-12-03, contact placeholder unfilled
-COC_CONTACT = "a private message to the maintainer team @motchi-solutions/pqc-skill-admin through GitHub (contact method: **VERIFY** with the maintainers)"
+COC_CONTACT = "the maintainer team by opening an issue in this repository that mentions @motchi-solutions/pqc-skill-admin (please do not put details in the issue; the team will move the conversation to a private channel)"
 FAILS = []
 OPENSSL = shutil.which("openssl")
 PEM_PRIV = re.compile(r"-----BEGIN (?:[A-Z]+ )*PRIV" + r"ATE KEY(?: BLOCK)?-----")
@@ -628,8 +628,8 @@ def test_repo_files():
     check(hashlib.sha256(lic).hexdigest() == LICENSE_SHA256, "LICENSE matches the official AGPL-3.0 text", "LICENSE differs from the official text")
     coc = read(os.path.join(ROOT, "CODE_OF_CONDUCT.md")).replace("\r\n", "\n")
     official = coc.replace(COC_CONTACT, "[INSERT CONTACT METHOD]").encode("utf-8")
-    check(hashlib.sha256(official).hexdigest() == COC_SHA256 and "VERIFY" in coc,
-          "CODE_OF_CONDUCT.md is the official Contributor Covenant 2.1, contact filled in and marked VERIFY",
+    check(hashlib.sha256(official).hexdigest() == COC_SHA256 and "pqc-skill-admin" in coc,
+          "CODE_OF_CONDUCT.md is the official Contributor Covenant 2.1, contact filled in",
           "CODE_OF_CONDUCT.md differs from the official text")
     # every workflow action is pinned to a full commit SHA
     unpinned = []
@@ -652,7 +652,7 @@ def test_repo_files():
     for fn, words in (("README.md", ["Privacy", "Disclaimer", "Limits", "AGPL-3.0", "Contribut"]),
                       ("AGENTS.md", ["tests/run-tests", "No secrets", "never push"]),
                       ("MAINTAINERS.md", ["ruleset", "push protection", "private vulnerability reporting", "Dependabot", "semver", "pqc-skill-admin"]),
-                      ("SECURITY.md", ["private vulnerability reporting", "VERIFY"])):
+                      ("SECURITY.md", ["private vulnerability reporting", "3-5 business days"])):
         t = read(os.path.join(ROOT, fn)).lower()
         gone = [w for w in words if w.lower() not in t]
         check(not gone, "%s covers: %s" % (fn, ", ".join(words)), "%s is missing: %s" % (fn, gone))
