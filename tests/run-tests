@@ -754,6 +754,47 @@ def test_full_audit():
         check(os.access(os.path.join(SCRIPTS, fn), os.X_OK), fn + " is executable", fn + " is not executable")
 
 
+# ------------------------------------------------------------------ recall corpus
+def recall_numbers():
+    """Scan the labeled corpus. Returns (positives, hits, negatives, false_alarms, misses, alarms)."""
+    corpus = os.path.join(HERE, "recall", "corpus")
+    labels = json.loads(read(os.path.join(HERE, "recall", "labels.json")))
+    tmp = mktmp()
+    try:
+        d = run_scan(corpus, os.path.join(tmp, "o"))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    got = {}
+    for f in d["findings"]:
+        if "test-code" in f["flags"]:
+            continue  # test code is reported but never counted as a weakness
+        got.setdefault(f["file"], set()).add(f["class"])
+    pos = hits = neg = fa = 0
+    misses, alarms = [], []
+    for lab in labels:
+        have = got.get(lab["path"], set())
+        if lab["expect_class"]:
+            pos += 1
+            if lab["expect_class"][0] in have:
+                hits += 1
+            else:
+                misses.append(lab["path"])
+        else:
+            neg += 1
+            if "WEAK" in have:
+                fa += 1
+                alarms.append(lab["path"])
+    return pos, hits, neg, fa, misses, alarms
+
+
+def test_recall():
+    print("recall corpus")
+    pos, hits, neg, fa, misses, alarms = recall_numbers()
+    check(pos >= 50 and neg >= 15, "corpus has %d weak or quantum-vulnerable cases and %d safe look-alikes" % (pos, neg), "corpus too small (%d, %d)" % (pos, neg))
+    check(hits == pos, "recall %d/%d on the labeled corpus" % (hits, pos), "missed: %s" % misses)
+    check(fa == 0, "precision: 0 false WEAK alarms on %d safe look-alikes" % neg, "false alarms: %s" % alarms)
+
+
 # ------------------------------------------------------------------ skill, evals, docs, github files
 TRIGGER_WORDS = re.compile(r"(?i)(encrypt|cryptograph|crypto|\bRSA\b|\bECC\b|ECDSA|ML-KEM|ML-DSA|\bMD5\b|SHA-1|\bTLS\b|quantum|CBOM|\bJWT\b|\bIV\b|AES|signature|encryption keys)")
 
@@ -1058,6 +1099,7 @@ def main():
     test_safety(outputs)
     test_hardening()
     test_full_audit()
+    test_recall()
     test_skill()
     test_repo_files()
     test_git_rules()

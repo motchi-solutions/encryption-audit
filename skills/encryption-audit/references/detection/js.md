@@ -8,6 +8,7 @@ Covers `node:crypto` (`createHash`, `createSign`, `createECDH`, `generateKeyPair
 |---|---|---|---|
 | `JS-RSA-ENCRYPT` | QUANTUM-VULNERABLE | RSA (encryption). RSA encryption or key wrapping | Plan hybrid or ML-KEM based key exchange |
 | `JS-RSA-PKCS1-ENC` | WEAK | RSA PKCS#1 v1.5 encryption. PKCS#1 v1.5 encryption is open to padding oracle attacks | Use RSA-OAEP, then plan ML-KEM |
+| `JS-CREATECIPHER` | WEAK | createCipher (no IV, key from MD5). Deprecated Node.js call that derives the key with one round of MD5 and uses no IV (removed in Node 22) | Use createCipheriv with AES-256-GCM, a random 12-byte nonce and a key from a KDF |
 | `JS-RSA-SIGN` | QUANTUM-VULNERABLE | RSA. RSA keys or signatures | Plan ML-DSA or hybrid signatures for long-lived keys |
 | `JS-ECDH` | QUANTUM-VULNERABLE | ECDH/X25519. Elliptic curve key exchange | Use hybrid X25519MLKEM768 where the stack allows |
 | `JS-ECDSA` | QUANTUM-VULNERABLE | ECDSA/Ed25519. Elliptic curve signatures | Plan ML-DSA or hybrid signatures for long-lived keys |

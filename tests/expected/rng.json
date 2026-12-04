@@ -1,6 +1,18 @@
 {
  "findings": [
   [
+   "token.go",
+   2,
+   "RNG-GO-MATHRAND",
+   "UNKNOWN"
+  ],
+  [
+   "token.go",
+   3,
+   "RNG-GO-MATHRAND-CALL",
+   "WEAK"
+  ],
+  [
    "token.js",
    1,
    "RNG-JS-MATHRANDOM",

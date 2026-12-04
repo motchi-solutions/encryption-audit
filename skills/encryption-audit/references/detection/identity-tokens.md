@@ -7,6 +7,7 @@ Covers JWT/JWS algorithm names (`HS256`, `RS256`, `ES256`, `EdDSA`, `none`), dis
 | Rule ID | Class | What it finds | Fix |
 |---|---|---|---|
 | `ID-JWT-NONE` | WEAK | JWT alg=none. Accepts unsigned tokens | Reject alg=none. Pin the allowed algorithms |
+| `ID-DJANGO-WEAK-HASHER` | WEAK | Django weak password hasher. A fast or unsalted password hasher is enabled | Use Argon2PasswordHasher (or PBKDF2 with the default iterations) and keep the old hasher last so old hashes upgrade on login |
 | `ID-JWT-VERIFY-OFF` | WEAK | JWT signature not verified. Token signatures are not checked | Always verify the signature |
 | `ID-JWT-HMAC` | SAFE | JWT HMAC (HS256/384/512). Shared-secret token signing | Keep. Use a long random secret. Use asymmetric keys if other parties verify |
 | `ID-JWT-ASYM` | QUANTUM-VULNERABLE | JWT RSA/ECDSA/EdDSA. Asymmetric token signing | Short-lived tokens are low priority. Plan ML-DSA tokens when libraries support them |

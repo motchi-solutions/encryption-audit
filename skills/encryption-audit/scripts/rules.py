@@ -34,13 +34,13 @@ ANYCFG = ALLCODE + CONF + IACF + ("*.sh", "*.bash", "dockerfile", "*.dockerfile"
 DOCS = ("*.md", "*.rst", "*.txt", "*.adoc", "*.puml", "*.mmd", "*.dot", "*.d2")
 ALLTEXT = ("*",)
 
-CTX_SEC = r"(?i)(token|secret|key|password|passwd|nonce|salt|session|otp|\biv\b|csrf|auth|crypt|sign)"
+CTX_SEC = r"(?i)(token|\btok\b|secret|key|password|passwd|nonce|salt|session|otp|\biv\b|csrf|auth|crypt|sign|reset|verif|login)"
 
 
 class Rule(object):
     def __init__(self, rid, eco, globs, pattern, cls, kind, algo, purpose, fix, conf="High",
                  ctx=None, ctx_file=None, life=None, cat=None, fam=None, sens=False,
-                 mapper=None, prio=None, flags=(), excl=()):
+                 mapper=None, prio=None, flags=(), excl=(), neg=None):
         self.id = rid
         self.eco = eco
         self.globs = tuple(globs)
@@ -61,6 +61,7 @@ class Rule(object):
         self.prio = prio
         self.flags = tuple(flags)
         self.excl = tuple(excl)  # file name globs this rule must not read
+        self.neg = re.compile(neg) if neg else None  # a line that matches this is not a hit (for example 'we replaced MD5')
 
 
 RULES = []
@@ -234,7 +235,7 @@ R("COM-RC4", C, ALLCODE, r"(?i)\b(rc4|arcfour|arc4)\b", WEAK, "symmetric", "RC4"
   "Use AES-256-GCM or ChaCha20-Poly1305", fam="sym-weak", cat="sym")
 R("COM-RC2", C, ALLCODE, r"(?i)(\brc2\b|RC2CryptoServiceProvider)", WEAK, "symmetric", "RC2", "Uses the obsolete RC2 cipher",
   "Use AES-256-GCM", fam="sym-weak", cat="sym")
-R("COM-DES", C, ALLCODE, r"(?i)(\b(3des|tripledes|des3|des-ede3\w*|desede)\b|\bDES/|\bDES\.new\(|DESCryptoServiceProvider|kCCAlgorithm3?DES|\bEVP_des_\w+|\"DES\")",
+R("COM-DES", C, ALLCODE, r"(?i)(\b(3des|tripledes|des3|des-ede3\w*|desede)\b|\bDES/|\bDES\.new\(|DESCryptoServiceProvider|kCCAlgorithm3?DES|\bEVP_des_\w+|\"DES\"|\bDES\.Create\(|\bDES_(cblock|ecb\w*|cbc\w*|set_key\w*|key_schedule)\b)",
   WEAK, "symmetric", "DES/3DES", "Uses DES or Triple-DES, which have small block or key sizes", "Use AES-256-GCM", fam="sym-weak", cat="sym")
 R("COM-BLOWFISH", C, ALLCODE, r"(?i)\b(blowfish|bf-cbc|EVP_bf_\w+)\b", WEAK, "symmetric", "Blowfish", "Blowfish has a 64-bit block size",
   "Use AES-256-GCM", conf="Medium", fam="sym-weak", cat="sym")
@@ -280,6 +281,8 @@ R("RNG-PY-RANDOM", "rng", PY, r"\brandom\.(random|randint|choice|choices|getrand
   "Non-cryptographic random numbers near security words", "Use the secrets module or os.urandom", conf="Medium", ctx=CTX_SEC)
 R("RNG-GO-MATHRAND", "rng", GO, r"\"math/rand(/v2)?\"", UNK, "rng", "math/rand", "Imports math/rand. Fine for non-security use",
   "If used for keys, tokens or nonces, switch to crypto/rand", conf="Low")
+R("RNG-GO-MATHRAND-CALL", "rng", GO, r"\brand\.(Int|Intn|Int31|Int31n|Int63|Int63n|Uint32|Uint64|Float64|Perm|Seed)\((?!\s*rand\.Reader)", WEAK, "rng", "math/rand call",
+  "Non-cryptographic random numbers near security words", "Use crypto/rand", conf="Medium", ctx=CTX_SEC, ctx_file=r"\"math/rand")
 R("RNG-JAVA-RANDOM", "rng", JAVA, r"\bnew\s+(java\.util\.)?Random\(|ThreadLocalRandom|Math\.random\(\)", WEAK, "rng", "java.util.Random",
   "Non-cryptographic random numbers near security words", "Use SecureRandom", conf="Medium", ctx=CTX_SEC)
 R("RNG-CS-RANDOM", "rng", CS, r"\bnew\s+Random\(", WEAK, "rng", "System.Random", "Non-cryptographic random numbers near security words",
@@ -296,6 +299,8 @@ R("RNG-DART-RANDOM", "rng", DART, r"\bRandom\((?!\s*\)?\.?secure)\s*\d*\s*\)", W
   "Use Random.secure()", conf="Medium", ctx=CTX_SEC)
 
 # ================================================================ JavaScript / TypeScript
+R("JS-CREATECIPHER", "js", JS, r"\.(createCipher|createDecipher)\(", WEAK, "symmetric", "createCipher (no IV, key from MD5)",
+  "Deprecated Node.js call that derives the key with one round of MD5 and uses no IV (removed in Node 22)", "Use createCipheriv with AES-256-GCM, a random 12-byte nonce and a key from a KDF")
 R("JS-RSA-ENCRYPT", "js", JS, r"(publicEncrypt\(|privateDecrypt\(|RSA-OAEP|RSAES-OAEP)", QV, "key-exchange", "RSA (encryption)", "RSA encryption or key wrapping",
   "Plan hybrid or ML-KEM based key exchange", fam="classical")
 R("JS-RSA-PKCS1-ENC", "js", JS, r"(RSA_PKCS1_PADDING|RSAES-PKCS1-V1_5)", WEAK, "key-exchange", "RSA PKCS#1 v1.5 encryption",
@@ -338,7 +343,7 @@ R("PY-HASH-MD5", "python", PY, r"(hashlib\.md5\(|hashlib\.new\(\s*['\"]md5|MD5\.
 R("PY-HASH-SHA1", "python", PY, r"(hashlib\.sha1\(|hashlib\.new\(\s*['\"]sha1|SHA1\.new\(|\bSHA\.new\()", WEAK, "hash", "SHA-1", "SHA-1 hash", "Use SHA-256 (or SHA-3)")
 R("PY-SSL-LEGACY", "python", PY, r"ssl\.PROTOCOL_(SSLv2|SSLv3|SSLv23|TLSv1|TLSv1_1)\b", WEAK, "tls-config", "Legacy TLS method", "Forces or allows an old TLS version",
   "Use ssl.create_default_context() and set minimum_version to TLSv1_2 or higher", fam="tls-legacy", cat="tls")
-R("PY-TLS-VERIFY-OFF", "python", PY, r"(ssl\._create_unverified_context|\bverify\s*=\s*False|CERT_NONE|check_hostname\s*=\s*False)", WEAK, "tls-config", "TLS certificate checks off",
+R("PY-TLS-VERIFY-OFF", "python", PY, r"(ssl\._create_unverified_context|(?<!decode\()(?<!jwt\.decode\()\bverify\s*=\s*False|CERT_NONE|check_hostname\s*=\s*False)", WEAK, "tls-config", "TLS certificate checks off",
   "Server certificate checking is turned off", "Remove it. Trust a private CA with a CA bundle instead")
 R("PY-PARAMIKO", "python", PY, r"paramiko\.(RSAKey|DSSKey|ECDSAKey|Ed25519Key)", QV, "signature", "SSH key (paramiko)", "SSH key use",
   "Use Ed25519 now. Plan hybrid PQ SSH key exchange on the server side", conf="Medium", fam="classical")
@@ -382,6 +387,8 @@ R("JAVA-KEYAGREEMENT", "java", JAVA, r"KeyAgreement\.getInstance\(\s*\"(DH|Diffi
 R("JAVA-MD-WEAK", "java", JAVA, r"MessageDigest\.getInstance\(\s*\"(MD5|MD2|SHA-?1)\"", WEAK, "hash", "MD5/SHA-1", "Broken hash", "Use SHA-256 (or SHA-3)")
 R("JAVA-TLS-LEGACY", "java", JAVA, r"(SSLContext\.getInstance\(\s*\"(SSL|SSLv3|TLSv1|TLSv1\.1)\"|setEnabledProtocols\([^)]*\"(SSLv3|TLSv1|TLSv1\.1)\")", WEAK, "tls-config", "Legacy TLS version", "Allows an old TLS version",
   "Use TLSv1.3 (or TLSv1.2 as a minimum)", fam="tls-legacy", cat="tls")
+R("JAVA-TRUSTALL-MANAGER", "java", JAVA, r"(checkServerTrusted|checkClientTrusted)\s*\([^)]*\)\s*(throws\s+[\w.,\s]+)?\{\s*\}|getAcceptedIssuers\s*\(\s*\)\s*\{\s*return\s+(null|new\s+(java\.security\.cert\.)?X509Certificate\[\s*0\s*\])", WEAK, "tls-config", "Trust-all TLS manager",
+  "A trust manager that accepts every certificate", "Remove it. Trust a private CA in the trust store instead", conf="Medium")
 R("JAVA-TLS-VERIFY-OFF", "java", JAVA, r"(NoopHostnameVerifier|ALLOW_ALL_HOSTNAME_VERIFIER|TrustAllStrategy|TrustSelfSignedStrategy|InsecureTrustManagerFactory|TrustAllCerts)", WEAK, "tls-config", "TLS certificate checks off",
   "Certificate or hostname checks are turned off", "Remove it. Trust a private CA in a trust store instead")
 R("JAVA-SPRING-PW-SAFE", "java", JAVA, r"(BCryptPasswordEncoder|Argon2PasswordEncoder|SCryptPasswordEncoder|Pbkdf2PasswordEncoder)", SAFE, "password-hash", "Spring password encoder", "Strong password hashing", "Keep. Plan Argon2id", fam="bcrypt", cat="pw", conf="Medium")
@@ -559,6 +566,8 @@ R("KEY-DER-FILE", KC, ("__file_only__",), r"(?!)", QV, "certificate", "DER file"
 
 # ================================================================ Identity and tokens
 ID = "identity-tokens"
+R("ID-DJANGO-WEAK-HASHER", ID, PY, r"\b(UnsaltedMD5|UnsaltedSHA1|MD5|SHA1|Crypt)PasswordHasher\b", WEAK, "password-hash", "Django weak password hasher",
+  "A fast or unsalted password hasher is enabled", "Use Argon2PasswordHasher (or PBKDF2 with the default iterations) and keep the old hasher last so old hashes upgrade on login", cat="pw")
 R("ID-JWT-NONE", ID, ALLCODE + CONF, r"(?i)\balg(?:orithm)?s?[\"']?\s*[:=]\s*\[?\s*[\"']none[\"']", WEAK, "token", "JWT alg=none", "Accepts unsigned tokens", "Reject alg=none. Pin the allowed algorithms", fam="jwt-weak", cat="tok")
 R("ID-JWT-VERIFY-OFF", ID, ALLCODE, r"(?i)(verify_signature[\"']?\s*[:=]\s*(False|false)|jwt\.decode\([^)]*verify\s*=\s*False|ignoreSignature)", WEAK, "token", "JWT signature not verified", "Token signatures are not checked", "Always verify the signature", fam="jwt-weak", cat="tok")
 R("ID-JWT-HMAC", ID, ALLCODE + CONF, r"[\"']HS(256|384|512)[\"']", SAFE, "token", "JWT HMAC (HS256/384/512)", "Shared-secret token signing", "Keep. Use a long random secret. Use asymmetric keys if other parties verify", conf="Medium", life="short", fam="jwt-hmac", cat="tok")
@@ -590,7 +599,8 @@ DC = "docs"
 R("DOC-AES", DC, DOCS, r"(?i)\bAES[-_ ]?(?P<bits>128|256)\b", SAFE, "symmetric", "Doc claims AES", "The docs say AES is used", "Check that the code matches", conf="Medium", fam="sym-aead", cat="sym", flags=("doc-claim",))
 R("DOC-RSA", DC, DOCS, r"\bRSA(?:[-_ ]?(?P<bits>\d{3,5}))?\b", QV, "public-key", "Doc claims RSA", "The docs say RSA is used", "Check that the code matches", conf="Medium", fam="classical", flags=("doc-claim",))
 R("DOC-EC", DC, DOCS, r"(?i)\b(ECDSA|ECDH|Ed25519|X25519|secp256r1|prime256v1)\b", QV, "public-key", "Doc claims elliptic curves", "The docs say elliptic curves are used", "Check that the code matches", conf="Medium", fam="classical", flags=("doc-claim",))
-R("DOC-WEAKHASH", DC, DOCS, r"(?i)\b(MD5|SHA-?1)\b", WEAK, "hash", "Doc mentions MD5/SHA-1", "The docs mention a broken hash", "Check where it is used", conf="Medium", flags=("doc-claim",))
+R("DOC-WEAKHASH", DC, DOCS, r"(?i)\b(MD5|SHA-?1)\b", WEAK, "hash", "Doc mentions MD5/SHA-1", "The docs mention a broken hash", "Check where it is used", conf="Medium", flags=("doc-claim",),
+  neg=r"(?i)\b(replac\w*|migrat\w*|no longer|formerly|previously|used to|instead of|removed|dropped|upgraded|moved (away )?from|stopped|phased out)\b")
 R("DOC-PW", DC, DOCS, r"(?i)\b(?P<fam>bcrypt|argon2(?:id)?|scrypt|pbkdf2)\b", SAFE, "password-hash", "Doc claims a password hash", "The docs name the password hash", "Check that the code matches", conf="Medium", cat="pw", flags=("doc-claim",))
 R("DOC-TLS", DC, DOCS, r"(?i)\bTLS\s?v?(?P<ver>1\.[0-3])\b", WEAK, "tls-config", "Doc claims a TLS version", "The docs name a TLS version", "Check that the config matches", conf="Medium", mapper=m_tls_version, cat="tls", flags=("doc-claim",))
 R("DOC-PQ", DC, DOCS, r"(?i)(\bML-KEM\b|\bML-DSA\b|\bSLH-DSA\b|post-quantum|quantum[- ]safe|X25519MLKEM768)", PQ, "key-exchange", "Doc claims post-quantum crypto", "The docs claim post-quantum protection", "Check that the code and config really do it",

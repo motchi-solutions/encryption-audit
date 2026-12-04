@@ -77,6 +77,12 @@
    1,
    "ID-COOKIE-INSECURE",
    "WEAK"
+  ],
+  [
+   "settings.py",
+   2,
+   "ID-DJANGO-WEAK-HASHER",
+   "WEAK"
   ]
  ],
  "third_parties": [

@@ -1,6 +1,6 @@
 # Supply chain
 
-Reads lockfiles and manifests (`package-lock.json`, `requirements*.txt`, `poetry.lock`, `Cargo.lock`, `go.mod`, `Gemfile.lock`, `composer.lock`, `pom.xml`) for crypto libraries and versions, a short list of known-weak versions (sources below), Dockerfile base images and `OPENSSL_VERSION`, and CI files for signing (Sigstore, GPG), OIDC trust and unpinned actions.
+Reads lockfiles and manifests (`package.json`, `package-lock.json`, `requirements*.txt`, `poetry.lock`, `Cargo.lock`, `go.mod`, `Gemfile.lock`, `composer.lock`, `pom.xml`) for crypto libraries and versions, a short list of known-weak versions (sources below), Dockerfile base images and `OPENSSL_VERSION`, and CI files for signing (Sigstore, GPG), OIDC trust and unpinned actions.
 
 **Files read:** `dockerfile`, `*.dockerfile`, `*.yml`, `*.yaml`, `*.sh`, `*.env`, `makefile`
 
