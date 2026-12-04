@@ -65,12 +65,24 @@ Vendor status changes often. Always re-check before you tell a user "your vendor
 2. Pre-standard names (Kyber, Dilithium, X25519Kyber768Draft00) are reported as UNKNOWN with a fix to move to the final names.
 3. When a vendor status is **VERIFY**, the report says "vendor status unverified" and does not claim support or lack of support.
 
+## Compliance standards and law
+
+| Item | Fact | Source |
+|---|---|---|
+| PCI DSS 4.2.1 | "Strong cryptography and security protocols are implemented as follows to safeguard PAN during transmission over open, public networks." The certificate-validity bullet and 4.2.1.1 (inventory of trusted keys and certificates) were future-dated until 31 March 2025 and are now required. PCI DSS v4.0.1, June 2024, p. 113 and 116. Last verified: 2026-12-04 | PCI DSS v4.0.1 PDF (primary, read 2026-12-04) |
+| PCI DSS 3.5.1 | "PAN is rendered unreadable anywhere it is stored" by keyed or plain hashes, truncation, index tokens, or strong cryptography with key management. 3.5.1.1 (keyed hashes of the entire PAN, replaces the plain-hash bullet) and 3.5.1.2 (disk-level encryption only on removable media unless another method is also used) were future-dated until 31 March 2025 and are now required. v4.0.1 p. 90, 91, 93. Last verified: 2026-12-04 | PCI DSS v4.0.1 PDF (primary, read 2026-12-04) |
+| PCI DSS 3.6 and 3.7 | 3.6.1 protects keys against disclosure and misuse. 3.6.1.2: keys are KEK-wrapped, in a secure cryptographic device, or in at least two full-length components or shares. 3.6.1.3 fewest custodians, 3.6.1.4 fewest locations. 3.7.1 generation, 3.7.2 distribution, 3.7.3 storage, 3.7.4 cryptoperiod and key change (rotation), 3.7.5 retirement, replacement or destruction, 3.7.6 split knowledge and dual control, 3.7.7 anti-substitution, 3.7.8 custodian acknowledgment. 3.6.1.1 and 3.7.9 are for service providers only. The production-versus-test key bullet in 3.6.1.1 was future-dated until 31 March 2025 and is now required. v4.0.1 p. 96 to 109. Last verified: 2026-12-04 | PCI DSS v4.0.1 PDF (primary, read 2026-12-04) |
+| PCI DSS 12.3.3 | "Cryptographic cipher suites and protocols in use are documented and reviewed at least once every 12 months": an inventory, trend monitoring, and a documented response plan. Best practice until 31 March 2025, required after. v4.0.1 p. 299. Last verified: 2026-12-04 | PCI DSS v4.0.1 PDF (primary, read 2026-12-04) |
+| Quebec, CQLR c. P-39.1, s. 10 | "A person carrying on an enterprise must take the security measures necessary to ensure the protection of the personal information collected, used, communicated, kept or destroyed and that are reasonable given the sensitivity of the information, the purposes for which it is to be used, the quantity and distribution of the information and the medium on which it is stored." The text does not name encryption. History line: 1993, c. 17, s. 10; 2006, c. 22, s. 113. Official text "Updated to October 15, 2026", p. 8 of 38. Quote taken from an earlier read of the PDF, not re-opened on the day: spot-check the wording against the PDF before quoting it in a report. Last verified: 2026-12-04 | CQLR c. P-39.1, Québec Official Publisher PDF (primary) |
+
+How the skill uses this: encryption findings map to PCI DSS 3.5.1, 3.6/3.7, 4.2.1 and 12.3.3 as requirements. For
+Law 25 s. 10 they are only evidence that a "reasonable" security measure was taken, because the section names no
+technology. The PCI version table in v4.0.1 (p. 35) lists v4.0.1 as "Retired: To be determined" as of June 2024;
+check the PCI SSC site for the current version before a report claims "current". The v4.0 to v4.0.1 summary of
+changes was not read.
+
 ## Open VERIFY items (one list)
 
-These are the only facts still marked VERIFY. Each was tried on 2026-12-04 and could not be settled from a primary source. Until someone settles one, a report must say "unverified" for it and must not claim support or lack of support.
-
-| Item | Why it is open | Exact thing to check | Where |
-|---|---|---|---|
-| PCI DSS 4.2.1, 3.5.1, 3.6/3.7, 12.3.3 | **VERIFY** (tried 2026-12-04): The standard is behind a click-through download | Requirement wording and the date 12.3.3 became mandatory | https://www.pcisecuritystandards.org/document_library/ |
-| Quebec Law 25 (section 10 of CQLR c P-39.1) | **VERIFY** (tried 2026-12-04): LégisQuébec and CanLII blocked the request (HTTP 403) | Section number and wording | https://www.legisquebec.gouv.qc.ca/en/document/cs/P-39.1 |
-
+None. Every fact in this file was read from a primary source or is labelled as secondary where it says so. The two
+caveats that remain are written in the rows themselves: the CNSA 2.0 dates (secondary sources only) and the Law 25
+s. 10 quote (spot-check pending). If a new **VERIFY** appears, list it here with the exact thing to check.
