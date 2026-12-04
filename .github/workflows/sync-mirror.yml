@@ -1,0 +1,60 @@
+name: sync-mirror
+# Copies the skill files of each release to the read-only SHA-1 mirror, motchi-solutions/encryption-audit-sha1.
+# Why: some tools (the Claude plugin directory) cannot read SHA-256 Git repositories.
+# Needs the repository secret MIRROR_DEPLOY_KEY: the private half of a write deploy key on the mirror repo.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sync-mirror
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      MIRROR: git@github.com:motchi-solutions/encryption-audit-sha1.git
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Version of this checkout
+        id: v
+        run: echo "version=$(python3 -c 'import json; print(json.load(open(".claude-plugin/plugin.json"))["version"])')" >> "$GITHUB_OUTPUT"
+      - name: Tag must match the plugin version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          if [ "${GITHUB_REF_NAME#v}" != "${{ steps.v.outputs.version }}" ]; then echo "tag does not match plugin version" >&2; exit 1; fi
+      - name: Collect the release files
+        run: |
+          mkdir -p "$RUNNER_TEMP/tree"
+          git archive HEAD skills .claude-plugin README.md LICENSE CHANGELOG.md | tar -x -C "$RUNNER_TEMP/tree"
+      - name: Push to the mirror
+        env:
+          MIRROR_DEPLOY_KEY: ${{ secrets.MIRROR_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$MIRROR_DEPLOY_KEY" ]; then echo "MIRROR_DEPLOY_KEY is not set" >&2; exit 1; fi
+          keyfile="$RUNNER_TEMP/mirror_deploy_key"
+          printf '%s\n' "$MIRROR_DEPLOY_KEY" > "$keyfile"
+          chmod 600 "$keyfile"
+          export GIT_SSH_COMMAND="ssh -i $keyfile -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          v="v${{ steps.v.outputs.version }}"
+          git clone --quiet "$MIRROR" "$RUNNER_TEMP/mirror"
+          cd "$RUNNER_TEMP/mirror"
+          if git rev-parse -q --verify "refs/tags/$v" >/dev/null; then echo "mirror already has $v"; exit 0; fi
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R "$RUNNER_TEMP/tree/." .
+          {
+            printf '%s\n\n' '> **This is a read-only, release-only mirror** of [motchi-solutions/encryption-audit](https://github.com/motchi-solutions/encryption-audit), made for tools that cannot read SHA-256 Git repositories. It holds the skill files only, one commit per release. Open issues and pull requests on the original repository. Changes made here are overwritten.'
+            cat README.md
+          } > README.tmp && mv README.tmp README.md
+          git config user.name "motchi-solutions release bot"
+          git config user.email "contact@motchi.ca"
+          git add -A
+          git commit --quiet -m "Release $v (skill files only)" -m "Mirror of motchi-solutions/encryption-audit at $v. Source commit: $GITHUB_SHA"
+          git tag -a "$v" -m "$v"
+          git push origin main "refs/tags/$v"
+          rm -f "$keyfile"
