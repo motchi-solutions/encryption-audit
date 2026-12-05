@@ -567,7 +567,7 @@ def test_safety(outputs):
 STDLIB_OK = {"argparse", "ast", "base64", "collections", "datetime", "fnmatch", "hashlib", "importlib", "json", "os", "re",
              "shutil", "subprocess", "sys", "tempfile", "time", "textwrap", "unicodedata", "zipfile", "io", "itertools",
              "functools", "typing", "pathlib", "uuid", "__future__"}
-LOCAL_MODS = {"cbom_lib", "compliance_map", "rules", "sarif_lib", "ledger_lib", "secret_names"}
+LOCAL_MODS = {"cbom_lib", "compliance_map", "rules", "sarif_lib", "ledger_lib", "secret_names", "walk_lib", "public_values"}
 
 
 def test_hardening():
@@ -690,6 +690,16 @@ def test_hardening():
         check(not [s_ for s_ in d2["skipped"] if "never opened" in s_["reason"]],
               "without the flag no file is skipped for its name (committed keys are still found)",
               "default behaviour changed")
+        r = script("scan", proj, "--list-secret-files", "--out", os.path.join(tmp, "o3"))
+        listed = [x.strip() for x in r.stdout.decode().splitlines()[1:]]
+        check(r.returncode == 0 and sorted(listed) == sorted(sk) and not os.path.exists(os.path.join(tmp, "o3")),
+              "--list-secret-files prints the same names that --skip-secret-files skips, opens nothing and writes nothing",
+              "list-secret-files wrong: %s vs %s" % (listed, sorted(sk)))
+        r = script("scan", proj, "--out", os.path.join(tmp, "o4"))
+        check(b"secret-looking names were opened" in r.stdout and b"--list-secret-files" in r.stdout,
+              "a scan that opens secret-named files says so and names the flag that avoids it", "no notice about opened secret-named files")
+        r = script("scan", proj, "--out", os.path.join(tmp, "o5"), "--skip-secret-files")
+        check(b"secret-looking names were opened" not in r.stdout, "no such notice when --skip-secret-files is used", "notice shown with --skip-secret-files")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     # 3d. --suggest-ignore writes inert drafts: blank reason, owner and expiry; never offers a possible incident
@@ -782,6 +792,9 @@ def test_hardening():
     check(data[:8] == b"\x89PNG\r\n\x1a\n" and w == h and 512 <= w <= 2048 and len(data) < 2 * 1024 * 1024,
           "plugin icon is a square PNG (%dx%d, %d bytes)" % (w, h, len(data)), "icon is not a valid square PNG of 512 to 2048 px under 2 MB")
     check(json.loads(read(os.path.join(ROOT, ".claude-plugin", "plugin.json"))).get("icon") == "./.claude-plugin/icon.png", "plugin.json points at the icon", "plugin.json has no icon")
+    lic = os.path.join(SKILL, "LICENSE")
+    check(os.path.exists(lic) and open(lic, "rb").read() == open(os.path.join(ROOT, "LICENSE"), "rb").read(),
+          "the skill folder carries its own LICENSE, identical to the root one (installs show it)", "skills/encryption-audit/LICENSE is missing or differs from LICENSE")
     check(open(os.path.join(ROOT, ".claude-plugin", "icon.png"), "rb").read() == open(os.path.join(ROOT, "listing", "ms-logo-512.png"), "rb").read(),
           "the plugin icon and the listing logo are the same Motchi Solutions logo", "plugin icon differs from listing/ms-logo-512.png")
 
@@ -957,6 +970,117 @@ def test_full_audit():
         shutil.rmtree(tmp, ignore_errors=True)
     for fn in ("validate-coverage-ledger", "validate-audit-findings", "seed-ledger", "check-out-dir", "apply-hunter-result", "check-trace"):
         check(os.access(os.path.join(SCRIPTS, fn), os.X_OK), fn + " is executable", fn + " is not executable")
+
+
+# ------------------------------------------------------------------ field-test feedback
+def test_field_feedback():
+    print("field-test feedback: noise, ledger, report counts, ci")
+    tmp = mktmp()
+    try:
+        def put(root, rel, text):
+            fp = os.path.join(root, rel)
+            os.makedirs(os.path.dirname(fp), exist_ok=True)
+            with open(fp, "w", newline="\n") as fh:
+                fh.write(text)
+
+        ts_secret = "1x" + "0" * 31 + "AA"
+        ts_site = "1x" + "0" * 20 + "AA"
+        proj = os.path.join(tmp, "proj")
+        put(proj, "docs/SKILLS.md", "| encryption-audit | Audit the encryption and cryptography in code. Scans for RSA, ECC, TLS settings, weak hashes |\n")
+        put(proj, "README.md", "Our auth service signs tokens with RSA 2048.\n")
+        put(proj, "src/a.js", 'const c = require("crypto");\nconst key = c.createHash("sha1").update(body).digest("hex"); // etag for the cache\n'
+                              'const t = c.createHash("sha1").update(password).digest("hex"); // password token\n'
+                              'const ftp1 = "ftp://example.com/x";\nconst ftp2 = "ftp://files.realvendor.io/x";\n'
+                              'const turnstile = "%s";\nconst site_key = "%s";\n' % (ts_secret, ts_site)
+                              + 'const api_key = "' + "aB3dE5gH7jK9mN1pQ3" + '";\n'
+                              'const anon = c.createHash("sha256")\n  .update(req.ip)\n  .digest("hex");\n')
+        d = run_scan(proj, os.path.join(tmp, "o1"))
+        by = {}
+        for f in d["findings"]:
+            by.setdefault((f["file"], f["rule_id"]), []).append(f)
+        docs = [f for f in d["findings"] if f["file"] == "docs/SKILLS.md"]
+        check(not docs, "the skill's own description in docs/SKILLS.md is not read as a claim", "SKILLS.md flagged: %s" % [f["rule_id"] for f in docs])
+        check(("README.md", "DOC-RSA") in by, "a real doc claim ('our auth service signs with RSA') is still read", "real doc claim was suppressed")
+        sha = sorted(by.get(("src/a.js", "JS-HASH-SHA1"), []), key=lambda f: f["line"])
+        check(len(sha) == 2 and sha[0]["priority"] == "review" and "non-security-context" in sha[0]["flags"] and sha[0]["class"] == "WEAK",
+              "SHA-1 next to 'etag' and 'cache' is WEAK but priority review, flagged non-security-context", "etag sha1: %s" % [(f["priority"], f["flags"]) for f in sha])
+        check(len(sha) == 2 and sha[1]["priority"] == "P1" and "non-security-context" not in sha[1]["flags"],
+              "SHA-1 next to a password or token stays P1", "password sha1 was downgraded")
+        hk = [f["line"] for f in by.get(("src/a.js", "COM-HARDCODED-KEY"), [])]
+        check(hk == [8], "public Cloudflare test keys are not hardcoded keys; a real-looking key still is (lines %s)" % hk, "hardcoded key lines: %s" % hk)
+        pl = [f["line"] for f in by.get(("src/a.js", "DB-PLAIN-SCHEME"), [])]
+        check(pl == [5], "ftp://example.com is not a plain-text URL; a real host still is (lines %s)" % pl, "plain scheme lines: %s" % pl)
+        uh = [f for f in d["findings"] if f["rule_id"] == "COM-UNKEYED-HASH-GUESSABLE"]
+        safe_near = [f for f in d["findings"] if f["class"] == "SAFE" and f["kind"] == "hash" and f["file"] == "src/a.js"]
+        check(len(uh) == 1 and not safe_near, "an unkeyed hash of req.ip (chained call) is reported and not left as SAFE", "unkeyed=%d safe=%s" % (len(uh), [f["line"] for f in safe_near]))
+        check(not SSC.check_text('const turnstile_secret = "%s"\n' % ts_secret) and SSC.check_text('const api_secret = "' + "aB3dE5gH7jK9mN1pQ3rS5" + '"\n'),
+              "staged-secret-check accepts the documented Turnstile test value and still blocks a real-looking secret", "staged-secret-check exemption wrong")
+        # the three shapes found in the field (rewritten, not copied): a variable that is not named ip, a generic id, a SHA-1 idempotency key
+        shapes = os.path.join(tmp, "shapes")
+        put(shapes, "src/limit.ts", 'import { createHash } from "node:crypto";\nconst clientIp = headers.get("x-forwarded-for");\nconst rateIdentifier = clientIp ?? "unknown";\nconst rateKey = createHash("sha256").update(rateIdentifier).digest("hex");\n')
+        put(shapes, "src/rate-limit.ts", 'import { createHash } from "node:crypto";\nfunction redisKey(kind: string, id: string) {\n  const hash = createHash("sha256").update(id).digest("hex");\n  return `app:${kind}:${hash}`;\n}\n')
+        put(shapes, "src/idem.ts", 'import { createHash } from "node:crypto";\n// stable id so a retried request is recognised\nexport function idempotencyKey(v: string) {\n  return createHash("sha1").update(v).digest("hex");\n}\n')
+        sd2 = run_scan(shapes, os.path.join(tmp, "o6"))
+        got = {(f["file"], f["rule_id"]): f for f in sd2["findings"]}
+        check(("src/limit.ts", "COM-UNKEYED-HASH-INDIRECT") in got and ("src/rate-limit.ts", "COM-UNKEYED-HASH-INDIRECT") in got,
+              "an unkeyed hash of 'rateIdentifier' and of a plain 'id' in a rate-limit file is reported", "indirect unkeyed hash missed: %s" % sorted(got))
+        check(not any(f["class"] == "SAFE" for f in sd2["findings"] if f["kind"] == "hash"), "no SAFE hash finding is left next to them", "a SAFE hash finding remains")
+        idem = got.get(("src/idem.ts", "JS-HASH-SHA1"))
+        check(idem is not None and idem["class"] == "WEAK" and idem["priority"] == "review" and "non-security-context" in idem["flags"],
+              "a SHA-1 idempotency key is WEAK but priority review", "idempotency sha1: %s" % [idem and (idem["priority"], idem["flags"])])
+        # the real command on a real staged diff (check_text alone missed that main() had its own loop)
+        gr = os.path.join(tmp, "gitrepo")
+        put(gr, "ok.js", 'const turnstile_secret = "%s";\\n' % ts_secret)
+        subprocess.run(["git", "-C", gr, "init", "-q"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        subprocess.run(["git", "-C", gr, "add", "-A"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        check(script("staged-secret-check", gr).returncode == 0, "staged-secret-check passes a staged diff that holds only a documented test key", "staged diff with a test key was blocked")
+        put(gr, "bad.js", 'const api_secret = "' + "aB3dE5gH7jK9mN1pQ3rS5" + '";\\n')
+        subprocess.run(["git", "-C", gr, "add", "-A"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        check(script("staged-secret-check", gr).returncode == 1, "staged-secret-check still blocks a staged real-looking secret", "real-looking secret not blocked")
+        # --ci exit codes on the shapes the field runs did not cover
+        quiet = os.path.join(tmp, "quiet")
+        put(quiet, "docs/SKILLS.md", "| encryption-audit | Audit the encryption and cryptography in code. Scans for RSA, ECC |\n")
+        put(quiet, "src/b.js", 'const turnstile = "%s";\nconst u = "ftp://example.com/x";\n' % ts_secret)
+        check(script("scan", quiet, "--out", os.path.join(tmp, "o2"), "--ci").returncode == 0, "--ci exits 0 on a repo whose only hits were noise", "ci failed on noise-only repo")
+        tc = os.path.join(tmp, "tc")
+        put(tc, "tests/a.test.js", 'const c = require("crypto");\nconst h = c.createHash("md5").update(x).digest("hex");\n')
+        r = script("scan", tc, "--out", os.path.join(tmp, "o3b"), "--ci")
+        check(r.returncode == 0 and b"1 in test code" in r.stdout and b"--include-tests" in r.stdout,
+              "--ci exits 0 for a WEAK finding in test code and says how many it did not count", "ci hid the test-code finding: %s" % r.stdout[-300:])
+        check(script("scan", tc, "--out", os.path.join(tmp, "o3c"), "--ci", "--include-tests").returncode == 1,
+              "--ci --include-tests counts it (exit 1)", "include-tests did not fail")
+        etag = os.path.join(tmp, "etag")
+        put(etag, "src/c.js", 'const k = require("crypto").createHash("sha1").update(body).digest("hex"); // etag for the cache\n')
+        check(script("scan", etag, "--out", os.path.join(tmp, "o3"), "--ci").returncode == 1,
+              "--ci still fails on a non-security SHA-1 (class stays WEAK; accept it with an ignore entry)", "ci did not count the non-security SHA-1")
+        # the ledger skips what the scanner skips
+        repo = os.path.join(tmp, "repo")
+        for rel in (".next/server/a.js", ".vscode/settings.json", "test-results/r.json", ".agents/skills/x/run.py", "src/app.js", "coverage/lcov.js"):
+            put(repo, rel, "const a = 1;\n")
+        run_scan(repo, os.path.join(tmp, "o4"), "--skip-secret-files")
+        led = os.path.join(tmp, "ledger.json")
+        r = script("seed-ledger", os.path.join(tmp, "o4", "findings.json"), "--repo", repo, "--out", led)
+        units = json.loads(read(led))
+        paths = {x for u in units for x in u["starting_paths"]}
+        bad_paths = sorted(x for x in paths if x.split("/")[0] in (".next", ".vscode", "test-results", ".agents", "coverage"))
+        check(r.returncode == 0 and "src/app.js" in paths and not bad_paths, "seed-ledger plans no unit for .next, .vscode, test-results, .agents or coverage", "ledger paths: %s" % bad_paths)
+        # an old findings.json that still holds a finding inside a skipped folder cannot create a unit
+        old = {"findings": [{"file": ".agents/skills/x/run.py", "line": 1, "kind": "hash", "ecosystem": "common", "class": "WEAK", "flags": []}]}
+        with open(os.path.join(tmp, "old.json"), "w") as fh:
+            json.dump(old, fh)
+        script("seed-ledger", os.path.join(tmp, "old.json"), "--repo", repo, "--out", led)
+        check(not any(x.startswith(".agents/") for u in json.loads(read(led)) for x in u["starting_paths"]), "a stale finding in a skipped folder creates no unit", "stale finding made a unit")
+        # report counts match the body
+        rep = os.path.join(tmp, "report.md")
+        rd = run_scan(os.path.join(ROOT, "tests", "fixtures"), os.path.join(tmp, "o5"))
+        script("render-report", os.path.join(tmp, "o5", "findings.json"), "--out", rep)
+        body = read(rep)
+        missing = [f["id"] for f in rd["findings"] if f["id"] not in body]
+        check(not missing, "every finding counted in the summary appears in the report body (%d findings)" % len(rd["findings"]), "findings counted but not shown: %s" % missing[:8])
+        n_doc = sum(1 for f in rd["findings"] if "doc-claim" in f["flags"])
+        check(("%d are claims found in docs" % n_doc) in body, "the summary separates doc claims from code findings", "summary does not split doc claims")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 # ------------------------------------------------------------------ recall corpus
@@ -1429,6 +1553,7 @@ def main():
     test_schema(outputs)
     test_rule_docs()
     test_features()
+    test_field_feedback()
     test_safety(outputs)
     test_hardening()
     test_full_audit()

@@ -9,7 +9,7 @@
         {
           "type": "application",
           "name": "encryption-audit",
-          "version": "0.3.2"
+          "version": "0.4.0"
         }
       ]
     }
@@ -1264,6 +1264,10 @@
           {
             "location": "identity-tokens/auth.js",
             "line": 6
+          },
+          {
+            "location": "js/hashing.js",
+            "line": 8
           }
         ]
       },
@@ -2732,6 +2736,10 @@
             "line": 1
           },
           {
+            "location": "js/hashing.js",
+            "line": 10
+          },
+          {
             "location": "js/more.js",
             "line": 1
           },
@@ -3204,6 +3212,66 @@
     {
       "type": "cryptographic-asset",
       "bom-ref": "crypto-104",
+      "name": "Unkeyed hash of a guessable value",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "js/hashing.js",
+            "line": 4
+          },
+          {
+            "location": "js/hashing.js",
+            "line": 6
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-105",
+      "name": "Unkeyed hash of a variable that may hold an IP or email",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "js/hashing.js",
+            "line": 15
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "encryption-audit:class",
+          "value": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-106",
       "name": "Vault PKI key_bits",
       "evidence": {
         "occurrences": [
@@ -3234,7 +3302,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-105",
+      "bom-ref": "crypto-107",
       "name": "Vault Transit asymmetric key",
       "evidence": {
         "occurrences": [
@@ -3264,7 +3332,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-106",
+      "bom-ref": "crypto-108",
       "name": "Vault Transit symmetric key",
       "evidence": {
         "occurrences": [
@@ -3293,7 +3361,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-107",
+      "bom-ref": "crypto-109",
       "name": "Weak Spring password encoder",
       "evidence": {
         "occurrences": [
@@ -3321,7 +3389,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-108",
+      "bom-ref": "crypto-110",
       "name": "Weak password scheme",
       "evidence": {
         "occurrences": [
@@ -3349,7 +3417,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-109",
+      "bom-ref": "crypto-111",
       "name": "WebAuthn / passkeys",
       "evidence": {
         "occurrences": [
@@ -3379,7 +3447,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-110",
+      "bom-ref": "crypto-112",
       "name": "X25519 + XSalsa20-Poly1305 (box)",
       "evidence": {
         "occurrences": [
@@ -3409,7 +3477,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-111",
+      "bom-ref": "crypto-113",
       "name": "XSalsa20/ChaCha20 AEAD",
       "evidence": {
         "occurrences": [
@@ -3438,7 +3506,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-112",
+      "bom-ref": "crypto-114",
       "name": "bcrypt",
       "evidence": {
         "occurrences": [
@@ -3474,7 +3542,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-113",
+      "bom-ref": "crypto-115",
       "name": "cert-manager RSA key size",
       "evidence": {
         "occurrences": [
@@ -3505,7 +3573,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-114",
+      "bom-ref": "crypto-116",
       "name": "createCipher (no IV, key from MD5)",
       "evidence": {
         "occurrences": [
@@ -3534,7 +3602,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-115",
+      "bom-ref": "crypto-117",
       "name": "dart:math Random",
       "evidence": {
         "occurrences": [
@@ -3562,7 +3630,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-116",
+      "bom-ref": "crypto-118",
       "name": "java.util.Random",
       "evidence": {
         "occurrences": [
@@ -3590,7 +3658,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-117",
+      "bom-ref": "crypto-119",
       "name": "math/rand",
       "evidence": {
         "occurrences": [
@@ -3622,7 +3690,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-118",
+      "bom-ref": "crypto-120",
       "name": "math/rand call",
       "evidence": {
         "occurrences": [
@@ -3650,7 +3718,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-119",
+      "bom-ref": "crypto-121",
       "name": "mcrypt",
       "evidence": {
         "occurrences": [
@@ -3679,7 +3747,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-120",
+      "bom-ref": "crypto-122",
       "name": "password_hash",
       "evidence": {
         "occurrences": [
@@ -3707,7 +3775,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-121",
+      "bom-ref": "crypto-123",
       "name": "scrypt",
       "evidence": {
         "occurrences": [
@@ -3735,7 +3803,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-122",
+      "bom-ref": "crypto-124",
       "name": "x/crypto password hashing",
       "evidence": {
         "occurrences": [
@@ -3763,7 +3831,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-123",
+      "bom-ref": "crypto-125",
       "name": "certificate: keys-certs/cert.der",
       "evidence": {
         "occurrences": [
@@ -3789,7 +3857,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-124",
+      "bom-ref": "crypto-126",
       "name": "certificate: keys-certs/cert.pem",
       "evidence": {
         "occurrences": [
@@ -3815,7 +3883,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-125",
+      "bom-ref": "crypto-127",
       "name": "Uses Keychain or Keystore through a plugin: dart/more.dart",
       "evidence": {
         "occurrences": [
@@ -3840,7 +3908,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-126",
+      "bom-ref": "crypto-128",
       "name": "A key or secret value is written in the source: js/app.js",
       "evidence": {
         "occurrences": [
@@ -3865,7 +3933,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-127",
+      "bom-ref": "crypto-129",
       "name": "A private key file or block is stored in the repository: keys-certs/keys/pgp.asc",
       "evidence": {
         "occurrences": [
@@ -3890,7 +3958,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-128",
+      "bom-ref": "crypto-130",
       "name": "A private key file or block is stored in the repository: keys-certs/keys/server.key",
       "evidence": {
         "occurrences": [
@@ -3915,7 +3983,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-129",
+      "bom-ref": "crypto-131",
       "name": "A keystore (PKCS#12 or JKS) is stored in the repository. It may hold private keys: keys-certs/store.p12",
       "evidence": {
         "occurrences": [
@@ -3940,7 +4008,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-130",
+      "bom-ref": "crypto-132",
       "name": "Data protection is weak for this item: mobile/More.swift",
       "evidence": {
         "occurrences": [
@@ -3965,7 +4033,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-131",
+      "bom-ref": "crypto-133",
       "name": "Vault auto-unseal with an external key: secret-managers/vault.hcl",
       "evidence": {
         "occurrences": [
@@ -3990,7 +4058,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-132",
+      "bom-ref": "crypto-134",
       "name": "A secret store is defined. Contents are not read: secret-managers/vault.tf",
       "evidence": {
         "occurrences": [
@@ -4015,7 +4083,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-133",
+      "bom-ref": "crypto-135",
       "name": "App Transport Security off",
       "evidence": {
         "occurrences": [
@@ -4040,7 +4108,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-134",
+      "bom-ref": "crypto-136",
       "name": "CDK CloudFront legacy TLS",
       "evidence": {
         "occurrences": [
@@ -4065,7 +4133,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-135",
+      "bom-ref": "crypto-137",
       "name": "Cipher list allows weak ciphers",
       "evidence": {
         "occurrences": [
@@ -4090,7 +4158,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-136",
+      "bom-ref": "crypto-138",
       "name": "Cleartext traffic allowed",
       "evidence": {
         "occurrences": [
@@ -4115,7 +4183,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-137",
+      "bom-ref": "crypto-139",
       "name": "CloudFront minimum TLS",
       "evidence": {
         "occurrences": [
@@ -4144,7 +4212,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-138",
+      "bom-ref": "crypto-140",
       "name": "DB TLS not enforced (disable)",
       "evidence": {
         "occurrences": [
@@ -4169,7 +4237,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-139",
+      "bom-ref": "crypto-141",
       "name": "DB TLS not enforced (preferred)",
       "evidence": {
         "occurrences": [
@@ -4194,7 +4262,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-140",
+      "bom-ref": "crypto-142",
       "name": "Database TLS off",
       "evidence": {
         "occurrences": [
@@ -4219,7 +4287,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-141",
+      "bom-ref": "crypto-143",
       "name": "Database certificate checks off",
       "evidence": {
         "occurrences": [
@@ -4244,7 +4312,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-142",
+      "bom-ref": "crypto-144",
       "name": "GCP SSL policy COMPATIBLE",
       "evidence": {
         "occurrences": [
@@ -4269,7 +4337,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-143",
+      "bom-ref": "crypto-145",
       "name": "Legacy TLS method",
       "evidence": {
         "occurrences": [
@@ -4306,7 +4374,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-144",
+      "bom-ref": "crypto-146",
       "name": "Legacy TLS minimum",
       "evidence": {
         "occurrences": [
@@ -4331,7 +4399,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-145",
+      "bom-ref": "crypto-147",
       "name": "Legacy TLS version",
       "evidence": {
         "occurrences": [
@@ -4372,7 +4440,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-146",
+      "bom-ref": "crypto-148",
       "name": "Legacy load balancer TLS policy",
       "evidence": {
         "occurrences": [
@@ -4401,7 +4469,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-147",
+      "bom-ref": "crypto-149",
       "name": "Linkerd mTLS",
       "evidence": {
         "occurrences": [
@@ -4426,7 +4494,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-148",
+      "bom-ref": "crypto-150",
       "name": "Mesh mTLS disabled",
       "evidence": {
         "occurrences": [
@@ -4451,7 +4519,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-149",
+      "bom-ref": "crypto-151",
       "name": "Mesh mTLS on",
       "evidence": {
         "occurrences": [
@@ -4476,7 +4544,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-150",
+      "bom-ref": "crypto-152",
       "name": "Mesh mTLS permissive",
       "evidence": {
         "occurrences": [
@@ -4501,7 +4569,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-151",
+      "bom-ref": "crypto-153",
       "name": "OpenSSL 1.1.1w (end of life)",
       "evidence": {
         "occurrences": [
@@ -4526,7 +4594,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-152",
+      "bom-ref": "crypto-154",
       "name": "Plain-text service URL",
       "evidence": {
         "occurrences": [
@@ -4551,7 +4619,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-153",
+      "bom-ref": "crypto-155",
       "name": "SSH ciphers list allows weak algorithms",
       "evidence": {
         "occurrences": [
@@ -4576,7 +4644,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-154",
+      "bom-ref": "crypto-156",
       "name": "SSH host keys not checked",
       "evidence": {
         "occurrences": [
@@ -4605,7 +4673,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-155",
+      "bom-ref": "crypto-157",
       "name": "TLS 10",
       "evidence": {
         "occurrences": [
@@ -4642,7 +4710,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-156",
+      "bom-ref": "crypto-158",
       "name": "TLS 11",
       "evidence": {
         "occurrences": [
@@ -4671,7 +4739,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-157",
+      "bom-ref": "crypto-159",
       "name": "TLS certificate checks off",
       "evidence": {
         "occurrences": [
@@ -4736,7 +4804,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-158",
+      "bom-ref": "crypto-160",
       "name": "TLS protocol list includes legacy versions",
       "evidence": {
         "occurrences": [
@@ -4777,7 +4845,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-159",
+      "bom-ref": "crypto-161",
       "name": "Trust-all TLS manager",
       "evidence": {
         "occurrences": [
@@ -4802,7 +4870,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-160",
+      "bom-ref": "crypto-162",
       "name": "Weak TLS cipher suite",
       "evidence": {
         "occurrences": [
@@ -4827,7 +4895,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-161",
+      "bom-ref": "crypto-163",
       "name": "rustls TLS",
       "evidence": {
         "occurrences": [
