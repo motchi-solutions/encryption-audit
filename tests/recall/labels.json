@@ -469,5 +469,70 @@
    "WEAK"
   ],
   "why": "tls off on a line that also calls decode()"
+ },
+ {
+  "path": "pos/js_ip_hash.js",
+  "expect_class": [
+   "UNKNOWN"
+  ],
+  "why": "unkeyed hash of an ip, chained call"
+ },
+ {
+  "path": "pos/py_email_hash.py",
+  "expect_class": [
+   "UNKNOWN"
+  ],
+  "why": "unkeyed hash of an email"
+ },
+ {
+  "path": "neg/js_hmac_ip.js",
+  "expect_class": [],
+  "why": "keyed hash of an ip"
+ },
+ {
+  "path": "neg/py_hash_body.py",
+  "expect_class": [],
+  "why": "sha256 of a body"
+ },
+ {
+  "path": "neg/js_turnstile_test_key.js",
+  "expect_class": [],
+  "why": "documented public test key"
+ },
+ {
+  "path": "neg/py_ftp_example.py",
+  "expect_class": [],
+  "why": "reserved host"
+ },
+ {
+  "path": "pos/ts_rate_identifier_hash.ts",
+  "expect_class": [
+   "UNKNOWN"
+  ],
+  "why": "field case: rate-limit identifier hashed unkeyed (variable name, not ip)"
+ },
+ {
+  "path": "pos/ts_redis_key_hash.ts",
+  "expect_class": [
+   "UNKNOWN"
+  ],
+  "why": "field case: generic id hashed unkeyed for a rate-limit key"
+ },
+ {
+  "path": "pos/ts_idempotency_sha1.ts",
+  "expect_class": [
+   "WEAK"
+  ],
+  "why": "field case: sha1 idempotency key (WEAK stays, priority review)"
+ },
+ {
+  "path": "neg/ts_hash_file_content.ts",
+  "expect_class": [],
+  "why": "hash of file content"
+ },
+ {
+  "path": "neg/py_hash_cache_key.py",
+  "expect_class": [],
+  "why": "hash of rendered html"
  }
 ]

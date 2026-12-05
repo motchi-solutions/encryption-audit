@@ -49,6 +49,36 @@
    "WEAK"
   ],
   [
+   "hashing.js",
+   4,
+   "COM-UNKEYED-HASH-GUESSABLE",
+   "UNKNOWN"
+  ],
+  [
+   "hashing.js",
+   6,
+   "COM-UNKEYED-HASH-GUESSABLE",
+   "UNKNOWN"
+  ],
+  [
+   "hashing.js",
+   8,
+   "ID-HMAC-SHA256",
+   "SAFE"
+  ],
+  [
+   "hashing.js",
+   10,
+   "JS-HASH-SHA1",
+   "WEAK"
+  ],
+  [
+   "hashing.js",
+   15,
+   "COM-UNKEYED-HASH-INDIRECT",
+   "UNKNOWN"
+  ],
+  [
    "more.js",
    1,
    "JS-HASH-SHA1",

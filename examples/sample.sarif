@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "encryption-audit",
-          "version": "0.3.2",
+          "version": "0.4.0",
           "informationUri": "https://github.com/motchi-solutions/encryption-audit",
           "rules": [
             {
@@ -595,6 +595,50 @@
               },
               "defaultConfiguration": {
                 "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "COM-UNKEYED-HASH-GUESSABLE",
+              "name": "ComUnkeyedHashGuessable",
+              "shortDescription": {
+                "text": "An IP address, email address, phone number or similar is hashed with a plain hash and no secret key. A small input space can be reversed by trying every value (all IPv4 addresses take minutes)"
+              },
+              "fullDescription": {
+                "text": "An IP address, email address, phone number or similar is hashed with a plain hash and no secret key. A small input space can be reversed by trying every value (all IPv4 addresses take minutes). Fix: Use HMAC-SHA-256 with a secret key kept in a secret manager, or do not store the identifier at all. A salt stored next to the hash does not help"
+              },
+              "help": {
+                "text": "Use HMAC-SHA-256 with a secret key kept in a secret manager, or do not store the identifier at all. A salt stored next to the hash does not help"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "common"
+                ]
+              }
+            },
+            {
+              "id": "COM-UNKEYED-HASH-INDIRECT",
+              "name": "ComUnkeyedHashIndirect",
+              "shortDescription": {
+                "text": "A variable is hashed with a plain hash and no key, and the code nearby or the file name points to an IP address, email, phone number or rate-limit key (for example a rate-limit identifier). Few possible inputs means an attacker can hash them all and reverse the result"
+              },
+              "fullDescription": {
+                "text": "A variable is hashed with a plain hash and no key, and the code nearby or the file name points to an IP address, email, phone number or rate-limit key (for example a rate-limit identifier). Few possible inputs means an attacker can hash them all and reverse the result. Fix: Check what the variable holds. If it is an IP, email or phone number, use HMAC-SHA-256 with a secret key kept in a secret manager. If it can be a fallback without the key, make the key required in production"
+              },
+              "help": {
+                "text": "Check what the variable holds. If it is an IP, email or phone number, use HMAC-SHA-256 with a secret key kept in a secret manager. If it can be a fallback without the key, make the key required in production"
+              },
+              "defaultConfiguration": {
+                "level": "note"
               },
               "properties": {
                 "tags": [
@@ -8223,6 +8267,130 @@
           }
         },
         {
+          "ruleId": "COM-UNKEYED-HASH-GUESSABLE",
+          "level": "note",
+          "message": {
+            "text": "Unkeyed hash of a guessable value (An IP address, email address, phone number or similar is hashed with a plain hash and no secret key. A small input space can be reversed by trying every value (all IPv4 addresses take minutes), class UNKNOWN, priority review). Use HMAC-SHA-256 with a secret key kept in a secret manager, or do not store the identifier at all. A salt stored next to the hash does not help"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/hashing.js"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "f82280489461"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "review",
+            "confidence": "Medium",
+            "findingId": "F-0124",
+            "compliance": []
+          }
+        },
+        {
+          "ruleId": "COM-UNKEYED-HASH-GUESSABLE",
+          "level": "note",
+          "message": {
+            "text": "Unkeyed hash of a guessable value (An IP address, email address, phone number or similar is hashed with a plain hash and no secret key. A small input space can be reversed by trying every value (all IPv4 addresses take minutes), class UNKNOWN, priority review). Use HMAC-SHA-256 with a secret key kept in a secret manager, or do not store the identifier at all. A salt stored next to the hash does not help"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/hashing.js"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "19bfe37ad40e"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "review",
+            "confidence": "Medium",
+            "findingId": "F-0125",
+            "compliance": []
+          }
+        },
+        {
+          "ruleId": "JS-HASH-SHA1",
+          "level": "error",
+          "message": {
+            "text": "SHA-1 (SHA-1 hash, class WEAK, priority P1). Use SHA-256 (or SHA-3)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/hashing.js"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "1a98dc8ad8af"
+          },
+          "properties": {
+            "class": "WEAK",
+            "priority": "P1",
+            "confidence": "High",
+            "findingId": "F-0127",
+            "compliance": [
+              "FIPS-140-3",
+              "GDPR-32",
+              "HIPAA-164.312-a2iv",
+              "LAW25-S10",
+              "PCI-DSS-12.3.3",
+              "PCI-DSS-3.5.1",
+              "PIPEDA-4.7"
+            ]
+          }
+        },
+        {
+          "ruleId": "COM-UNKEYED-HASH-INDIRECT",
+          "level": "note",
+          "message": {
+            "text": "Unkeyed hash of a variable that may hold an IP or email (A variable is hashed with a plain hash and no key, and the code nearby or the file name points to an IP address, email, phone number or rate-limit key (for example a rate-limit identifier). Few possible inputs means an attacker can hash them all and reverse the result, class UNKNOWN, priority review). Check what the variable holds. If it is an IP, email or phone number, use HMAC-SHA-256 with a secret key kept in a secret manager. If it can be a fallback without the key, make the key required in production"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "js/hashing.js"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "encryptionAudit/v1": "603b58549bcb"
+          },
+          "properties": {
+            "class": "UNKNOWN",
+            "priority": "review",
+            "confidence": "Low",
+            "findingId": "F-0128",
+            "compliance": []
+          }
+        },
+        {
           "ruleId": "JS-HASH-SHA1",
           "level": "error",
           "message": {
@@ -8247,7 +8415,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0124",
+            "findingId": "F-0129",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -8284,7 +8452,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0125",
+            "findingId": "F-0130",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -8318,7 +8486,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0126",
+            "findingId": "F-0131",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -8355,7 +8523,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0127",
+            "findingId": "F-0132",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -8389,7 +8557,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P3",
             "confidence": "High",
-            "findingId": "F-0128",
+            "findingId": "F-0133",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -8423,7 +8591,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0129",
+            "findingId": "F-0134",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -8460,7 +8628,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0133",
+            "findingId": "F-0138",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -8497,7 +8665,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0134",
+            "findingId": "F-0139",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -8534,7 +8702,7 @@
             "class": "UNKNOWN",
             "priority": "review",
             "confidence": "Medium",
-            "findingId": "F-0135",
+            "findingId": "F-0140",
             "compliance": []
           }
         },
@@ -8563,7 +8731,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0136",
+            "findingId": "F-0141",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -8600,7 +8768,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0137",
+            "findingId": "F-0142",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -8637,7 +8805,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "Low",
-            "findingId": "F-0138",
+            "findingId": "F-0143",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -8671,7 +8839,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0139",
+            "findingId": "F-0144",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -8708,7 +8876,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "Medium",
-            "findingId": "F-0140",
+            "findingId": "F-0145",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -8742,7 +8910,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0141",
+            "findingId": "F-0146",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -8776,7 +8944,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0142",
+            "findingId": "F-0147",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -8813,7 +8981,7 @@
             "class": "UNKNOWN",
             "priority": "review",
             "confidence": "Medium",
-            "findingId": "F-0143",
+            "findingId": "F-0148",
             "compliance": [
               "PCI-DSS-12.3.3"
             ]
@@ -8844,7 +9012,7 @@
             "class": "UNKNOWN",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0144",
+            "findingId": "F-0149",
             "compliance": [
               "PCI-DSS-12.3.3"
             ]
@@ -8875,7 +9043,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P3",
             "confidence": "Low",
-            "findingId": "F-0145",
+            "findingId": "F-0150",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -8909,7 +9077,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P3",
             "confidence": "High",
-            "findingId": "F-0146",
+            "findingId": "F-0151",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -8943,7 +9111,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0147",
+            "findingId": "F-0152",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -8981,7 +9149,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "Low",
-            "findingId": "F-0148",
+            "findingId": "F-0153",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -9015,7 +9183,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0149",
+            "findingId": "F-0154",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -9053,7 +9221,7 @@
             "class": "UNKNOWN",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0150",
+            "findingId": "F-0155",
             "compliance": [
               "PCI-DSS-12.3.3"
             ]
@@ -9084,7 +9252,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0151",
+            "findingId": "F-0156",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -9118,7 +9286,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0152",
+            "findingId": "F-0157",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -9155,7 +9323,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P3",
             "confidence": "High",
-            "findingId": "F-0153",
+            "findingId": "F-0158",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -9189,7 +9357,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P3",
             "confidence": "High",
-            "findingId": "F-0154",
+            "findingId": "F-0159",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -9223,7 +9391,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0155",
+            "findingId": "F-0160",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -9260,7 +9428,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0156",
+            "findingId": "F-0161",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -9294,7 +9462,7 @@
             "class": "UNKNOWN",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0157",
+            "findingId": "F-0162",
             "compliance": [
               "PCI-DSS-12.3.3"
             ]
@@ -9325,7 +9493,7 @@
             "class": "UNKNOWN",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0158",
+            "findingId": "F-0163",
             "compliance": [
               "PCI-DSS-12.3.3"
             ]
@@ -9356,7 +9524,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0159",
+            "findingId": "F-0164",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -9393,7 +9561,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0160",
+            "findingId": "F-0165",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -9430,7 +9598,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0161",
+            "findingId": "F-0166",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -9467,7 +9635,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0162",
+            "findingId": "F-0167",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -9501,7 +9669,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0164",
+            "findingId": "F-0169",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -9538,7 +9706,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "Medium",
-            "findingId": "F-0165",
+            "findingId": "F-0170",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -9572,7 +9740,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0166",
+            "findingId": "F-0171",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -9609,7 +9777,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P3",
             "confidence": "Medium",
-            "findingId": "F-0168",
+            "findingId": "F-0173",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -9643,7 +9811,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0169",
+            "findingId": "F-0174",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -9680,7 +9848,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "Medium",
-            "findingId": "F-0170",
+            "findingId": "F-0175",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -9714,7 +9882,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0171",
+            "findingId": "F-0176",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -9752,7 +9920,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0172",
+            "findingId": "F-0177",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -9789,7 +9957,7 @@
             "class": "UNKNOWN",
             "priority": "review",
             "confidence": "Medium",
-            "findingId": "F-0173",
+            "findingId": "F-0178",
             "compliance": []
           }
         },
@@ -9818,7 +9986,7 @@
             "class": "UNKNOWN",
             "priority": "review",
             "confidence": "Medium",
-            "findingId": "F-0174",
+            "findingId": "F-0179",
             "compliance": []
           }
         },
@@ -9847,7 +10015,7 @@
             "class": "WEAK",
             "priority": "review",
             "confidence": "Medium",
-            "findingId": "F-0175",
+            "findingId": "F-0180",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -9884,7 +10052,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0176",
+            "findingId": "F-0181",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -9921,7 +10089,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0177",
+            "findingId": "F-0182",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -9958,7 +10126,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0178",
+            "findingId": "F-0183",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -9995,7 +10163,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0180",
+            "findingId": "F-0185",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10032,7 +10200,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0181",
+            "findingId": "F-0186",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10069,7 +10237,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0182",
+            "findingId": "F-0187",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -10103,7 +10271,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0183",
+            "findingId": "F-0188",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -10137,7 +10305,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0184",
+            "findingId": "F-0189",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10174,7 +10342,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0185",
+            "findingId": "F-0190",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10211,7 +10379,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0187",
+            "findingId": "F-0192",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10248,7 +10416,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0188",
+            "findingId": "F-0193",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10285,7 +10453,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0189",
+            "findingId": "F-0194",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10322,7 +10490,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0190",
+            "findingId": "F-0195",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -10356,7 +10524,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0191",
+            "findingId": "F-0196",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10393,7 +10561,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0192",
+            "findingId": "F-0197",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10430,7 +10598,7 @@
             "class": "UNKNOWN",
             "priority": "review",
             "confidence": "Medium",
-            "findingId": "F-0194",
+            "findingId": "F-0199",
             "compliance": []
           }
         },
@@ -10459,7 +10627,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0195",
+            "findingId": "F-0200",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10496,7 +10664,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0196",
+            "findingId": "F-0201",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10533,7 +10701,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0197",
+            "findingId": "F-0202",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10570,7 +10738,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0198",
+            "findingId": "F-0203",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10607,7 +10775,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0199",
+            "findingId": "F-0204",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -10641,7 +10809,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P3",
             "confidence": "High",
-            "findingId": "F-0200",
+            "findingId": "F-0205",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -10675,7 +10843,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0201",
+            "findingId": "F-0206",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -10709,7 +10877,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P3",
             "confidence": "High",
-            "findingId": "F-0202",
+            "findingId": "F-0207",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -10743,7 +10911,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0203",
+            "findingId": "F-0208",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -10777,7 +10945,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P3",
             "confidence": "Medium",
-            "findingId": "F-0204",
+            "findingId": "F-0209",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -10811,7 +10979,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0205",
+            "findingId": "F-0210",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10848,7 +11016,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0209",
+            "findingId": "F-0214",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10885,7 +11053,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Low",
-            "findingId": "F-0210",
+            "findingId": "F-0215",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -10922,7 +11090,7 @@
             "class": "UNKNOWN",
             "priority": "review",
             "confidence": "Medium",
-            "findingId": "F-0213",
+            "findingId": "F-0218",
             "compliance": []
           }
         },
@@ -10951,7 +11119,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0214",
+            "findingId": "F-0219",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -10985,7 +11153,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P3",
             "confidence": "High",
-            "findingId": "F-0215",
+            "findingId": "F-0220",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -11019,7 +11187,7 @@
             "class": "UNKNOWN",
             "priority": "review",
             "confidence": "Low",
-            "findingId": "F-0217",
+            "findingId": "F-0222",
             "compliance": []
           }
         },
@@ -11048,7 +11216,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0218",
+            "findingId": "F-0223",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -11085,7 +11253,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0219",
+            "findingId": "F-0224",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -11122,7 +11290,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0220",
+            "findingId": "F-0225",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -11159,7 +11327,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0221",
+            "findingId": "F-0226",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -11196,7 +11364,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0222",
+            "findingId": "F-0227",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -11230,7 +11398,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0223",
+            "findingId": "F-0228",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -11267,7 +11435,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0225",
+            "findingId": "F-0230",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -11304,7 +11472,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0226",
+            "findingId": "F-0231",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -11341,7 +11509,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0227",
+            "findingId": "F-0232",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -11378,7 +11546,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0228",
+            "findingId": "F-0233",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -11415,7 +11583,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0230",
+            "findingId": "F-0235",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -11449,7 +11617,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0231",
+            "findingId": "F-0236",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -11486,7 +11654,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0232",
+            "findingId": "F-0237",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -11520,7 +11688,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "Medium",
-            "findingId": "F-0233",
+            "findingId": "F-0238",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -11554,7 +11722,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0234",
+            "findingId": "F-0239",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -11591,7 +11759,7 @@
             "class": "UNKNOWN",
             "priority": "review",
             "confidence": "Medium",
-            "findingId": "F-0235",
+            "findingId": "F-0240",
             "compliance": [
               "PCI-DSS-12.3.3"
             ]
@@ -11622,7 +11790,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0236",
+            "findingId": "F-0241",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -11656,7 +11824,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0238",
+            "findingId": "F-0243",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -11693,7 +11861,7 @@
             "class": "UNKNOWN",
             "priority": "review",
             "confidence": "Medium",
-            "findingId": "F-0239",
+            "findingId": "F-0244",
             "compliance": [
               "PCI-DSS-12.3.3"
             ]
@@ -11724,7 +11892,7 @@
             "class": "UNKNOWN",
             "priority": "review",
             "confidence": "Medium",
-            "findingId": "F-0240",
+            "findingId": "F-0245",
             "compliance": [
               "PCI-DSS-12.3.3"
             ]
@@ -11755,7 +11923,7 @@
             "class": "UNKNOWN",
             "priority": "review",
             "confidence": "Medium",
-            "findingId": "F-0241",
+            "findingId": "F-0246",
             "compliance": []
           }
         },
@@ -11784,7 +11952,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P3",
             "confidence": "Medium",
-            "findingId": "F-0242",
+            "findingId": "F-0247",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -11818,7 +11986,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P3",
             "confidence": "Medium",
-            "findingId": "F-0243",
+            "findingId": "F-0248",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -11852,7 +12020,7 @@
             "class": "UNKNOWN",
             "priority": "review",
             "confidence": "Medium",
-            "findingId": "F-0244",
+            "findingId": "F-0249",
             "compliance": []
           }
         },
@@ -11881,7 +12049,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0245",
+            "findingId": "F-0250",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -11918,7 +12086,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0246",
+            "findingId": "F-0251",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -11955,7 +12123,7 @@
             "class": "UNKNOWN",
             "priority": "none",
             "confidence": "High",
-            "findingId": "F-0247",
+            "findingId": "F-0252",
             "compliance": []
           }
         },
@@ -11984,7 +12152,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0248",
+            "findingId": "F-0253",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -12021,7 +12189,7 @@
             "class": "UNKNOWN",
             "priority": "review",
             "confidence": "Medium",
-            "findingId": "F-0249",
+            "findingId": "F-0254",
             "compliance": []
           }
         },
@@ -12050,7 +12218,7 @@
             "class": "UNKNOWN",
             "priority": "none",
             "confidence": "High",
-            "findingId": "F-0250",
+            "findingId": "F-0255",
             "compliance": []
           }
         },
@@ -12079,7 +12247,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "Medium",
-            "findingId": "F-0251",
+            "findingId": "F-0256",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -12116,7 +12284,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0252",
+            "findingId": "F-0257",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -12153,7 +12321,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0253",
+            "findingId": "F-0258",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -12190,7 +12358,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0254",
+            "findingId": "F-0259",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -12227,7 +12395,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0255",
+            "findingId": "F-0260",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -12261,7 +12429,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0256",
+            "findingId": "F-0261",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -12298,7 +12466,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0258",
+            "findingId": "F-0263",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -12335,7 +12503,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0259",
+            "findingId": "F-0264",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
@@ -12372,7 +12540,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "Medium",
-            "findingId": "F-0260",
+            "findingId": "F-0265",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -12406,7 +12574,7 @@
             "class": "QUANTUM-VULNERABLE",
             "priority": "P2",
             "confidence": "High",
-            "findingId": "F-0261",
+            "findingId": "F-0266",
             "compliance": [
               "CCCS-ITSM.40.001",
               "CNSA-2.0",
@@ -12440,7 +12608,7 @@
             "class": "WEAK",
             "priority": "P1",
             "confidence": "High",
-            "findingId": "F-0262",
+            "findingId": "F-0267",
             "compliance": [
               "FIPS-140-3",
               "GDPR-32",
