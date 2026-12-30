@@ -4,6 +4,9 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+- `CLAUDE.md` imports `AGENTS.md`, so Claude Code loads the contributor rules in every session.
+
 ## [0.4.0] - 2026-12-04
 
 ### Fixed (from field tests on real websites)
