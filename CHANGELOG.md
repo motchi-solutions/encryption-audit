@@ -6,6 +6,7 @@ All notable changes to this project are written here. The format follows [Keep a
 
 ### Changed
 - `CLAUDE.md` imports `AGENTS.md`, so Claude Code loads the contributor rules in every session.
+- `SKILL.md` no longer repeats "open only the ones you need" in the detection file list. No change in behaviour.
 
 ## [0.4.0] - 2026-12-04
 
