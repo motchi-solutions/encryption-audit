@@ -91,7 +91,7 @@ Then **review the findings yourself**:
 - Add who controls the crypto of each third party.
 - If `openssl` is missing, certificate details are UNKNOWN. Say so.
 
-Detection files, one per area (open only the ones you need): `common`, `rng`, `js`, `python`, `go`, `java`, `android`, `dotnet`, `rust`, `cpp`, `php`, `ruby`, `swift`, `dart`, `tls-config`, `web-servers`, `databases`, `iac`, `k8s-mesh`, `cloud-kms-cdn-lb`, `secret-managers`, `keys-certs`, `identity-tokens`, `supply-chain`, `docs`, `third-parties` (all in [references/detection/](references/detection/), e.g. [js.md](references/detection/js.md), [keys-certs.md](references/detection/keys-certs.md), [third-parties.md](references/detection/third-parties.md)). Open only the ones you need.
+Detection files, one per area (open only the ones you need): `common`, `rng`, `js`, `python`, `go`, `java`, `android`, `dotnet`, `rust`, `cpp`, `php`, `ruby`, `swift`, `dart`, `tls-config`, `web-servers`, `databases`, `iac`, `k8s-mesh`, `cloud-kms-cdn-lb`, `secret-managers`, `keys-certs`, `identity-tokens`, `supply-chain`, `docs`, `third-parties` (all in [references/detection/](references/detection/), e.g. [js.md](references/detection/js.md), [keys-certs.md](references/detection/keys-certs.md), [third-parties.md](references/detection/third-parties.md)).
 
 ## Step 3. Report (`--report`)
 

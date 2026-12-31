@@ -1319,7 +1319,7 @@ def test_repo_files():
         check(need in gi, ".gitignore covers " + need, ".gitignore is missing " + need)
     tracked = git(ROOT, "ls-files", ".claude").stdout.decode().strip()
     check(tracked == "", "no .claude file is tracked by git", "tracked .claude files: " + tracked)
-    check(read(os.path.join(ROOT, "CLAUDE.md")).strip() == "Follow AGENTS.md.", "CLAUDE.md is one line", "CLAUDE.md is not 'Follow AGENTS.md.'")
+    check(read(os.path.join(ROOT, "CLAUDE.md")).strip() == "@AGENTS.md", "CLAUDE.md is one line", "CLAUDE.md is not '@AGENTS.md'")
     co = read(os.path.join(ROOT, ".github", "CODEOWNERS"))
     check(re.search(r"^\*\s+@motchi-solutions/pqc-skill-admin\s*$", co, re.M) is not None, "CODEOWNERS covers everything", "CODEOWNERS wrong")
     lic = open(os.path.join(ROOT, "LICENSE"), "rb").read().replace(b"\r\n", b"\n")
